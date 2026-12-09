@@ -15,6 +15,7 @@ CATEGORIES = (
     "representation",
     "genotype",
     "encoding",
+    "structure",
 )
 
 

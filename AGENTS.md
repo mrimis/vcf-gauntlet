@@ -18,10 +18,10 @@
 14. Start every task from an up-to-date `main`. Fetch the remote and check that local `main` matches `origin/main` before creating the task branch.
 15. After each push, wait for the hosted checks with the GitHub CLI and report each job.
 16. Defect tests must establish their expected differences independently of the injector. Never reuse injector code in the comparison helper.
-17. Re-run a hosted job once if it never acquired a runner. If it still does not run, report it as "not run", never as passed. The reviewer decides how to proceed.
+17. A hosted macOS job that got no runner after one re-run may be waived when three things hold: it recorded zero steps, every other hosted job passed, and the five local checks passed on macOS on the same commit. Record each waiver in the pull request description. A job that ran and failed is never waived.
 18. A task branch may hold several commits. Never force-push. Pull requests are squash-merged.
 
-VG008 is the sole exception to rule 2's LF requirement. Its generated file uses CRLF on every line because line endings are the defect.
+VG008 uses CRLF on every line. VG020 omits the final LF. These are the two exceptions to rule 2's LF requirement.
 
 ## Before finishing any task
 

@@ -1,0 +1,11 @@
+id = "VG009"
+slug = "chrom-unprefixed-in-records"
+title = "CHROM values without the chr prefix, header unchanged"
+category = "contig-naming"
+summary = "The CHROM column is renamed in every record: chr1 to 1, chr2 to 2, chr3 to 3, chrX to X and chrM to MT. The ##contig lines keep the chr names, so the records use contigs that the header does not list."
+spec_validity = "valid"
+spec_note = "VCF 4.2 section 1.2.7 does not require a contig line for every CHROM value."
+needs_reference = false
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]

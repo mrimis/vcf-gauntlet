@@ -7,7 +7,8 @@
 - [x] Commit the clean base, FASTA, FASTA index and manifest.
 - [x] Generate the sequence dictionary and sample sex file and verify both against the manifest.
 - [x] Generate, catalogue and verify VG001 through VG008, with an independent single-defect test for each.
-- [ ] Complete the first 30 defects (8 of 30 implemented).
+- [x] Add VG009 through VG020, with single-defect tests and independent checksum targets.
+- [ ] Complete the first 30 defects (20 of 30 implemented).
 
 ## v0.2 · Tool observations
 
@@ -15,6 +16,7 @@
 - [x] Run the first five tools on the clean base and eight defect files.
 - [x] Publish the results table for all seven operations. [Results](RESULTS.md)
 - [x] Publish 126 observations across fourteen operations, with one results table for each of the nine tools. [Results by tool](RESULTS.md)
+- [x] Extend the published results to twenty defects and fifteen operations, including `bcftools norm -m +any`. [Results by tool](RESULTS.md)
 
 ## v0.3 · Coverage and access
 

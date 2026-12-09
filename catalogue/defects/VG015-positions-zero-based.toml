@@ -1,0 +1,11 @@
+id = "VG015"
+slug = "positions-zero-based"
+title = "Positions one too small on one contig"
+category = "reference-agreement"
+summary = "Every record on chr3 has POS smaller by one, as if positions were counted from zero. REF and ALT are unchanged."
+spec_validity = "valid"
+spec_note = "The records are well formed on their own. The positions disagree with the paired reference."
+needs_reference = true
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]

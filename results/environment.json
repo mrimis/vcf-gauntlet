@@ -1,6 +1,6 @@
 {
   "harness_version": "0.0.1",
-  "operations_sha256": "9361e45dc5bbcba2149e9afe58087a03a2791483e32e91fd2afaa6ce42a5b4b2",
+  "operations_sha256": "d2ba6fbf74d251dd3b1e1512d4f91df2e0bb55bac9a473c46e9a4fb020b37f9a",
   "tool_versions": {
     "bcftools": "bcftools 1.25",
     "cyvcf2": "cyvcf2 0.35.0",

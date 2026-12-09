@@ -1,0 +1,11 @@
+id = "VG014"
+slug = "ref-alt-strand-flipped"
+title = "REF and ALT on the opposite strand at one site"
+category = "reference-agreement"
+summary = "At the first biallelic SNV on chr2 whose two alleles are not a complementary pair, REF and ALT are each replaced by the complementary base. Genotypes are unchanged. REF no longer matches the reference."
+spec_validity = "valid"
+spec_note = "The record is well formed on its own. REF disagrees with the paired reference."
+needs_reference = true
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]
