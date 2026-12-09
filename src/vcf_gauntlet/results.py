@@ -1,9 +1,14 @@
 """Render the observation matrix from a completed harness run."""
 
 import json
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-_SUCCESS = {
+from .catalogue import Defect, bundled_catalogue
+
+SUCCESS_LABELS = {
     "equals_input": "same as input",
     "equals_base": "clean base",
     "equals_clean_run": "as clean run",
@@ -13,14 +18,43 @@ _SUCCESS = {
     "none": "ok",
 }
 
+CORE_DESCRIPTION = (
+    "The core fields are CHROM, POS, REF, ALT and each sample’s GT. "
+    "Allele order within an unphased genotype is interchangeable."
+)
+LEGEND = (
+    ("same as input", "The output records and contig declarations match the input."),
+    ("clean base", "The output matches the clean base."),
+    ("as clean run", "The output matches this operation’s output on the clean base."),
+    ("input variants", "The core fields of each record match the input in order."),
+    ("clean variants", "The core fields of each record match the clean base in order."),
+    ("differs", "The output meets none of the matching criteria."),
+    ("ok", "The operation exited with code 0 and has no VCF output."),
+    ("exit N", "A step exited with the nonzero code N."),
+    ("signal N", "Signal N terminated a step."),
+    ("timeout", "A step exceeded its time limit."),
+    ("(w)", "A kept stderr or report line matched the operation’s warning pattern."),
+)
+GROUP_LABELS = (
+    "Non-zero exit",
+    "Same as input",
+    "Clean base",
+    "Other output",
+    "Exit zero without VCF output",
+)
+GROUP_DESCRIPTION = (
+    "Each row counts operations on one defect file. Non-zero exit includes nonzero exits, "
+    "signals and timeouts. Other output includes as clean run, input variants, clean variants and differs."
+)
 
-def _cell(row: dict[str, object]) -> str:
+
+def cell_label(row: dict[str, object]) -> str:
     status = row["status"]
     if status == "exit0":
         output = str(row["output"])
-        if output not in _SUCCESS:
+        if output not in SUCCESS_LABELS:
             raise ValueError(f"unknown output class: {output}")
-        label = _SUCCESS[output]
+        label = SUCCESS_LABELS[output]
     elif status == "timeout":
         label = "timeout"
     elif status in ("nonzero", "signal"):
@@ -41,9 +75,17 @@ def _table_row(values: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def write_results(directory: Path, out: Path) -> None:
-    """Write one column per operation and one row per corpus VCF."""
-    cells: dict[tuple[str, str], str] = {}
+@dataclass(frozen=True)
+class Results:
+    rows: dict[tuple[str, str], dict[str, Any]]
+    files: dict[str, str | None]
+    versions: dict[str, str]
+    operation_tools: dict[str, str]
+
+
+def load_results(directory: Path) -> Results:
+    """Index one observation per file and operation and validate the full matrix."""
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
     files: dict[str, str | None] = {}
     versions: dict[str, str] = {}
     operation_tools: dict[str, str] = {}
@@ -51,9 +93,10 @@ def write_results(directory: Path, out: Path) -> None:
     for line in path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         file, operation = row["file"], row["operation"]
-        if (file, operation) in cells:
+        if (file, operation) in rows:
             raise ValueError(f"duplicate observation for {file}, {operation}")
-        cells[file, operation] = _cell(row)
+        cell_label(row)
+        rows[file, operation] = row
         if files.setdefault(file, row["defect_id"]) != row["defect_id"]:
             raise ValueError(f"inconsistent defect ID for {file}")
         tool, version = row["tool"], row["tool_version"]
@@ -61,12 +104,28 @@ def write_results(directory: Path, out: Path) -> None:
             raise ValueError(f"inconsistent tool for {operation}")
         if versions.setdefault(tool, version) != version:
             raise ValueError(f"inconsistent tool version for {tool}")
-    if not cells:
+    if not rows:
         raise ValueError(f"no observations in {path}")
+    for file in files:
+        for operation in operation_tools:
+            if (file, operation) not in rows:
+                raise ValueError(f"missing observation for {file}, {operation}")
+    return Results(
+        rows=dict(sorted(rows.items())),
+        files=dict(
+            sorted(files.items(), key=lambda item: (item[1] is not None, item[0]))
+        ),
+        versions=dict(sorted(versions.items())),
+        operation_tools=dict(sorted(operation_tools.items())),
+    )
+
+
+def write_results(directory: Path, out: Path) -> None:
+    """Write one column per operation and one row per corpus VCF."""
+    matrix = load_results(directory)
     lines = ["# Results"]
-    ordered_files = sorted(files, key=lambda name: (files[name] is not None, name))
-    for tool in sorted(versions):
-        columns = sorted(op for op, name in operation_tools.items() if name == tool)
+    for tool in matrix.versions:
+        columns = [op for op, name in matrix.operation_tools.items() if name == tool]
         lines.extend(
             [
                 "",
@@ -76,37 +135,106 @@ def write_results(directory: Path, out: Path) -> None:
                 _table_row(["---"] * (len(columns) + 1)),
             ]
         )
-        for file in ordered_files:
-            for operation in columns:
-                if (file, operation) not in cells:
-                    raise ValueError(f"missing observation for {file}, {operation}")
+        for file, defect_id in matrix.files.items():
             lines.append(
-                _table_row([files[file] or file, *(cells[file, op] for op in columns)])
+                _table_row(
+                    [
+                        defect_id or file,
+                        *(cell_label(matrix.rows[file, op]) for op in columns),
+                    ]
+                )
             )
     lines.extend(
         [
             "",
             "## Legend",
             "",
-            "The core fields are CHROM, POS, REF, ALT and each sample’s GT. "
-            "Allele order within an unphased genotype is interchangeable.",
+            CORE_DESCRIPTION,
             "",
-            "* **same as input**: The output records and contig declarations match the input.",
-            "* **clean base**: The output matches the clean base.",
-            "* **as clean run**: The output matches this operation’s output on the clean base.",
-            "* **input variants**: The core fields of each record match the input in order.",
-            "* **clean variants**: The core fields of each record match the clean base in order.",
-            "* **differs**: The output meets none of the matching criteria.",
-            "* **ok**: The operation exited with code 0 and has no VCF output.",
-            "* **exit N**: A step exited with the nonzero code N.",
-            "* **signal N**: Signal N terminated a step.",
-            "* **timeout**: A step exceeded its time limit.",
-            "* **(w)**: A kept stderr or report line matched the operation’s warning pattern.",
+            *(f"* **{label}**: {description}" for label, description in LEGEND),
             "",
             "## Tool versions",
             "",
         ]
     )
-    lines.extend(f"* **{tool}**: {versions[tool]}" for tool in sorted(versions))
+    lines.extend(
+        f"* **{tool}**: {version}" for tool, version in matrix.versions.items()
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+Counts = tuple[int, int, int, int, int]
+
+
+def summary_rows(
+    matrix: Results, entries: tuple[Defect, ...]
+) -> list[tuple[Defect, Counts]]:
+    """Match the catalogue to observed files, and count each operation once per defect."""
+    by_id: dict[str, str] = {}
+    for file, defect_id in matrix.files.items():
+        if defect_id is None:
+            continue
+        if defect_id in by_id:
+            raise ValueError(f"multiple observed files for {defect_id}")
+        by_id[defect_id] = file
+    if sum(value is None for value in matrix.files.values()) != 1:
+        raise ValueError("observations must include exactly one clean file")
+    defined = {entry.id for entry in entries}
+    if defined != by_id.keys():
+        raise ValueError(
+            f"catalogue and observations differ: missing observations {sorted(defined - by_id.keys())}, "
+            f"unknown defect IDs {sorted(by_id.keys() - defined)}"
+        )
+
+    summary: list[tuple[Defect, Counts]] = []
+    for entry in sorted(entries, key=lambda item: int(item.id[2:])):
+        observations = (
+            matrix.rows[by_id[entry.id], op] for op in matrix.operation_tools
+        )
+        outputs = Counter(
+            row["output"] for row in observations if row["status"] == "exit0"
+        )
+        same, base, no_vcf = (
+            outputs["equals_input"],
+            outputs["equals_base"],
+            outputs["none"],
+        )
+        successful = outputs.total()
+        counts = (
+            len(matrix.operation_tools) - successful,
+            same,
+            base,
+            successful - same - base - no_vcf,
+            no_vcf,
+        )
+        summary.append((entry, counts))
+    return summary
+
+
+def write_summary(results: Path, out: Path) -> None:
+    """Write the same five operation counts that the site shows for each defect."""
+    summary = summary_rows(load_results(results), bundled_catalogue())
+    columns = ["ID", "Title", "Category", "spec_validity", *GROUP_LABELS]
+    lines = [
+        "# Observation summary",
+        "",
+        GROUP_DESCRIPTION,
+        "",
+        _table_row(columns),
+        _table_row(["---"] * len(columns)),
+    ]
+    for entry, counts in summary:
+        lines.append(
+            _table_row(
+                [
+                    entry.id,
+                    entry.title,
+                    entry.category,
+                    entry.spec_validity,
+                    *map(str, counts),
+                ]
+            )
+        )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

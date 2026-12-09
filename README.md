@@ -1,56 +1,48 @@
 # vcf-gauntlet
 
-A public corpus of small VCF files with known defects, plus a table of how real tools react to each one.
+vcf-gauntlet is a public corpus of small Variant Call Format (VCF) files with known defects and a table of how real tools react to each one. The catalogue describes each change to a clean VCF, and the harness runs the same operations on the clean file and its variants.
 
-**Pre-alpha · 0.0.1.** The corpus contains a 60-record clean answer key for three synthetic samples on a 19,000-base reference, plus twenty files that each change one condition. The harness covers fifteen operations from nine tools. [Browse the twenty defects](docs/CATALOGUE.md) · [Read the results by tool](docs/RESULTS.md)
+[20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
 
-## Try the corpus
+## How to get and verify the corpus
 
-From a checkout with Python 3.11 or newer, install the generator and check the committed files.
+The checkout includes the plain-text VCFs, reference, support files and a manifest of SHA-256 digests. Run these commands with Git and Python 3.11 or newer.
 
 ```sh
+git clone https://github.com/mrimis/vcf-gauntlet.git
+cd vcf-gauntlet
 python -m pip install -e .
 vcf-gauntlet verify corpus
 ```
 
-To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes the reference FASTA, its index and sequence dictionary, the sample sex file, the clean VCF, the twenty defect VCFs and the manifest. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives the defect ID, SHA-256 digest and byte count for each payload. Verification also checks the manifest itself against a fresh build. Run `vcf-gauntlet catalogue --out docs/CATALOGUE.md` to regenerate the catalogue table.
+Verification rebuilds the corpus from the recorded seed and checks the committed files byte for byte. To generate a separate copy, run `vcf-gauntlet build --out my-corpus`.
 
-## Reproduce the results
+## How to read a result
 
-On a hosted Ubuntu runner, create the micromamba environment from `tools/environment.yml`, activate it and install the checkout with `python -m pip install .`. Run `vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out observed --require-clean-exit0 --check results` to require a successful clean-base run for each operation and compare the fresh observations with the published files. Run `vcf-gauntlet results --in observed --out tables.md` to regenerate the Markdown tables. [Hosted workflow](.github/workflows/ci.yml)
+Find a corpus file in the row labels and an operation in the column headings. The cell shows the exit status or, when the operation produced a VCF successfully, how it compares with the input, the clean base or the operation’s output on the clean base. A `(w)` suffix means a retained diagnostic matched the operation’s warning pattern. [Comparison rules and status definitions](docs/METHOD.md)
 
-## Why test compatibility?
+## How to add a tool
 
-A VCF can make sense on its own yet disagree with a reference or another input. For example, a pipeline may receive variants on `1` and a FASTA headed `chr1`. The catalogue also covers undeclared INFO keys, interleaved contigs, a duplicated record, shifted positions and two ways to split a multiallelic genotype. Each entry describes what changes and whether evaluating it requires a reference.
+Define an operation with its version command and arguments in `tools/operations.toml` and pin the tool’s package in `tools/environment.yml`. The contribution guide describes the fields and how the hosted workflow republishes the results. [Contributing](CONTRIBUTING.md)
 
-In December 2026, we searched for a public VCF corpus covering these compatibility cases. We found none in that search.
+## Limits
 
-## Four parts
+The reference is a synthetic mini-genome with human-like contig names. There are three samples and one clean base. Each cell is one command on one file with one tool version. An exit status or an output comparison is an observation and not a verdict on a tool. A tool with built-in knowledge of the human genome may treat these synthetic coordinates in a special way.
 
-| Part | What it contains |
-| --- | --- |
-| Catalogue | One TOML entry per defect, with a permanent ID and a statement of what a repair should recover. |
-| Corpus | A synthetic reference, clean VCF and one generated file per defect. |
-| Harness | Each tool's exact invocation and its response to each input. |
-| Table | Published observations identified by tool version and corpus file. |
+## How it was built
 
-## Roadmap
-
-| Release | Scope |
-| --- | --- |
-| v0.1 | Generator, catalogue schema, clean base and first 30 defects. |
-| v0.2 | Harness, first five tools and published results table. |
-| v0.3 | Website, 60 defects, 12 tools and scheduled re-runs. |
-| v0.4 | Output-correctness checks against the answer key. |
-
-[Roadmap checklist](docs/ROADMAP.md) · [Method](docs/METHOD.md) · [Design decisions](docs/DECISIONS.md)
+The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.
 
 ## Related work
 
-Acidbio tested BED interoperability by running real bioinformatics tools on a shared suite of inputs and collecting their responses. We follow that method for VCF and plan to add record-level output checks in v0.4. [Niu et al., 2022 (PMC9237710)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9237710/)
+Acidbio tested BED interoperability by running real tools on a shared collection of inputs and recording their responses. vcf-gauntlet follows this approach for VCF and plans to add output-correctness checks. [Niu et al., 2022 (PMC9237710)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9237710/) · [Roadmap](docs/ROADMAP.md)
 
-The samtools/hts-specs repository includes VCF syntax test files. Our catalogue focuses on the additional context supplied by a reference genome and the next tool in a pipeline. [hts-specs VCF test files](https://github.com/samtools/hts-specs/tree/master/test/vcf) · [VCF 4.2 specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
+The samtools/hts-specs repository includes syntax tests for VCF. In December 2026, we searched for a public VCF corpus covering compatibility cases such as disagreement with a reference or the next tool in a pipeline. We found none in that search. [hts-specs VCF tests](https://github.com/samtools/hts-specs/tree/master/test/vcf) · [VCF 4.2 specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
 
-## Licensing and citation
+## How to cite
 
-The code uses the MIT license. The corpus, catalogue and results use CC BY 4.0. Cite the dataset using its citation metadata. [Code license](LICENSE) · [Data license](LICENSE-DATA) · [Citation](CITATION.cff)
+Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.0.1. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](CITATION.cff)
+
+## Licences
+
+The code is licensed under MIT. The corpus, catalogue and results are licensed under CC BY 4.0. [Code licence](LICENSE) · [Data licence](LICENSE-DATA)

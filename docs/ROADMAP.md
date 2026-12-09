@@ -20,6 +20,8 @@
 
 ## v0.3 · Coverage and access
 
+- [x] Generate an offline site with a summary by defect, results by tool, defect pages and VCF downloads.
+- [x] Build a site preview for each pull request and configure deployment to GitHub Pages on pushes to main.
 - [ ] Publish the website.
 - [ ] Expand the catalogue to 60 defects.
 - [ ] Expand from nine configured tools to 12.

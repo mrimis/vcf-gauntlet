@@ -12,6 +12,18 @@ license = "MIT"
 license-files = ["LICENSE", "LICENSE-DATA"]
 authors = [{ name = "Mrinal Mishra" }]
 dependencies = []
+keywords = ["VCF", "variant call format", "test corpus", "interoperability", "bioinformatics", "genomics"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://mrimis.github.io/vcf-gauntlet/"
+Repository = "https://github.com/mrimis/vcf-gauntlet"
 
 [project.optional-dependencies]
 dev = ["pytest>=9.2,<9.3", "ruff>=0.17,<0.18", "mypy>=2.4,<2.5"]

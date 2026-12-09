@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the `site` command for an offline website and the `summary` command for per-defect observation counts.
+- Added pull request site previews and GitHub Pages deployment on pushes to main.
+- Rewrote the README for first-time users, documented contributions and added citation and package metadata.
+
 - Added twelve catalogue entries and generated defects, VG009 through VG020, with independent checks for the permitted differences.
 - Added the `bcftools-norm-join` operation and limited the hosted macOS matrix to the newest stable Python.
 - Published 315 observations covering all fifteen operations on the clean base and twenty defect files.
