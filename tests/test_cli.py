@@ -12,6 +12,7 @@ from vcf_gauntlet.cli import DEFAULT_SEED, build_corpus, main
 from vcf_gauntlet.defects import INJECTORS
 
 CRLF_PATH = "defects/VG008-crlf-line-endings.vcf"
+NO_FINAL_LF_PATH = "defects/VG020-no-final-newline.vcf"
 
 
 def snapshot(directory: Path) -> dict[str, bytes]:
@@ -47,6 +48,9 @@ def test_builds_are_identical_and_manifest_matches(tmp_path: Path) -> None:
         b"\r" not in content for name, content in files.items() if name != CRLF_PATH
     )
     assert files[CRLF_PATH] == files["base.vcf"].replace(b"\n", b"\r\n")
+    assert {name for name, content in files.items() if not content.endswith(b"\n")} == {
+        NO_FINAL_LF_PATH
+    }
     assert files["samples.psam"] == b"#IID\tSEX\nS1\t2\nS2\t2\nS3\t2\n"
     manifest = json.loads(files["manifest.json"])
     assert manifest["generator_version"] == __version__
@@ -80,10 +84,10 @@ def test_cli_seed_and_version(tmp_path: Path) -> None:
     assert (
         json.loads((tmp_path / "manifest.json").read_bytes())["seed"] == "second seed"
     )
-    assert "Verified 14 files" in invoke("verify", str(tmp_path)).stdout
+    assert "Verified 26 files" in invoke("verify", str(tmp_path)).stdout
     invoke("catalogue", "--out", "catalogue.md")
     rendered = (tmp_path / "catalogue.md").read_bytes()
-    assert b"VG001" in rendered and b"VG008" in rendered
+    assert b"VG001" in rendered and b"VG020" in rendered
     assert b"\r" not in rendered
 
 

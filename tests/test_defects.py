@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tomllib
 from pathlib import Path
@@ -19,6 +20,18 @@ SLUGS = {
     "VG006": "ref-mismatch",
     "VG007": "indels-right-aligned",
     "VG008": "crlf-line-endings",
+    "VG009": "chrom-unprefixed-in-records",
+    "VG010": "contig-lengths-mismatch",
+    "VG011": "info-undeclared",
+    "VG012": "contig-blocks-interleaved",
+    "VG013": "duplicate-record",
+    "VG014": "ref-alt-strand-flipped",
+    "VG015": "positions-zero-based",
+    "VG016": "multiallelic-split-ref",
+    "VG017": "multiallelic-split-missing",
+    "VG018": "indel-padded",
+    "VG019": "alleles-lowercase",
+    "VG020": "no-final-newline",
 }
 
 
@@ -214,3 +227,195 @@ def test_vg008_only_line_endings_change(corpus):
     assert b"\r" not in lf and lf.endswith(b"\n")
     assert crlf == lf.replace(b"\n", b"\r\n")
     assert crlf.replace(b"\r\n", b"\n") == lf
+
+
+def test_vg009_record_chrom_names_only(corpus, base):
+    renamed = Vcf.from_bytes(defect_bytes(corpus, "VG009"))
+    assert renamed.header == base.header
+    for before, after in zip(base.rows, renamed.rows, strict=True):
+        assert after == [ALIASES[before[0]], *before[1:]]
+
+
+def test_vg010_only_declared_lengths_exceed_reference_by_1000(corpus, base):
+    mismatch = Vcf.from_bytes(defect_bytes(corpus, "VG010"))
+    for name, seq in read_fasta(corpus / "reference.fa").items():
+        correct = f"##contig=<ID={name},length={len(seq)}>"
+        index = base.header.index(correct)
+        assert (
+            mismatch.header[index] == f"##contig=<ID={name},length={len(seq) + 1000}>"
+        )
+        mismatch.header[index] = correct
+    assert mismatch == base
+
+
+def test_vg011_only_dp_declaration_is_missing(corpus, base):
+    missing = Vcf.from_bytes(defect_bytes(corpus, "VG011"))
+    (declaration,) = (line for line in base.header if line.startswith("##INFO=<ID=DP,"))
+    assert missing.header == [line for line in base.header if line != declaration]
+    assert missing.rows == base.rows
+    assert all(row[7].startswith("DP=") for row in missing.rows)
+
+
+def test_vg012_only_last_chr1_record_moves_after_first_chr2_record(corpus, base):
+    interleaved = Vcf.from_bytes(defect_bytes(corpus, "VG012"))
+    last_chr1 = next(row for row in reversed(base.rows) if row[0] == "chr1")
+    first_chr2 = next(row for row in base.rows if row[0] == "chr2")
+    if corpus == ROOT / "corpus":
+        assert last_chr1[1] == "5508" and first_chr2[1] == "122"
+    position = interleaved.rows.index(first_chr2) + 1
+    assert interleaved.rows.pop(position) == last_chr1
+    interleaved.rows.insert(base.rows.index(last_chr1), last_chr1)
+    assert interleaved == base
+
+
+def test_vg013_removing_second_copy_restores_original_bytes(corpus):
+    source = (corpus / "base.vcf").read_bytes()
+    repeated = defect_bytes(corpus, "VG013").splitlines(keepends=True)
+    assert sum(not row.startswith(b"#") for row in repeated) == 61
+    first = next(i for i, row in enumerate(repeated) if row.startswith(b"chr3\t"))
+    assert repeated.pop(first + 1) == repeated[first]
+    assert b"".join(repeated) == source
+
+
+def test_vg014_only_first_noncomplementary_chr2_snv_flips_strands(corpus, base):
+    flipped = Vcf.from_bytes(defect_bytes(corpus, "VG014"))
+    complementary = ({"A", "T"}, {"C", "G"})
+    index = next(
+        i
+        for i, row in enumerate(base.rows)
+        if row[0] == "chr2"
+        and len(row[3]) == len(row[4]) == 1
+        and set(row[3:5]) not in complementary
+    )
+    base.assert_unchanged_except(flipped, {index})
+    before, after = base.rows[index], flipped.rows[index]
+    assert before[:3] == after[:3] and before[5:] == after[5:]
+    assert {before[3], after[3]} in complementary
+    assert {before[4], after[4]} in complementary
+    true_ref = read_fasta(corpus / "reference.fa")["chr2"][int(after[1]) - 1]
+    assert true_ref == before[3] != after[3]
+    if corpus == ROOT / "corpus":
+        assert (after[1], *after[3:5]) == ("122", "G", "A")
+
+
+def test_vg015_only_chr3_positions_decrease_by_one(corpus, base):
+    shifted = Vcf.from_bytes(defect_bytes(corpus, "VG015"))
+    indices = [i for i, row in enumerate(base.rows) if row[0] == "chr3"]
+    assert len(indices) == 11
+    base.assert_unchanged_except(shifted, set(indices))
+    for index in indices:
+        before, after = base.rows[index], shifted.rows[index]
+        assert after == [before[0], str(int(before[1]) - 1), *before[2:]]
+    if corpus == ROOT / "corpus":
+        assert [int(shifted.rows[i][1]) for i in indices] == [
+            116,
+            491,
+            842,
+            1026,
+            1198,
+            1547,
+            1908,
+            2288,
+            2641,
+            2999,
+            3356,
+        ]
+
+
+@pytest.mark.parametrize(
+    ("defect_id", "other_alt", "canonical_gts"),
+    [
+        ("VG016", "0", ["0/1 1/0 0/0", "0/0 0/1 0/0", "0/0 0/0 0/1", "0/0 1/1 0/0"]),
+        ("VG017", ".", ["0/1 1/. 0/0", "0/. ./1 0/0", "0/0 ./. 0/1", "0/0 1/1 0/."]),
+    ],
+)
+def test_vg016_vg017_only_multiallelic_sites_split_in_alt_order(
+    corpus, base, defect_id, other_alt, canonical_gts
+):
+    split = Vcf.from_bytes(defect_bytes(corpus, defect_id))
+    assert split.header == base.header and len(split.rows) == 62
+    output_rows = iter(split.rows)
+    split_records = []
+    # Read each allele slot down the two output rows and recover its original index.
+    allele_codes = {("0", "0"): "0", ("1", other_alt): "1", (other_alt, "1"): "2"}
+    for before in base.rows:
+        first = next(output_rows)
+        if "," not in before[4]:
+            assert first == before
+            continue
+        second = next(output_rows)
+        assert [first[4], second[4]] == before[4].split(",")
+        for row in (first, second):
+            assert row[:4] == before[:4] and row[5:9] == before[5:9]
+        for gt, gt1, gt2 in zip(before[9:], first[9:], second[9:], strict=True):
+            slots = zip(gt1.split("/"), gt2.split("/"), strict=True)
+            assert [allele_codes[slot] for slot in slots] == gt.split("/")
+        split_records.extend((first, second))
+    assert next(output_rows, None) is None and len(split_records) == 4
+    if corpus == ROOT / "corpus":
+        assert [(r[0], r[1], r[3], r[4]) for r in split_records] == [
+            ("chr1", "292", "A", "G"),
+            ("chr1", "292", "A", "T"),
+            ("chr2", "2103", "C", "G"),
+            ("chr2", "2103", "C", "T"),
+        ]
+        assert [" ".join(r[9:]) for r in split_records] == canonical_gts
+
+
+def test_vg018_only_first_chr2_insertion_gains_one_shared_trailing_base(corpus, base):
+    padded = Vcf.from_bytes(defect_bytes(corpus, "VG018"))
+    index = next(
+        i
+        for i, r in enumerate(base.rows)
+        if r[0] == "chr2" and "," not in r[4] and len(r[3]) < len(r[4])
+    )
+    base.assert_unchanged_except(padded, {index})
+    before, after = base.rows[index], padded.rows[index]
+    sequence = read_fasta(corpus / "reference.fa")["chr2"]
+    following_base = sequence[int(before[1])]
+    assert after == [
+        *before[:3],
+        before[3] + following_base,
+        before[4] + following_base,
+        *before[5:],
+    ]
+    if corpus == ROOT / "corpus":
+        assert (after[1], *after[3:5]) == ("1024", "CT", "CAT")
+
+
+def test_vg019_only_first_chr1_snv_alleles_are_lowercase(corpus, base):
+    lower = Vcf.from_bytes(defect_bytes(corpus, "VG019"))
+    index = base.first_snv("chr1")
+    base.assert_unchanged_except(lower, {index})
+    before, after = base.rows[index], lower.rows[index]
+    assert after == [*before[:3], before[3].lower(), before[4].lower(), *before[5:]]
+    if corpus == ROOT / "corpus":
+        assert (after[1], *after[3:5]) == ("127", "a", "c")
+
+
+def test_vg020_missing_final_lf_is_only_byte_difference(corpus):
+    truncated = defect_bytes(corpus, "VG020")
+    assert not truncated.endswith(b"\n")
+    assert truncated + b"\n" == (corpus / "base.vcf").read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("defect_id", "prefix"),
+    [
+        ("VG009", "102513441e5ad571"),
+        ("VG010", "db5652b907786c0e"),
+        ("VG011", "b39237d05ba02c11"),
+        ("VG012", "743a1f931111cce6"),
+        ("VG013", "dac6d3bb60c4680a"),
+        ("VG014", "d9638b9a66696994"),
+        ("VG015", "1ff062222cb74811"),
+        ("VG016", "cf33f259e6522c0e"),
+        ("VG017", "dec8333fe6d150cb"),
+        ("VG018", "4f4e75d8b2277c95"),
+        ("VG019", "b299c7cd2a853a6d"),
+        ("VG020", "2512c31b1c0e1f7a"),
+    ],
+)
+def test_canonical_bytes_match_reviewers_sha256_prefix(defect_id, prefix):
+    data = defect_bytes(ROOT / "corpus", defect_id)
+    assert hashlib.sha256(data).hexdigest().startswith(prefix)

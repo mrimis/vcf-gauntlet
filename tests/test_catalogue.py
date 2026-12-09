@@ -26,11 +26,14 @@ def test_repository_catalogue() -> None:
     assert len(entries) == len(list(directory.glob("*.toml")))
 
 
-def test_empty_and_valid_catalogue(tmp_path: Path) -> None:
+@pytest.mark.parametrize("category", ["header", "structure"])
+def test_empty_and_valid_catalogue(tmp_path: Path, category: str) -> None:
     assert load_catalogue(tmp_path) == ()
-    (tmp_path / EXAMPLE_NAME).write_text(EXAMPLE, encoding="utf-8")
+    example = EXAMPLE.replace('category = "header"', f'category = "{category}"')
+    (tmp_path / EXAMPLE_NAME).write_text(example, encoding="utf-8")
     (entry,) = load_catalogue(tmp_path)
     assert entry.id == "VG001"
+    assert entry.category == category
     assert entry.needs_reference is True
     assert entry.sources == ("https://example.org/source",)
     assert entry.spec_note is None

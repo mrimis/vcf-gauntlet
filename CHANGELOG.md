@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added twelve catalogue entries and generated defects, VG009 through VG020, with independent checks for the permitted differences.
+- Added the `bcftools-norm-join` operation and limited the hosted macOS matrix to the newest stable Python.
+
 - Added a sequence dictionary and PLINK sample file to the generated corpus, with a chrX diploidy check for female samples.
 - Extended the harness to compare file outputs, each operation's clean run and core variant fields. Added per-tool results tables.
 - Published 126 hosted observations across fourteen operations, including seven from GATK, PLINK 2, pysam and cyvcf2.

@@ -7,7 +7,8 @@
 - [x] Commit the clean base, FASTA, FASTA index and manifest.
 - [x] Generate the sequence dictionary and sample sex file and verify both against the manifest.
 - [x] Generate, catalogue and verify VG001 through VG008, with an independent single-defect test for each.
-- [ ] Complete the first 30 defects (8 of 30 implemented).
+- [x] Add VG009 through VG020, with single-defect tests and independent checksum targets.
+- [ ] Complete the first 30 defects (20 of 30 implemented).
 
 ## v0.2 · Tool observations
 

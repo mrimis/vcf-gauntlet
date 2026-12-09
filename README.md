@@ -2,7 +2,7 @@
 
 A public corpus of small VCF files with known defects, plus a table of how real tools react to each one.
 
-**Pre-alpha · 0.0.1.** The corpus contains a 60-record clean answer key for three synthetic samples on a 19,000-base reference, plus eight files that each change one condition. The harness covers fourteen operations from nine tools. [Browse the eight defects](docs/CATALOGUE.md) · [Read the results by tool](docs/RESULTS.md)
+**Pre-alpha · 0.0.1.** The corpus contains a 60-record clean answer key for three synthetic samples on a 19,000-base reference, plus twenty files that each change one condition. The harness covers fifteen operations from nine tools. [Browse the twenty defects](docs/CATALOGUE.md) · [Read the results by tool](docs/RESULTS.md)
 
 ## Try the corpus
 
@@ -13,7 +13,7 @@ python -m pip install -e .
 vcf-gauntlet verify corpus
 ```
 
-To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes the reference FASTA, its index and sequence dictionary, the sample sex file, the clean VCF, the eight defect VCFs and the manifest. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives the defect ID, SHA-256 digest and byte count for each payload. Verification also checks the manifest itself against a fresh build. Run `vcf-gauntlet catalogue --out docs/CATALOGUE.md` to regenerate the catalogue table.
+To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes the reference FASTA, its index and sequence dictionary, the sample sex file, the clean VCF, the twenty defect VCFs and the manifest. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives the defect ID, SHA-256 digest and byte count for each payload. Verification also checks the manifest itself against a fresh build. Run `vcf-gauntlet catalogue --out docs/CATALOGUE.md` to regenerate the catalogue table.
 
 ## Reproduce the results
 
@@ -21,7 +21,7 @@ On a hosted Ubuntu runner, create the micromamba environment from `tools/environ
 
 ## Why test compatibility?
 
-A VCF can make sense on its own yet disagree with a reference or another input. For example, a pipeline may receive variants on `1` and a FASTA headed `chr1`. The first eight cases cover contig naming and order, missing header declarations, unsorted records, REF mismatches, equivalent indel representations and line endings. Each entry describes what changes and whether evaluating it requires a reference.
+A VCF can make sense on its own yet disagree with a reference or another input. For example, a pipeline may receive variants on `1` and a FASTA headed `chr1`. The catalogue also covers undeclared INFO keys, interleaved contigs, a duplicated record, shifted positions and two ways to split a multiallelic genotype. Each entry describes what changes and whether evaluating it requires a reference.
 
 In December 2026, we searched for a public VCF corpus covering these compatibility cases. We found none in that search.
 

@@ -1,0 +1,11 @@
+id = "VG012"
+slug = "contig-blocks-interleaved"
+title = "One contig split into two blocks"
+category = "ordering"
+summary = "The last record on chr1 is moved to directly after the first record on chr2. Positions still rise within each contig, but the chr1 records no longer form one block."
+spec_validity = "invalid"
+spec_note = "VCF 4.2 section 1.4.1 says all entries for a CHROM should form a contiguous block. The hts-specs test suite lists a non-contiguous file under failed."
+needs_reference = false
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf", "https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/test/vcf/4.2/failed/failed_body_contiguous_000.vcf"]

@@ -1,0 +1,11 @@
+id = "VG018"
+slug = "indel-padded"
+title = "Insertion with a redundant trailing base"
+category = "representation"
+summary = "At the first insertion on chr2, the reference base that follows the anchor is appended to both REF and ALT. The edited sequence is the same as in the clean base."
+spec_validity = "valid"
+spec_note = "VCF 4.2 section 1.4.1 requires the base before an insertion or deletion. It states no rule against further shared bases."
+needs_reference = false
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf", "https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/VCFv4.2.tex"]

@@ -1,0 +1,72 @@
+##fileformat=VCFv4.2
+##reference=reference.fa
+##contig=<ID=chr1,length=6000>
+##contig=<ID=chr2,length=5000>
+##contig=<ID=chr3,length=4000>
+##contig=<ID=chrX,length=3000>
+##contig=<ID=chrM,length=1000>
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Total read depth">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S1	S2	S3
+chr1	127	.	A	C	.	PASS	DP=59	GT	0/1	0/0	0/1
+chr1	292	.	A	G	.	PASS	DP=48	GT	0/1	1/.	0/0
+chr1	292	.	A	T	.	PASS	DP=48	GT	0/.	./1	0/0
+chr1	466	.	C	A	.	PASS	DP=22	GT	1/1	0/1	0/0
+chr1	847	.	A	T	.	PASS	DP=28	GT	0/1	0/0	0/1
+chr1	1000	.	GA	G	.	PASS	DP=30	GT	0/1	0/0	0/1
+chr1	1204	.	T	G	.	PASS	DP=24	GT	0/0	0/1	1/1
+chr1	1559	.	G	A	.	PASS	DP=36	GT	0/1	0/0	0/1
+chr1	1930	.	A	G	.	PASS	DP=25	GT	0/0	0/1	1/1
+chr1	2276	.	G	T	.	PASS	DP=74	GT	1/1	0/1	0/0
+chr1	2500	.	G	GCA	.	PASS	DP=44	GT	0/1	0/0	0/1
+chr1	2646	.	A	T	.	PASS	DP=77	GT	0/1	0/0	0/1
+chr1	2992	.	T	A	.	PASS	DP=58	GT	1/1	0/1	0/0
+chr1	3354	.	T	A	.	PASS	DP=53	GT	1/1	0/1	0/0
+chr1	3710	.	C	A	.	PASS	DP=24	GT	1/1	0/1	0/0
+chr1	4000	.	AGTC	A	.	PASS	DP=34	GT	0/1	0/0	0/1
+chr1	4077	.	G	C	.	PASS	DP=47	GT	0/0	0/1	1/1
+chr1	4433	.	A	C	.	PASS	DP=80	GT	0/0	0/1	1/1
+chr1	4816	.	C	G	.	PASS	DP=22	GT	0/0	0/1	1/1
+chr1	5160	.	G	T	.	PASS	DP=35	GT	0/0	0/1	1/1
+chr1	5508	.	A	C	.	PASS	DP=50	GT	0/0	0/1	1/1
+chr2	122	.	C	T	.	PASS	DP=29	GT	0/1	0/0	0/1
+chr2	480	.	C	G	.	PASS	DP=30	GT	0/0	0/1	1/1
+chr2	840	.	T	C	.	PASS	DP=29	GT	1/1	0/1	0/0
+chr2	1024	.	C	CA	.	PASS	DP=37	GT	1/1	0/1	0/0
+chr2	1208	.	G	A	.	PASS	DP=77	GT	0/0	0/1	1/1
+chr2	1561	.	A	G	.	PASS	DP=88	GT	1/1	0/1	0/0
+chr2	1931	.	A	C	.	PASS	DP=18	GT	0/1	0/0	0/1
+chr2	2103	.	C	G	.	PASS	DP=31	GT	0/0	./.	0/1
+chr2	2103	.	C	T	.	PASS	DP=31	GT	0/0	1/1	0/.
+chr2	2289	.	T	G	.	PASS	DP=77	GT	1/1	0/1	0/0
+chr2	2655	.	G	T	.	PASS	DP=41	GT	1/1	0/1	0/0
+chr2	3007	.	A	T	.	PASS	DP=38	GT	0/0	0/1	1/1
+chr2	3357	.	G	A	.	PASS	DP=64	GT	1/1	0/1	0/0
+chr2	3716	.	A	C	.	PASS	DP=90	GT	1/1	0/1	0/0
+chr2	4073	.	G	A	.	PASS	DP=65	GT	0/0	0/1	1/1
+chr2	4437	.	G	T	.	PASS	DP=71	GT	0/1	0/0	0/1
+chr2	4786	.	T	G	.	PASS	DP=69	GT	1/1	0/1	0/0
+chr3	117	.	G	C	.	PASS	DP=74	GT	0/0	0/1	1/1
+chr3	492	.	A	T	.	PASS	DP=14	GT	0/0	0/1	1/1
+chr3	843	.	A	C	.	PASS	DP=82	GT	0/1	0/0	0/1
+chr3	1027	.	A	ATT	.	PASS	DP=43	GT	0/1	0/0	0/1
+chr3	1199	.	T	C	.	PASS	DP=31	GT	1/1	0/1	0/0
+chr3	1548	.	C	A	.	PASS	DP=13	GT	0/0	0/1	1/1
+chr3	1909	.	G	C	.	PASS	DP=61	GT	0/1	0/0	0/1
+chr3	2289	.	T	A	.	PASS	DP=37	GT	0/0	0/1	1/1
+chr3	2642	.	C	A	.	PASS	DP=42	GT	0/1	0/0	0/1
+chr3	3000	.	C	A	.	PASS	DP=56	GT	0/1	0/0	0/1
+chr3	3357	.	G	A	.	PASS	DP=81	GT	0/0	0/1	1/1
+chrX	134	.	C	T	.	PASS	DP=44	GT	0/0	0/1	1/1
+chrX	491	.	T	G	.	PASS	DP=25	GT	0/0	0/1	1/1
+chrX	838	.	G	A	.	PASS	DP=58	GT	0/1	0/0	0/1
+chrX	1199	.	C	G	.	PASS	DP=38	GT	0/0	0/1	1/1
+chrX	1573	.	A	G	.	PASS	DP=83	GT	0/1	0/0	0/1
+chrX	1753	.	GC	G	.	PASS	DP=78	GT	0/1	0/0	0/1
+chrX	1928	.	G	T	.	PASS	DP=20	GT	1/1	0/1	0/0
+chrX	2288	.	G	T	.	PASS	DP=24	GT	0/1	0/0	0/1
+chrX	2649	.	G	T	.	PASS	DP=40	GT	0/1	0/0	0/1
+chrM	130	.	T	C	.	PASS	DP=73	GT	0/0	0/1	1/1
+chrM	492	.	G	C	.	PASS	DP=20	GT	0/0	0/1	1/1
+chrM	660	.	TGC	T	.	PASS	DP=47	GT	0/0	0/1	1/1
+chrM	854	.	T	C	.	PASS	DP=39	GT	0/0	0/1	1/1

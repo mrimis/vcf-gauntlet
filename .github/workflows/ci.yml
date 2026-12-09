@@ -16,6 +16,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.11", "3.x"]
+        exclude:
+          - os: macos-latest
+            python: "3.11"
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v7

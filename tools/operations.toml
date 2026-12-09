@@ -13,6 +13,13 @@ steps = [{ args = ["bcftools", "norm", "-f", "{reference}", "{input}"] }]
 output = "stdout"
 
 [[operation]]
+id = "bcftools-norm-join"
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "norm", "-m", "+any", "{input}"] }]
+output = "stdout"
+
+[[operation]]
 id = "bcftools-sort"
 tool = "bcftools"
 version_command = ["bcftools", "--version"]

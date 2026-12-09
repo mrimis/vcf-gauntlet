@@ -57,6 +57,78 @@
       "defect_id": "VG008"
     },
     {
+      "path": "defects/VG009-chrom-unprefixed-in-records.vcf",
+      "sha256": "102513441e5ad5710a38ab38f9535f718d211d0d17b181f29c882bc58ef70499",
+      "size": 2848,
+      "defect_id": "VG009"
+    },
+    {
+      "path": "defects/VG010-contig-lengths-mismatch.vcf",
+      "sha256": "db5652b907786c0e68c01ba3c3bc85ca648b2d6100c9f2d5818c314f3f7629b7",
+      "size": 3024,
+      "defect_id": "VG010"
+    },
+    {
+      "path": "defects/VG011-info-undeclared.vcf",
+      "sha256": "b39237d05ba02c1186b58f5c37796e726e078e1f3f72a3e713820e2a93fa7958",
+      "size": 2956,
+      "defect_id": "VG011"
+    },
+    {
+      "path": "defects/VG012-contig-blocks-interleaved.vcf",
+      "sha256": "743a1f931111cce696049a2db24b70417b64dc02265e649fb8ecaef784adfd0d",
+      "size": 3024,
+      "defect_id": "VG012"
+    },
+    {
+      "path": "defects/VG013-duplicate-record.vcf",
+      "sha256": "dac6d3bb60c4680a2b3287c834f0b162c6e1bb47f7daadd1c650a0e96c7f0e5f",
+      "size": 3067,
+      "defect_id": "VG013"
+    },
+    {
+      "path": "defects/VG014-ref-alt-strand-flipped.vcf",
+      "sha256": "d9638b9a666969948715eb75ca657ad5c41e14d889609de7b7ae854a4575627e",
+      "size": 3024,
+      "defect_id": "VG014"
+    },
+    {
+      "path": "defects/VG015-positions-zero-based.vcf",
+      "sha256": "1ff062222cb748117e19061e76652e16de9693cf8989e8d10335e072a1f56096",
+      "size": 3024,
+      "defect_id": "VG015"
+    },
+    {
+      "path": "defects/VG016-multiallelic-split-ref.vcf",
+      "sha256": "cf33f259e6522c0e9f8c13aeff6b19764cd40de9939cf29f5690c1bd9ba9819f",
+      "size": 3107,
+      "defect_id": "VG016"
+    },
+    {
+      "path": "defects/VG017-multiallelic-split-missing.vcf",
+      "sha256": "dec8333fe6d150cb8642f74a63af04c0546e624ad1d0f46549e0309677b35c53",
+      "size": 3107,
+      "defect_id": "VG017"
+    },
+    {
+      "path": "defects/VG018-indel-padded.vcf",
+      "sha256": "4f4e75d8b2277c9548a0b92b6260cb0b1506b00604ec0f377e5fbad5d74fd2b2",
+      "size": 3026,
+      "defect_id": "VG018"
+    },
+    {
+      "path": "defects/VG019-alleles-lowercase.vcf",
+      "sha256": "b299c7cd2a853a6d4dba2c22a063839b6aa8af3003156a4716f15765df21a854",
+      "size": 3024,
+      "defect_id": "VG019"
+    },
+    {
+      "path": "defects/VG020-no-final-newline.vcf",
+      "sha256": "2512c31b1c0e1f7adc7ae21a6447a87ea78221e3606e443db01ca35584faed2e",
+      "size": 3023,
+      "defect_id": "VG020"
+    },
+    {
       "path": "reference.dict",
       "sha256": "728e4d3137cef8aba277b2f90d70e27f27b62a279abb53336d6f9de0c91e3e39",
       "size": 291,

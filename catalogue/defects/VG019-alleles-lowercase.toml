@@ -1,0 +1,11 @@
+id = "VG019"
+slug = "alleles-lowercase"
+title = "Lower-case bases at one site"
+category = "representation"
+summary = "At the first biallelic SNV on chr1, REF and ALT are written in lower case."
+spec_validity = "valid"
+spec_note = "VCF 4.2 section 1.4.1 says REF and ALT bases are case insensitive."
+needs_reference = false
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]
