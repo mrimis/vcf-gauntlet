@@ -6,6 +6,7 @@ from .prng import pick, randint
 from .reference import REPEATS
 
 _DNA = "ACGT"
+_SAMPLES = (("S1", 2), ("S2", 2), ("S3", 2))
 _SNV_COUNTS = {"chr1": 16, "chr2": 14, "chr3": 10, "chrX": 8, "chrM": 3}
 _BIALLELIC_GENOTYPES = (
     ("0/0", "0/1", "1/1"),
@@ -171,12 +172,20 @@ def _validate(reference: dict[str, str], records: list[_Record]) -> None:
             raise ValueError(f"Missing, redundant or duplicate ALT at {where}")
         if any(not alt or any(base not in _DNA for base in alt) for alt in alts):
             raise ValueError(f"Non-DNA ALT at {where}")
-        if len(site.genotypes) != 3 or site.dp < 0:
+        if len(site.genotypes) != len(_SAMPLES) or site.dp < 0:
             raise ValueError(f"Invalid sample count or DP at {where}")
         allowed = {str(i) for i in range(len(alts) + 1)}
         carried = set()
-        for genotype in site.genotypes:
+        for (name, sex), genotype in zip(_SAMPLES, site.genotypes, strict=True):
             alleles = genotype.split("/")
+            if (
+                contig == "chrX"
+                and sex == 2
+                and genotype.count("/") + genotype.count("|") != 1
+            ):
+                raise ValueError(
+                    f"Female sample {name} requires a diploid chrX genotype at {where}"
+                )
             if len(alleles) != 2 or not set(alleles) <= allowed:
                 raise ValueError(f"Invalid diploid unphased genotype at {where}")
             carried.update(alleles)
@@ -246,7 +255,13 @@ def build_base(seed: str, reference: dict[str, str]) -> str:
         *(f"##contig=<ID={name},length={len(seq)}>" for name, seq in reference.items()),
         '##INFO=<ID=DP,Number=1,Type=Integer,Description="Total read depth">',
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
-        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS2\tS3",
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t"
+        + "\t".join(name for name, _ in _SAMPLES),
         *(record.row() for record in records),
     ]
     return "\n".join(lines) + "\n"
+
+
+def build_psam() -> str:
+    """Return sample IDs and sex codes in VCF sample order."""
+    return "#IID\tSEX\n" + "".join(f"{name}\t{sex}\n" for name, sex in _SAMPLES)

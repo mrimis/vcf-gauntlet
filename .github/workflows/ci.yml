@@ -51,7 +51,7 @@ jobs:
         run: micromamba list > "$RUNNER_TEMP/observed/conda-packages.txt"
       - name: Observe every corpus file
         id: observations
-        run: vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out "$RUNNER_TEMP/observed"
+        run: vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out "$RUNNER_TEMP/observed" --require-clean-exit0
       - name: Retain bootstrap failure details
         if: failure()
         shell: bash
@@ -65,19 +65,7 @@ jobs:
           name: tool-observations
           path: ${{ runner.temp }}/observed/
           if-no-files-found: warn
-      - name: Check clean-base acceptance
+      - name: Compare observations and environment with committed results
         run: |
-          python - "$RUNNER_TEMP/observed/observations.jsonl" <<'PY'
-          import json
-          import sys
-          import tomllib
-          from pathlib import Path
-          operations = tomllib.loads(Path("tools/operations.toml").read_text())["operation"]
-          rows = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()]
-          statuses = {row["operation"]: row["status"] for row in rows if row["file"] == "base.vcf"}
-          print(statuses)
-          if statuses != {operation["id"]: "exit0" for operation in operations}:
-              sys.exit("Clean-base acceptance failed")
-          PY
-      - name: Reproduce committed observations
-        run: vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out "$RUNNER_TEMP/rechecked" --check results
+          cmp "$RUNNER_TEMP/observed/observations.jsonl" results/observations.jsonl
+          cmp "$RUNNER_TEMP/observed/environment.json" results/environment.json

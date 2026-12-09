@@ -1,5 +1,6 @@
 """Subprocess used by the harness tests on Linux, macOS and Windows."""
 
+import hashlib
 import os
 import signal
 import sys
@@ -7,11 +8,24 @@ import time
 from pathlib import Path
 
 
+def chr2_in_order(data: bytes) -> bool:
+    positions = [
+        int(row.split(b"\t")[1])
+        for row in data.split(b"\n")
+        if row.startswith(b"chr2\t")
+    ]
+    return positions == sorted(positions)
+
+
 def main() -> int:
     mode, *args = sys.argv[1:]
     if mode == "version":
         print("\nFake VCF tool 2.1", file=sys.stderr, flush=True)
         print("additional version details", flush=True)
+    elif mode == "version-with-wrapper":
+        print("launcher version 1", file=sys.stderr, flush=True)
+        print("test suite release 2", file=sys.stderr, flush=True)
+        print("test suite release 3", flush=True)
     elif mode == "copy":
         sys.stdout.buffer.write(Path(args[0]).read_bytes())
     elif mode == "sort":
@@ -33,6 +47,56 @@ def main() -> int:
     elif mode == "omit-last":
         rows = Path(args[0]).read_bytes().splitlines(keepends=True)
         sys.stdout.buffer.write(b"".join(rows[:-1]))
+    elif mode in ("write-file", "clean-file-only", "write-file-then-fail"):
+        data = Path(args[0]).read_bytes()
+        if mode != "clean-file-only" or chr2_in_order(data):
+            Path(args[1]).write_bytes(data)
+        print("Ordinary stdout chatter")
+        if mode == "write-file-then-fail":
+            return 7
+    elif mode in ("annotate", "sort-and-annotate", "sort-and-tag-origin"):
+        data = Path(args[0]).read_bytes()
+        lines = data.splitlines(keepends=True)
+        headers = [
+            line
+            for line in lines
+            if line.startswith(b"#") and not line.startswith(b"##contig=")
+        ]
+        rows = [line for line in lines if not line.startswith(b"#")]
+        in_order = chr2_in_order(data)
+        if mode != "annotate" and not in_order:
+            # The test defect exchanges only the first two chr2 sites.
+            i = next(i for i, row in enumerate(rows) if row.startswith(b"chr2\t"))
+            rows[i], rows[i + 1] = rows[i + 1], rows[i]
+        tag = b"processed"
+        if mode == "sort-and-tag-origin" and not in_order:
+            tag = b"reordered"
+        for i, row in enumerate(rows):
+            fields = row.rstrip(b"\n").split(b"\t")
+            fields[2] = tag
+            fields[8] = b"DP:GT"
+            fields[9:] = [
+                b"9:" + b"/".join(reversed(gt.split(b"/"))) for gt in fields[9:]
+            ]
+            rows[i] = b"\t".join(fields) + b"\n"
+        sys.stdout.buffer.write(b"".join(headers + rows))
+    elif mode == "filtered-diagnostics":
+        for line in [
+            "12:34:56.001 INFO not kept",
+            "12:34:56.002 WARN remove-before-rewrite",
+            "12:34:56.003 WARN TOKEN",
+            "12:34:56.004 USER ERROR details",
+        ]:
+            print(line, file=sys.stderr)
+        Path("fake.report").write_text(
+            "12:34:56.005 INFO report TOKEN\nremove-before-rewrite\n", encoding="utf-8"
+        )
+    elif mode == "probe-support":
+        for name, digest in zip(args[::2], args[1::2], strict=True):
+            assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest
+    elif mode == "fail-on-unsorted":
+        if not chr2_in_order(Path(args[0]).read_bytes()):
+            return 7
     elif mode == "report":
         work = Path.cwd()
         input_file, reference, copied = map(Path, args)

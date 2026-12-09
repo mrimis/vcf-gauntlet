@@ -55,3 +55,71 @@ steps = [{ args = ["vcf_assembly_checker", "-i", "{input}", "-f", "{reference}",
 output = "none"
 report_glob = "report/*.txt"
 drop_lines = ['Text report written to']
+
+[[operation]]
+id = "gatk-validate"
+tool = "gatk"
+version_command = ["gatk", "--version"]
+version_pattern = "Genome Analysis Toolkit"
+steps = [{ args = ["gatk", "ValidateVariants", "-R", "{reference}", "-V", "{input}", "--validation-type-to-exclude", "IDS"] }]
+output = "none"
+keep_lines = ["USER ERROR", "Exception", "AssertionError", " WARN "]
+substitutions = [['^\d\d:\d\d:\d\d\.\d+ ', ""]]
+warning_pattern = " WARN "
+
+[[operation]]
+id = "gatk-index"
+tool = "gatk"
+version_command = ["gatk", "--version"]
+version_pattern = "Genome Analysis Toolkit"
+steps = [{ args = ["gatk", "IndexFeatureFile", "-I", "{input}"] }]
+output = "none"
+keep_lines = ["USER ERROR", "Exception", "AssertionError", " WARN "]
+substitutions = [['^\d\d:\d\d:\d\d\.\d+ ', ""]]
+warning_pattern = " WARN "
+
+[[operation]]
+id = "gatk-select"
+tool = "gatk"
+version_command = ["gatk", "--version"]
+version_pattern = "Genome Analysis Toolkit"
+steps = [{ args = ["gatk", "SelectVariants", "-R", "{reference}", "-V", "{input}", "-O", "{workdir}/out.vcf"] }]
+output = "file"
+output_file = "{workdir}/out.vcf"
+keep_lines = ["USER ERROR", "Exception", "AssertionError", " WARN "]
+substitutions = [['^\d\d:\d\d:\d\d\.\d+ ', ""]]
+warning_pattern = " WARN "
+
+[[operation]]
+id = "gatk-sortvcf"
+tool = "gatk"
+version_command = ["gatk", "--version"]
+version_pattern = "Genome Analysis Toolkit"
+steps = [{ args = ["gatk", "SortVcf", "-I", "{input}", "-O", "{workdir}/out.vcf", "--SEQUENCE_DICTIONARY", "{workdir}/reference.dict", "--CREATE_INDEX", "false"] }]
+output = "file"
+output_file = "{workdir}/out.vcf"
+keep_lines = ["USER ERROR", "Exception", "AssertionError", " WARN "]
+substitutions = [['^\d\d:\d\d:\d\d\.\d+ ', ""]]
+warning_pattern = " WARN "
+
+[[operation]]
+id = "plink2-export"
+tool = "plink2"
+version_command = ["plink2", "--version"]
+steps = [{ args = ["plink2", "--vcf", "{input}", "--update-sex", "{workdir}/samples.psam", "--split-par", "b38", "--output-chr", "chrM", "--export", "vcf", "--out", "{workdir}/out"] }]
+output = "file"
+output_file = "{workdir}/out.vcf"
+
+[[operation]]
+id = "pysam-roundtrip"
+tool = "pysam"
+version_command = ["python", "-c", "import pysam; print('pysam', pysam.__version__)"]
+steps = [{ args = ["python", "{tools}/scripts/roundtrip_pysam.py", "{input}"] }]
+output = "stdout"
+
+[[operation]]
+id = "cyvcf2-roundtrip"
+tool = "cyvcf2"
+version_command = ["python", "-c", "import cyvcf2; print('cyvcf2', cyvcf2.__version__)"]
+steps = [{ args = ["python", "{tools}/scripts/roundtrip_cyvcf2.py", "{input}"] }]
+output = "stdout"

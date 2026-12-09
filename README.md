@@ -2,7 +2,7 @@
 
 A public corpus of small VCF files with known defects, plus a table of how real tools react to each one.
 
-**Pre-alpha · 0.0.1.** The corpus contains a 60-record clean answer key for three synthetic samples on a 19,000-base reference, plus eight files that each change one condition. The results table covers seven operations from five tools. [Browse the eight defects](docs/CATALOGUE.md) · [Read the results table](docs/RESULTS.md)
+**Pre-alpha · 0.0.1.** The corpus contains a 60-record clean answer key for three synthetic samples on a 19,000-base reference, plus eight files that each change one condition. The harness covers fourteen operations from nine tools. [Browse the eight defects](docs/CATALOGUE.md) · [Read the results by tool](docs/RESULTS.md)
 
 ## Try the corpus
 
@@ -13,11 +13,11 @@ python -m pip install -e .
 vcf-gauntlet verify corpus
 ```
 
-To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes `reference.fa`, the matching byte-offset index `reference.fa.fai`, `base.vcf`, the eight VCFs in `defects/`, and `manifest.json`. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives the defect ID, SHA-256 digest and byte count for each payload. Verification also checks the manifest itself against a fresh build. Run `vcf-gauntlet catalogue --out docs/CATALOGUE.md` to regenerate the catalogue table.
+To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes the reference FASTA, its index and sequence dictionary, the sample sex file, the clean VCF, the eight defect VCFs and the manifest. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives the defect ID, SHA-256 digest and byte count for each payload. Verification also checks the manifest itself against a fresh build. Run `vcf-gauntlet catalogue --out docs/CATALOGUE.md` to regenerate the catalogue table.
 
 ## Reproduce the results
 
-On a hosted Ubuntu runner, create the micromamba environment from `tools/environment.yml`, activate it and install the checkout with `python -m pip install .`. Run `vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out observed --check results` to repeat all operations and compare the fresh observations with the published files. Run `vcf-gauntlet results --in observed --out table.md` to regenerate the Markdown table. [Hosted workflow](.github/workflows/ci.yml)
+On a hosted Ubuntu runner, create the micromamba environment from `tools/environment.yml`, activate it and install the checkout with `python -m pip install .`. Run `vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out observed --require-clean-exit0 --check results` to require a successful clean-base run for each operation and compare the fresh observations with the published files. Run `vcf-gauntlet results --in observed --out tables.md` to regenerate the Markdown tables. [Hosted workflow](.github/workflows/ci.yml)
 
 ## Why test compatibility?
 

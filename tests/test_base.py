@@ -1,7 +1,9 @@
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
+from vcf_gauntlet import base as generator
 from vcf_gauntlet.base import build_base, is_left_aligned_and_parsimonious
 from vcf_gauntlet.reference import REPEATS, build_reference
 
@@ -99,6 +101,22 @@ def test_multiallelic_samples_cover_distinct_genotypes(base):
     assert len(rows) == 2
     assert rows[0] != rows[1]
     assert any("1/2" in genotypes for genotypes in rows)
+
+
+def test_female_sample_requires_diploid_x_genotype(monkeypatch):
+    original = generator._record
+
+    def haploid_x(*args, **kwargs):
+        site = original(*args, **kwargs)
+        if site.contig == "chrX":
+            return replace(site, genotypes=("0", *site.genotypes[1:]))
+        return site
+
+    monkeypatch.setattr(generator, "_record", haploid_x)
+    with pytest.raises(
+        ValueError, match="Female sample S1 requires a diploid chrX genotype"
+    ):
+        build_base("ploidy", build_reference("ploidy"))
 
 
 def test_helper_rejects_equivalent_right_shift_of_each_repeat_indel(base):

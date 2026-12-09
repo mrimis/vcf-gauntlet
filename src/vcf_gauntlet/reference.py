@@ -1,6 +1,7 @@
-"""Create the synthetic reference and its byte-addressed FASTA index."""
+"""Create the synthetic reference, FASTA index and sequence dictionary."""
 
 from dataclasses import dataclass
+from hashlib import md5
 from pathlib import Path
 
 from .prng import pick
@@ -93,12 +94,15 @@ def build_reference(seed: str) -> dict[str, str]:
 
 
 def write_reference(directory: Path, reference: dict[str, str]) -> None:
-    """Write reference.fa and reference.fa.fai with LF endings on every OS."""
+    """Write the FASTA, its byte index and its SAM sequence dictionary with LF."""
     validate_reference(reference)
     directory.mkdir(parents=True, exist_ok=True)
     fasta = bytearray()
     index = []
+    dictionary = ["@HD\tVN:1.6\n"]
     for name, sequence in reference.items():
+        checksum = md5(sequence.encode("ascii"), usedforsecurity=False).hexdigest()
+        dictionary.append(f"@SQ\tSN:{name}\tLN:{len(sequence)}\tM5:{checksum}\n")
         fasta.extend(f">{name}\n".encode("ascii"))
         offset = len(fasta)
         index.append(
@@ -109,3 +113,4 @@ def write_reference(directory: Path, reference: dict[str, str]) -> None:
             fasta.extend(b"\n")
     (directory / "reference.fa").write_bytes(fasta)
     (directory / "reference.fa.fai").write_bytes("".join(index).encode("ascii"))
+    (directory / "reference.dict").write_bytes("".join(dictionary).encode("ascii"))

@@ -79,21 +79,50 @@ def _order_unphased_gt(line: bytes) -> bytes:
     return b"\t".join(fields) + cr
 
 
+def _core(ordered_gt_line: bytes) -> tuple[bytes, ...] | None:
+    """Extract the ordered variant and sample fields, retaining CR within GT."""
+    fields = ordered_gt_line.split(b"\t")
+    if len(fields) < 8:
+        return None
+    core = [fields[0], fields[1], fields[3], fields[4]]
+    if len(fields) > 9:
+        keys = fields[8].split(b":")
+        if b"GT" not in keys:
+            return None
+        gt_index = keys.index(b"GT")
+        for sample in fields[9:]:
+            values = sample.split(b":")
+            if gt_index >= len(values):
+                return None
+            core.append(values[gt_index])
+    return tuple(core)
+
+
 def _records_vs(actual: list[bytes], expected: list[bytes]) -> str:
     if actual == expected:
         return "identical"
-    if len(actual) == len(expected) and all(
-        a == b or _order_unphased_gt(a) == _order_unphased_gt(b)
+    if len(actual) != len(expected):
+        return "different"
+    normalized = [
+        (_order_unphased_gt(a), _order_unphased_gt(b))
         for a, b in zip(actual, expected, strict=True)
-    ):
+    ]
+    if all(a == b for a, b in normalized):
         return "equivalent"
-    return "different"
+    for a, b in normalized:
+        key = _core(a)
+        if key is None or key != _core(b):
+            return "different"
+    return "core"
 
 
 def compare_output(
-    data: bytes, input_data: bytes, base_data: bytes
+    data: bytes,
+    input_data: bytes,
+    base_data: bytes,
+    clean_run: bytes | None = None,
 ) -> tuple[str, dict[str, object]]:
-    """Classify a tool's output against its input first, then the clean base."""
+    """Check full matches before variant cores. Supply a clean run only for defects."""
     actual = _Projection.parse(data)
     original = _Projection.parse(input_data)
     base = _Projection.parse(base_data)
@@ -101,17 +130,33 @@ def compare_output(
     records_base = _records_vs(actual.records, base.records)
     contigs_input = actual.contigs == original.contigs
     contigs_base = actual.contigs == base.contigs
-    if records_input != "different" and contigs_input:
+    records_clean = None
+    contigs_clean = None
+    if clean_run is not None:
+        clean = _Projection.parse(clean_run)
+        records_clean = _records_vs(actual.records, clean.records)
+        contigs_clean = actual.contigs == clean.contigs
+
+    full = ("identical", "equivalent")
+    if records_input in full and contigs_input:
         result = "equals_input"
-    elif records_base != "different" and contigs_base:
+    elif records_base in full and contigs_base:
         result = "equals_base"
+    elif records_clean in full and contigs_clean:
+        result = "equals_clean_run"
+    elif records_input != "different":
+        result = "core_input"
+    elif records_base != "different":
+        result = "core_base"
     else:
         result = "differs"
     return result, {
         "record_count": len(actual.records),
         "records_vs_input": records_input,
         "records_vs_base": records_base,
+        "records_vs_clean_run": records_clean,
         "contigs_vs_input": contigs_input,
         "contigs_vs_base": contigs_base,
+        "contigs_vs_clean_run": contigs_clean,
         "comparison_sha256": actual.digest(),
     }

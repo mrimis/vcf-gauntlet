@@ -1,9 +1,13 @@
 {
   "harness_version": "0.0.1",
-  "operations_sha256": "28bb83a9f7d8623582a38ad7ba01f0ac18a481359b47d8382b76dcb51da63bf3",
+  "operations_sha256": "9361e45dc5bbcba2149e9afe58087a03a2791483e32e91fd2afaa6ce42a5b4b2",
   "tool_versions": {
     "bcftools": "bcftools 1.25",
+    "cyvcf2": "cyvcf2 0.35.0",
+    "gatk": "The Genome Analysis Toolkit (GATK) v4.6.2.0",
     "htslib": "tabix (htslib) 1.25",
+    "plink2": "PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)",
+    "pysam": "pysam 0.24.1",
     "vcf_assembly_checker": "vcf-assembly-checker version 0.10.2",
     "vcf_validator": "vcf_validator version 0.10.2",
     "vcftools": "VCFtools (0.1.17)"

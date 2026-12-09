@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a sequence dictionary and PLINK sample file to the generated corpus, with a chrX diploidy check for female samples.
+- Extended the harness to compare file outputs, each operation's clean run and core variant fields. Added per-tool results tables.
+- Published 126 hosted observations across fourteen operations, including seven from GATK, PLINK 2, pysam and cyvcf2.
+
 - Added the reference header to the clean VCF and all eight derived files.
 - Added `observe` and `results`, fake-tool harness tests, and a hosted Linux job for seven real-tool operations.
 - Published 63 observations, their tool versions and package list, and the generated results table.

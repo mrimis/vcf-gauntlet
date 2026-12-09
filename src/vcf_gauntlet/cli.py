@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import __version__
-from .base import build_base
+from .base import build_base, build_psam
 from .catalogue import bundled_catalogue, render_catalogue
 from .defects import INJECTORS
 from .harness import observe
@@ -39,6 +39,7 @@ def _generate(directory: Path, seed: str, payloads: dict[str, str | None]) -> No
     base = build_base(seed, reference).encode("ascii")
     write_reference(directory, reference)
     (directory / "base.vcf").write_bytes(base)
+    (directory / "samples.psam").write_bytes(build_psam().encode("ascii"))
     (directory / "defects").mkdir()
     for name, defect_id in payloads.items():
         if defect_id is not None:
@@ -162,6 +163,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     observe_command.add_argument("--out", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--check", type=Path, metavar="DIR")
     observe_command.add_argument(
+        "--require-clean-exit0",
+        action="store_true",
+        help="fail after saving results if any operation failed on the clean base",
+    )
+    observe_command.add_argument(
         "--timeout", type=float, metavar="SECONDS", default=60.0
     )
     results = commands.add_parser("results", help="render an observation table")
@@ -183,7 +189,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.out.write_text(rendered, encoding="utf-8", newline="\n")
             print(f"Wrote catalogue to {args.out}")
         elif args.command == "observe":
-            observe(args.operations, args.corpus, args.out, args.check, args.timeout)
+            observe(
+                args.operations,
+                args.corpus,
+                args.out,
+                args.check,
+                args.timeout,
+                require_clean_exit0=args.require_clean_exit0,
+            )
             print(f"Wrote observations to {args.out}")
         else:
             write_results(args.directory, args.out)
