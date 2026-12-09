@@ -1,0 +1,24 @@
+{
+  "generator_version": "0.0.1",
+  "seed": "vcf-gauntlet",
+  "files": [
+    {
+      "path": "base.vcf",
+      "sha256": "9589b552540e01a3672ff544877112687171bb471783edf8fb5a97e144f43fdb",
+      "size": 2999,
+      "defect_id": null
+    },
+    {
+      "path": "reference.fa",
+      "sha256": "19d377a4b2356684603df309373d49e3dac6e7a440502d69015dba4475b97657",
+      "size": 19348,
+      "defect_id": null
+    },
+    {
+      "path": "reference.fa.fai",
+      "sha256": "6f470480faa7b1ca53f17b31f09f7ebe20ba617ea22764de69b04d9df82bb385",
+      "size": 105,
+      "defect_id": null
+    }
+  ]
+}
