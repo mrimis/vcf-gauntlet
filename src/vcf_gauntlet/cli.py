@@ -14,7 +14,8 @@ from .defects import INJECTORS
 from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .reference import build_reference, write_reference
-from .results import write_results
+from .results import write_results, write_summary
+from .site import write_site
 
 DEFAULT_SEED = "vcf-gauntlet"
 
@@ -170,11 +171,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     observe_command.add_argument(
         "--timeout", type=float, metavar="SECONDS", default=60.0
     )
-    results = commands.add_parser("results", help="render an observation table")
-    results.add_argument(
-        "--in", dest="directory", required=True, type=Path, metavar="DIR"
-    )
-    results.add_argument("--out", required=True, type=Path, metavar="FILE")
+    for name, help_text in (
+        ("results", "render per-tool observation tables"),
+        ("summary", "summarise operation outcomes for each defect"),
+    ):
+        report = commands.add_parser(name, help=help_text)
+        report.add_argument(
+            "--in", dest="directory", required=True, type=Path, metavar="DIR"
+        )
+        report.add_argument("--out", required=True, type=Path, metavar="FILE")
+    site = commands.add_parser("site", help="build the offline HTML site")
+    site.add_argument("--results", required=True, type=Path, metavar="DIR")
+    site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
+    site.add_argument("--out", required=True, type=Path, metavar="DIR")
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
@@ -198,6 +207,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 require_clean_exit0=args.require_clean_exit0,
             )
             print(f"Wrote observations to {args.out}")
+        elif args.command == "site":
+            write_site(args.results, args.corpus, args.out)
+            print(f"Wrote site to {args.out}")
+        elif args.command == "summary":
+            write_summary(args.directory, args.out)
+            print(f"Wrote summary to {args.out}")
         else:
             write_results(args.directory, args.out)
             print(f"Wrote results to {args.out}")
