@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this dataset when you use the vcf-gauntlet corpus."
 type: dataset
 title: "vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour"
-version: 0.0.1
+version: 0.1.0
 authors:
   - family-names: Mishra
     given-names: Mrinal
@@ -10,9 +10,7 @@ authors:
 repository-code: "https://github.com/mrimis/vcf-gauntlet"
 url: "https://mrimis.github.io/vcf-gauntlet/"
 license: CC-BY-4.0
-abstract: >-
-  The dataset pairs small synthetic VCF files and their defect definitions with observations from versioned tool operations.
-  The corpus, catalogue and results are licensed under CC BY 4.0 and the code is licensed under MIT.
+abstract: "vcf-gauntlet is a corpus of small synthetic VCF files. Each file changes one condition of a clean base file, and a catalogue defines every change. A results table records how real tools react to each file, with one operation, one file and one tool version per observation. The results can be browsed at https://mrimis.github.io/vcf-gauntlet/. The corpus, the catalogue and the results are licensed under CC BY 4.0 and the code is licensed under MIT."
 keywords:
   - VCF
   - variant call format

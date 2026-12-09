@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.0
+
+First public release.
+
+- Added a clean base page, numbered VCF differences and direct links from results to the recorded commands and diagnostics.
+- Preserved tool version lines and diagnostics verbatim in the site and improved the results tables on small screens.
+- Added matching Zenodo and citation metadata and instructions for reproducing the hosted results.
+
 - Added the `site` command for an offline website and the `summary` command for per-defect observation counts.
 - Added pull request site previews and GitHub Pages deployment on pushes to main.
 - Rewrote the README for first-time users, documented contributions and added citation and package metadata.
@@ -22,8 +30,6 @@
 - Extended build, verify and the manifest to cover defect files. Added the catalogue table generator and stricter TOML validation.
 - Updated the clean multiallelic calls to exercise a `1/2` genotype and distinct sample rows.
 - Limited push CI to `main`, updated both GitHub Actions and pinned development tools to the tested minor series.
-
-## 0.0.1 · 2026-12-09
 
 - Added the deterministic generator, five-contig reference, FASTA index and clean three-sample VCF.
 - Added the catalogue schema, SHA-256 manifest, and commands to build and verify the corpus.

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "vcf-gauntlet"
 dynamic = ["version"]
-description = "A synthetic VCF corpus for testing compatibility across tools"
+description = "A public corpus of small VCF files with known defects, and a table of how real tools react to each one"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -14,7 +14,7 @@ authors = [{ name = "Mrinal Mishra" }]
 dependencies = []
 keywords = ["VCF", "variant call format", "test corpus", "interoperability", "bioinformatics", "genomics"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Bio-Informatics",

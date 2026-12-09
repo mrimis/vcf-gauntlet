@@ -21,6 +21,10 @@ Verification rebuilds the corpus from the recorded seed and checks the committed
 
 Find a corpus file in the row labels and an operation in the column headings. The cell shows the exit status or, when the operation produced a VCF successfully, how it compares with the input, the clean base or the operation’s output on the clean base. A `(w)` suffix means a retained diagnostic matched the operation’s warning pattern. [Comparison rules and status definitions](docs/METHOD.md)
 
+## How to reproduce the results
+
+Run the pinned tools on the corpus and compare the observations with the committed results. The reproduction commands also rebuild the results tables, summary and offline site. [Reproducing the results](docs/METHOD.md#reproducing-the-results)
+
 ## How to add a tool
 
 Define an operation with its version command and arguments in `tools/operations.toml` and pin the tool’s package in `tools/environment.yml`. The contribution guide describes the fields and how the hosted workflow republishes the results. [Contributing](CONTRIBUTING.md)
@@ -41,7 +45,7 @@ The samtools/hts-specs repository includes syntax tests for VCF. In December 202
 
 ## How to cite
 
-Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.0.1. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](CITATION.cff)
+Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.1.0. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
 
 ## Licences
 
