@@ -13,3 +13,5 @@ Only the VCF format identifier belongs in the VCF header as a version. The manif
 ## 2026-12-09 · Name the paired FASTA in the VCF header
 
 The reviewer reported that `vcf_validator` 0.10.2 accepted the clean base and warned that it lacked a reference entry. In the reviewer's repeat run the warning disappeared after adding `##reference=reference.fa`. The generator now writes that line immediately after `##fileformat` in the clean base. Every defect inherits it. The Task 3 observation for `ebi-vcf-validator` on `base.vcf` is the hosted check of the new header.
+
+In the hosted run with that header, `vcf_validator` 0.10.2 returned exit code 0 and `warned` was false. Its report said the input file was valid. [Recorded observations](../results/observations.jsonl) · [Hosted run](https://github.com/mrimis/vcf-gauntlet/actions/runs/48354669414)

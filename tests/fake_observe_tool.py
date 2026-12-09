@@ -66,13 +66,19 @@ def main() -> int:
         time.sleep(15)
     elif mode == "signal":
         os.kill(os.getpid(), signal.SIGTERM)
-    elif mode == "volatile":
+    elif mode in ("volatile", "volatile-vcf"):
         counter = Path(args[0])
         current = (
             int(counter.read_text(encoding="utf-8")) + 1 if counter.exists() else 1
         )
         counter.write_text(str(current), encoding="utf-8")
-        print(f"run number {current}", file=sys.stderr)
+        if mode == "volatile":
+            print(f"run number {current}", file=sys.stderr)
+        else:
+            data = Path(args[1]).read_bytes()
+            sys.stdout.buffer.write(
+                data.replace(b"\tDP=", f"\tDP={current}".encode("ascii"), 1)
+            )
     else:
         raise ValueError(mode)
     return 0

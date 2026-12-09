@@ -266,3 +266,12 @@ def test_check_detects_changed_observation_and_ignores_package_list(tmp_path):
         json.dumps(row) + "\n", encoding="utf-8"
     )
     assert observe(ops, corpus, tmp_path / "changed", "--check", committed) != 0
+
+
+def test_self_check_detects_vcf_changes_with_same_output_class(tmp_path, capsys):
+    corpus = sample_corpus(tmp_path)
+    ops = tmp_path / "operations.toml"
+    steps = [step("volatile-vcf", tmp_path / "persistent-counter", "{input}")]
+    ops.write_text(operation("unstable-record", steps, "stdout"), encoding="utf-8")
+    assert observe(ops, corpus, tmp_path / "result") != 0
+    assert "unstable-record" in capsys.readouterr().err

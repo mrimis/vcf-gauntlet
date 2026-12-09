@@ -11,8 +11,8 @@
 ## v0.2 · Tool observations
 
 - [x] Build the harness and test it with fake tools on all three platforms.
-- [ ] Run the first five tools.
-- [ ] Publish the results table.
+- [x] Run the first five tools on the clean base and eight defect files.
+- [x] Publish the results table for all seven operations. [Results](RESULTS.md)
 
 ## v0.3 · Coverage and access
 

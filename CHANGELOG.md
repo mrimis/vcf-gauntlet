@@ -4,6 +4,7 @@
 
 - Added the reference header to the clean VCF and all eight derived files.
 - Added `observe` and `results`, fake-tool harness tests, and a hosted Linux job for seven real-tool operations.
+- Published 63 observations, their tool versions and package list, and the generated results table.
 
 - Added the first eight synthetic defect files, catalogue entries, pure injectors and independent comparisons against the answer key.
 - Extended build, verify and the manifest to cover defect files. Added the catalogue table generator and stricter TOML validation.

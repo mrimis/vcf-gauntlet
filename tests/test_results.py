@@ -1,8 +1,6 @@
 import json
 from pathlib import Path
 
-import pytest
-
 from vcf_gauntlet.cli import main
 from vcf_gauntlet.results import write_results
 
@@ -55,9 +53,6 @@ def test_results_command_renders_all_cell_labels_legend_and_versions(tmp_path):
     assert "| fake-reader | fake-reader 2.5 |" in lines[versions:]
 
 
-@pytest.mark.skipif(
-    not (ROOT / "results").exists(), reason="hosted observation bootstrap"
-)
 def test_published_results_match_observations(tmp_path):
     table = tmp_path / "RESULTS.md"
     write_results(ROOT / "results", table)
