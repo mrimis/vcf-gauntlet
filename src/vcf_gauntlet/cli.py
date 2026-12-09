@@ -1,4 +1,4 @@
-"""Build the canonical plain-text corpus or compare a directory with a fresh build."""
+"""Build the VCF corpus, run tool observations and render their results."""
 
 import argparse
 import shutil
@@ -11,8 +11,10 @@ from . import __version__
 from .base import build_base
 from .catalogue import bundled_catalogue, render_catalogue
 from .defects import INJECTORS
+from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .reference import build_reference, write_reference
+from .results import write_results
 
 DEFAULT_SEED = "vcf-gauntlet"
 
@@ -150,6 +152,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         "catalogue", help="render the defect catalogue as Markdown"
     )
     catalogue.add_argument("--out", required=True, type=Path, metavar="FILE")
+    observe_command = commands.add_parser(
+        "observe", help="run operations on the corpus"
+    )
+    observe_command.add_argument(
+        "--operations", required=True, type=Path, metavar="FILE"
+    )
+    observe_command.add_argument("--corpus", required=True, type=Path, metavar="DIR")
+    observe_command.add_argument("--out", required=True, type=Path, metavar="DIR")
+    observe_command.add_argument("--check", type=Path, metavar="DIR")
+    observe_command.add_argument(
+        "--timeout", type=float, metavar="SECONDS", default=60.0
+    )
+    results = commands.add_parser("results", help="render an observation table")
+    results.add_argument(
+        "--in", dest="directory", required=True, type=Path, metavar="DIR"
+    )
+    results.add_argument("--out", required=True, type=Path, metavar="FILE")
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
@@ -158,11 +177,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "verify":
             count = verify_corpus(args.directory)
             print(f"Verified {count} files in {args.directory}")
-        else:
+        elif args.command == "catalogue":
             rendered = render_catalogue(bundled_catalogue())
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(rendered, encoding="utf-8", newline="\n")
             print(f"Wrote catalogue to {args.out}")
+        elif args.command == "observe":
+            observe(args.operations, args.corpus, args.out, args.check, args.timeout)
+            print(f"Wrote observations to {args.out}")
+        else:
+            write_results(args.directory, args.out)
+            print(f"Wrote results to {args.out}")
     except (ValueError, OSError) as error:
         print(f"vcf-gauntlet: {error}", file=sys.stderr)
         return 1

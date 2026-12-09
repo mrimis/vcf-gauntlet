@@ -1,0 +1,57 @@
+[[operation]]
+id = "bcftools-view"
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "view", "{input}"] }]
+output = "stdout"
+
+[[operation]]
+id = "bcftools-norm"
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "norm", "-f", "{reference}", "{input}"] }]
+output = "stdout"
+
+[[operation]]
+id = "bcftools-sort"
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "sort", "{input}"] }]
+output = "stdout"
+drop_lines = ['^Writing to ']
+
+[[operation]]
+id = "htslib-bgzip-tabix"
+tool = "htslib"
+version_command = ["tabix", "--version"]
+steps = [
+  { args = ["bgzip", "-c", "{input}"], stdout = "{workdir}/input.vcf.gz" },
+  { args = ["tabix", "-p", "vcf", "{workdir}/input.vcf.gz"] },
+]
+output = "none"
+
+[[operation]]
+id = "vcftools-recode"
+tool = "vcftools"
+version_command = ["vcftools", "--version"]
+steps = [{ args = ["vcftools", "--vcf", "{input}", "--recode", "--recode-INFO-all", "--stdout"] }]
+output = "stdout"
+drop_lines = ['^Run Time = ']
+
+[[operation]]
+id = "ebi-vcf-validator"
+tool = "vcf_validator"
+version_command = ["vcf_validator", "--version"]
+steps = [{ args = ["vcf_validator", "-i", "{input}", "-r", "text", "-o", "{workdir}/report"] }]
+output = "none"
+report_glob = "report/*.txt"
+drop_lines = ['Text report written to']
+
+[[operation]]
+id = "ebi-assembly-checker"
+tool = "vcf_assembly_checker"
+version_command = ["vcf_assembly_checker", "--version"]
+steps = [{ args = ["vcf_assembly_checker", "-i", "{input}", "-f", "{reference}", "-r", "text", "-o", "{workdir}/report"] }]
+output = "none"
+report_glob = "report/*.txt"
+drop_lines = ['Text report written to']

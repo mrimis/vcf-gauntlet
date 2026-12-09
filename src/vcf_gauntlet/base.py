@@ -242,6 +242,7 @@ def build_base(seed: str, reference: dict[str, str]) -> str:
 
     lines = [
         "##fileformat=VCFv4.2",
+        "##reference=reference.fa",
         *(f"##contig=<ID={name},length={len(seq)}>" for name, seq in reference.items()),
         '##INFO=<ID=DP,Number=1,Type=Integer,Description="Total read depth">',
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',

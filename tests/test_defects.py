@@ -92,7 +92,8 @@ def test_vg002_only_contig_headers_are_absent(corpus, base):
     ]
     assert missing.rows == base.rows
     fasta = read_fasta(corpus / "reference.fa")
-    missing.header[1:1] = [
+    first_contig = missing.header.index("##reference=reference.fa") + 1
+    missing.header[first_contig:first_contig] = [
         f"{CONTIG_HEADER}{name},length={len(seq)}>" for name, seq in fasta.items()
     ]
     assert missing == base

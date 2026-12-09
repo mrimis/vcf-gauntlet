@@ -1,2 +1,6 @@
 corpus/** -text
 corpus/defects/VG008-crlf-line-endings.vcf whitespace=cr-at-eol
+tools/operations.toml text eol=lf
+results/** -text
+results/conda-packages.txt -whitespace
+docs/RESULTS.md text eol=lf
