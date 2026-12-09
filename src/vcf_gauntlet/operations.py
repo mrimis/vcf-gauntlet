@@ -22,10 +22,14 @@ class Operation:
     id: str
     tool: str
     version_command: tuple[str, ...]
+    version_pattern: re.Pattern[str] | None
     steps: tuple[Step, ...]
     output: str
+    output_file: str | None
     report_glob: str | None
+    keep_lines: tuple[re.Pattern[str], ...] | None
     drop_lines: tuple[re.Pattern[str], ...]
+    substitutions: tuple[tuple[re.Pattern[str], str], ...]
     warning_pattern: re.Pattern[str]
 
 
@@ -53,15 +57,42 @@ def _step(value: object) -> Step:
     return Step(_args(value.get("args"), "args"), stdout)
 
 
+def _patterns(value: object, key: str) -> tuple[re.Pattern[str], ...]:
+    if not isinstance(value, list):
+        raise ValueError(f"{key} must be a list of regular expressions")
+    return tuple(re.compile(_string(pattern, key)) for pattern in value)
+
+
+def _substitutions(value: object) -> tuple[tuple[re.Pattern[str], str], ...]:
+    if not isinstance(value, list):
+        raise ValueError(
+            "substitutions must be a list of pattern and replacement pairs"
+        )
+    pairs: list[tuple[re.Pattern[str], str]] = []
+    for pair in value:
+        if not isinstance(pair, list) or len(pair) != 2 or not isinstance(pair[1], str):
+            raise ValueError(
+                "each substitution needs a pattern and a replacement string"
+            )
+        pattern = re.compile(_string(pair[0], "substitutions"))
+        pattern.sub(pair[1], "")  # Validate backreferences before running any tools.
+        pairs.append((pattern, pair[1]))
+    return tuple(pairs)
+
+
 def _operation(fields: dict[str, object]) -> Operation:
     known = {
         "id",
         "tool",
         "version_command",
+        "version_pattern",
         "steps",
         "output",
+        "output_file",
         "report_glob",
         "drop_lines",
+        "keep_lines",
+        "substitutions",
         "warning_pattern",
     }
     unknown = fields.keys() - known
@@ -72,25 +103,34 @@ def _operation(fields: dict[str, object]) -> Operation:
         raise ValueError("steps must be a nonempty list")
     parsed_steps = tuple(_step(step) for step in steps)
     output = _string(fields.get("output"), "output")
-    if output not in ("stdout", "none"):
-        raise ValueError("output must be stdout or none")
+    if output not in ("stdout", "file", "none"):
+        raise ValueError("output must be stdout, file or none")
+    if (output == "file") != ("output_file" in fields):
+        raise ValueError("output_file is required exactly when output is file")
     if output == "stdout" and parsed_steps[-1].stdout is not None:
         raise ValueError("last step cannot redirect stdout when output is stdout")
-    drop = fields.get("drop_lines", [])
-    if not isinstance(drop, list):
-        raise ValueError("drop_lines must be a list of regular expressions")
     return Operation(
         id=_string(fields.get("id"), "id"),
         tool=_string(fields.get("tool"), "tool"),
         version_command=_args(fields.get("version_command"), "version_command"),
+        version_pattern=re.compile(
+            _string(fields["version_pattern"], "version_pattern")
+        )
+        if "version_pattern" in fields
+        else None,
         steps=parsed_steps,
         output=output,
+        output_file=_string(fields["output_file"], "output_file")
+        if output == "file"
+        else None,
         report_glob=_string(fields["report_glob"], "report_glob")
         if "report_glob" in fields
         else None,
-        drop_lines=tuple(
-            re.compile(_string(pattern, "drop_lines")) for pattern in drop
-        ),
+        keep_lines=_patterns(fields["keep_lines"], "keep_lines")
+        if "keep_lines" in fields
+        else None,
+        drop_lines=_patterns(fields.get("drop_lines", []), "drop_lines"),
+        substitutions=_substitutions(fields.get("substitutions", [])),
         warning_pattern=re.compile(
             _string(
                 fields.get("warning_pattern", r"(?i)warning|\[W::"), "warning_pattern"

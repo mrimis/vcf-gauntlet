@@ -36,8 +36,10 @@ def test_builds_are_identical_and_manifest_matches(tmp_path: Path) -> None:
     }
     assert set(files) == {
         "base.vcf",
+        "reference.dict",
         "reference.fa",
         "reference.fa.fai",
+        "samples.psam",
         "manifest.json",
         *defect_ids,
     }
@@ -45,6 +47,7 @@ def test_builds_are_identical_and_manifest_matches(tmp_path: Path) -> None:
         b"\r" not in content for name, content in files.items() if name != CRLF_PATH
     )
     assert files[CRLF_PATH] == files["base.vcf"].replace(b"\n", b"\r\n")
+    assert files["samples.psam"] == b"#IID\tSEX\nS1\t2\nS2\t2\nS3\t2\n"
     manifest = json.loads(files["manifest.json"])
     assert manifest["generator_version"] == __version__
     assert manifest["seed"] == DEFAULT_SEED
@@ -77,7 +80,7 @@ def test_cli_seed_and_version(tmp_path: Path) -> None:
     assert (
         json.loads((tmp_path / "manifest.json").read_bytes())["seed"] == "second seed"
     )
-    assert "Verified 12 files" in invoke("verify", str(tmp_path)).stdout
+    assert "Verified 14 files" in invoke("verify", str(tmp_path)).stdout
     invoke("catalogue", "--out", "catalogue.md")
     rendered = (tmp_path / "catalogue.md").read_bytes()
     assert b"VG001" in rendered and b"VG008" in rendered
@@ -86,7 +89,15 @@ def test_cli_seed_and_version(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "filename",
-    ["base.vcf", "reference.fa", "reference.fa.fai", "manifest.json", CRLF_PATH],
+    [
+        "base.vcf",
+        "reference.dict",
+        "reference.fa",
+        "reference.fa.fai",
+        "samples.psam",
+        "manifest.json",
+        CRLF_PATH,
+    ],
 )
 def test_verify_rejects_changed_bytes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], filename: str

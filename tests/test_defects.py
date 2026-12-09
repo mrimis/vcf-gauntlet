@@ -70,7 +70,13 @@ def test_catalogue_injectors_files_and_manifest_are_one_to_one(corpus):
     base_paths = sorted(
         item["path"] for item in manifest["files"] if item["defect_id"] is None
     )
-    assert base_paths == ["base.vcf", "reference.fa", "reference.fa.fai"]
+    assert base_paths == [
+        "base.vcf",
+        "reference.dict",
+        "reference.fa",
+        "reference.fa.fai",
+        "samples.psam",
+    ]
 
 
 def test_vg001_only_contig_names_change(corpus, base):

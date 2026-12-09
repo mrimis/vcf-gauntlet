@@ -57,6 +57,12 @@
       "defect_id": "VG008"
     },
     {
+      "path": "reference.dict",
+      "sha256": "728e4d3137cef8aba277b2f90d70e27f27b62a279abb53336d6f9de0c91e3e39",
+      "size": 291,
+      "defect_id": null
+    },
+    {
       "path": "reference.fa",
       "sha256": "19d377a4b2356684603df309373d49e3dac6e7a440502d69015dba4475b97657",
       "size": 19348,
@@ -66,6 +72,12 @@
       "path": "reference.fa.fai",
       "sha256": "6f470480faa7b1ca53f17b31f09f7ebe20ba617ea22764de69b04d9df82bb385",
       "size": 105,
+      "defect_id": null
+    },
+    {
+      "path": "samples.psam",
+      "sha256": "76339e41545cd64f71e8c34acad18db28683a8ca0e21c98bd06ba86d94d1964f",
+      "size": 24,
       "defect_id": null
     }
   ]

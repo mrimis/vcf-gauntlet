@@ -18,7 +18,7 @@
 
 - [ ] Publish the website.
 - [ ] Expand the catalogue to 60 defects.
-- [ ] Run 12 tools.
+- [ ] Expand from nine configured tools to 12.
 - [ ] Schedule re-runs.
 
 ## v0.4 · Output correctness

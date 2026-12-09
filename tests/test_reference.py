@@ -1,3 +1,4 @@
+from hashlib import md5
 from pathlib import Path
 
 import pytest
@@ -108,3 +109,23 @@ def test_every_fai_offset(tmp_path: Path) -> None:
             line, column = divmod(pos, bases_per_line)
             assert fasta[offset + line * bytes_per_line + column] == ord(expected)
     assert indexed == list(reference)
+
+
+def test_dictionary_matches_written_fasta(tmp_path: Path) -> None:
+    write_reference(tmp_path, build_reference("dictionary seed"))
+    fasta = (tmp_path / "reference.fa").read_bytes()
+    expected = [b"@HD\tVN:1.6"]
+    for contig in fasta.split(b">")[1:]:
+        name, *lines = contig.splitlines()
+        sequence = b"".join(lines).upper()
+        expected.append(
+            b"\t".join(
+                (
+                    b"@SQ",
+                    b"SN:" + name,
+                    f"LN:{len(sequence)}".encode(),
+                    b"M5:" + md5(sequence, usedforsecurity=False).hexdigest().encode(),
+                )
+            )
+        )
+    assert (tmp_path / "reference.dict").read_bytes() == b"\n".join(expected) + b"\n"

@@ -13,6 +13,9 @@ def test_results_command_renders_all_cell_labels_legend_and_versions(tmp_path):
     statuses = [
         ("exit0", 0, "equals_input", "same as input"),
         ("exit0", 0, "equals_base", "clean base"),
+        ("exit0", 0, "equals_clean_run", "as clean run"),
+        ("exit0", 0, "core_input", "input variants"),
+        ("exit0", 0, "core_base", "clean variants"),
         ("exit0", 0, "differs", "differs"),
         ("exit0", 0, "none", "ok"),
         ("nonzero", 7, "none", "exit 7"),
@@ -21,7 +24,8 @@ def test_results_command_renders_all_cell_labels_legend_and_versions(tmp_path):
     ]
     rows = []
     for i, (status, code, output, label) in enumerate(statuses):
-        for op in ["beta", "alpha"]:
+        for op in ["beta", "gamma", "alpha"]:
+            tool = "second reader" if op == "gamma" else "fake-reader"
             rows.append(
                 {
                     "file": "base.vcf" if i == 0 else f"defects/VG{i:03d}-example.vcf",
@@ -31,8 +35,8 @@ def test_results_command_renders_all_cell_labels_legend_and_versions(tmp_path):
                     "exit_code": code,
                     "output": output,
                     "warned": op == "beta",
-                    "tool": "fake-reader",
-                    "tool_version": "fake-reader 2.5",
+                    "tool": tool,
+                    "tool_version": f"{tool} 2.5",
                 }
             )
     (directory / "observations.jsonl").write_text(
@@ -44,13 +48,28 @@ def test_results_command_renders_all_cell_labels_legend_and_versions(tmp_path):
     assert b"\r" not in raw and raw.endswith(b"\n")
     lines = raw.decode("utf-8").splitlines()
     header = lines.index("| Corpus file | alpha | beta |")
+    second = lines.index("| Corpus file | gamma |")
+    assert lines.count("## fake-reader") == lines.count("## second reader") == 1
+    assert (
+        lines.index("## fake-reader")
+        < header
+        < lines.index("## second reader")
+        < second
+    )
+    assert sum(line.startswith("| Corpus file |") for line in lines) == 2
     for i, (_, _, _, label) in enumerate(statuses):
         file = f"VG{i:03d}" if i else "base.vcf"
         assert lines[header + 2 + i] == f"| {file} | {label} | {label} (w) |"
+        assert lines[second + 2 + i] == f"| {file} | {label} |"
     legend, versions = lines.index("## Legend"), lines.index("## Tool versions")
     assert header + len(statuses) < legend < versions
-    assert "(w)" in "".join(lines[legend:versions])
-    assert "| fake-reader | fake-reader 2.5 |" in lines[versions:]
+    for label in ("as clean run", "input variants", "clean variants", "(w)"):
+        assert any(f"**{label}**:" in line for line in lines[legend:versions])
+    assert all(
+        "—" not in line and "–" not in line and " - " not in line for line in lines
+    )
+    assert "* **fake-reader**: fake-reader 2.5" in lines[versions:]
+    assert "* **second reader**: second reader 2.5" in lines[versions:]
 
 
 def test_published_results_match_observations(tmp_path):

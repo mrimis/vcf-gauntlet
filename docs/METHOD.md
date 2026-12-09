@@ -23,18 +23,31 @@ The FASTA fixes the reference sequence and contig order. The VCF fixes the expec
 
 Three repeat indels provide alternative representations of the same edited sequence. Each clean record uses the leftmost representation and one anchor. The anchor sits immediately before the run and the inserted or deleted unit belongs to the repeat. This makes the answer key unambiguous even when moving the event within the run leaves the resulting sequence unchanged.
 
+## Support files
+
+`reference.dict` lists the FASTA contigs in reference order. Each sequence entry gives its name (`SN`), length (`LN`) and the MD5 digest of its uppercase sequence bytes without line breaks (`M5`). `samples.psam` lists the synthetic sample IDs S1, S2 and S3 with PLINK sex code 2 (female). The generator checks that each female sample has diploid genotypes on chrX. Both support files have LF endings, a manifest hash and a null defect ID.
+
 ## Observing tools
 
-Each table cell is an observation of one command or command sequence on one file with one tool version. The harness copies the input VCF, reference FASTA and FASTA index into a fresh work directory and runs each argument list without a shell. It repeats the operation in another fresh directory and requires both observations to agree before publication. [Operations](../tools/operations.toml)
+Each table cell is an observation of one command or command sequence on one file with one tool version. The harness copies the case VCF to `input.vcf` and copies every non-VCF base payload listed in the manifest into the fresh work directory under its corpus name. It runs each argument list without a shell. The `{tools}` placeholder resolves to the directory containing the operations file. Each observation must agree across two independent executions. Hosted CI invokes the harness once, then compares the resulting JSONL and environment JSON with the committed files byte for byte. [Operations](../tools/operations.toml)
 
 **Status.** `exit0` means that every step exited with code zero. `nonzero` records a nonzero process exit, `signal` records termination by a signal, and `timeout` records a step exceeding its time limit (60 seconds by default). Execution stops at the first unsuccessful step. The observation includes its one-based step number. Signal exit codes are negative in the JSON and shown as positive signal numbers in the table.
 
-**Output.** After a successful operation that sends a VCF to stdout, compare it first with the input (`equals_input`), then with the clean base (`equals_base`). A match requires the same records in order and the same ordered contig declarations by ID and length. Otherwise the output is `differs`. Operations with no VCF output and unsuccessful runs record `none`.
+**Output.** After a successful operation, read the VCF from stdout or the configured file. If the expected file is missing, record `differs` and set `missing_output` to true. Unsuccessful operations and operations without a declared VCF output record `none`. For an available VCF, use the first matching class below.
 
-For each comparison, `identical` means exact record fields. `equivalent` means that the records match after allowing the two alleles of a diploid unphased GT to appear in either order. `different` covers every other record difference. The parser splits lines on LF only, retaining a CR in the final field. Other header metadata, such as command or date lines added by a tool, plays no part in this comparison.
+| Class | Comparison |
+| --- | --- |
+| `equals_input` | Records are identical or equivalent to the input, and contig IDs, lengths and order match. |
+| `equals_base` | The same full comparison matches the clean base. |
+| `equals_clean_run` | For a defect file, the same full comparison matches this operation's own VCF output on the clean base. |
+| `core_input` | The core of every output record matches the input, in order. |
+| `core_base` | The core of every output record matches the clean base, in order. |
+| `differs` | None of these comparisons matches. |
 
-`output_detail` records the output record count, both record comparisons, both contig comparisons and a SHA-256 digest of the ordered contig ID/length values and the raw records in the comparison. This digest preserves genotype spelling and CR bytes. The manifest and `input_sha256` identify the complete input file.
+For each record comparison, `identical` means exact fields and `equivalent` allows the two alleles of a diploid unphased GT to appear in either order. The next comparison value, `core`, uses only CHROM, POS, REF, ALT and each sample's GT in sample order, treating an unphased diploid pair as unordered. Other columns, other FORMAT fields and contig lines play no part in a core comparison. Record counts and order must match. The remaining comparison value is `different`. The parser splits lines on LF only, retaining a CR in the final field.
 
-**Warned.** `warned` is true if any retained stderr or report line matches the operation's warning expression, including lines outside the excerpts. The default expression is `(?i)warning|\[W::`. The harness substitutes `{workdir}` for the temporary directory and drops only lines matching the operation's listed patterns. It saves the final three retained stderr lines and the first three retained report lines. The table appends `(w)` for this flag. These labels describe the invocation and carry no verdict on the tool.
+`output_detail` records the output record count, the record and contig comparisons against the input, base and available clean run, and a SHA-256 digest of the ordered contig ID/length values and raw records. This digest preserves genotype spelling and CR bytes. The manifest and `input_sha256` identify the complete input file.
+
+**Warned.** The harness normalizes work-directory paths, applies optional `keep_lines` patterns to stderr, and removes stderr or report lines that match `drop_lines`. It tests all retained lines for warnings before applying the configured text substitutions. The default warning expression is `(?i)warning|\[W::`. The JSON stores the last three retained stderr lines and first three retained report lines. The table adds `(w)` if a retained line matched, including lines outside those excerpts. An optional `version_pattern` selects the first matching line from the version command's combined output.
 
 The machine-readable results retain the input hash, command templates and version lines alongside each observation. The environment file identifies the harness version and operations-file hash. [Observations](../results/observations.jsonl) · [Environment](../results/environment.json) · [Package list](../results/conda-packages.txt)

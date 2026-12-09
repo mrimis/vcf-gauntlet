@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import signal
 import sys
@@ -275,3 +276,214 @@ def test_self_check_detects_vcf_changes_with_same_output_class(tmp_path, capsys)
     ops.write_text(operation("unstable-record", steps, "stdout"), encoding="utf-8")
     assert observe(ops, corpus, tmp_path / "result") != 0
     assert "unstable-record" in capsys.readouterr().err
+
+
+def test_vcf_file_output_missing_file_and_first_failed_step(tmp_path):
+    corpus = sample_corpus(tmp_path, include_defect=True)
+    ops = tmp_path / "operations.toml"
+    destination = "{workdir}/recorded.vcf"
+    modes = ("clean-file-only", "write-file", "write-file-then-fail")
+    ops.write_text(
+        "".join(
+            operation(
+                mode,
+                [step(mode, "{input}", destination)],
+                "file",
+                output_file=destination,
+            )
+            for mode in modes
+        ),
+        encoding="utf-8",
+    )
+    out = tmp_path / "observed"
+    assert observe(ops, corpus, out) == 0
+    rows = {(r["operation"], r["file"]): r for r in observations(out)}
+    for file in (BASE, UNSORTED):
+        assert rows["write-file", file]["output"] == "equals_input"
+        failed = rows["write-file-then-fail", file]
+        assert (failed["status"], failed["output"], failed["output_detail"]) == (
+            "nonzero",
+            "none",
+            None,
+        )
+    assert rows["clean-file-only", BASE]["output"] == "equals_input"
+    missing = rows["clean-file-only", UNSORTED]
+    assert (missing["status"], missing["exit_code"], missing["output"]) == (
+        "exit0",
+        0,
+        "differs",
+    )
+    assert missing["output_detail"]["missing_output"] is True
+
+
+def test_stderr_pipeline_report_substitutions_versions_and_tools_path(
+    tmp_path, monkeypatch
+):
+    corpus = sample_corpus(tmp_path)
+    tools = tmp_path / "custom tools"
+    tools.mkdir()
+    shutil.copyfile(TOOL, tools / "test.py")
+    fake = [sys.executable, "{tools}/test.py"]
+    ops = tools / "operations.toml"
+    steps = [{"args": [*fake, "filtered-diagnostics"]}]
+    ops.write_text(
+        operation(
+            "filters",
+            steps,
+            version_command=[*fake, "version-with-wrapper"],
+            version_pattern="^test suite",
+            keep_lines=[" WARN ", "USER ERROR"],
+            drop_lines=["remove-before-rewrite"],
+            report_glob="{workdir}/*.report",
+            warning_pattern=" WARN ",
+            substitutions=[
+                [r"^\d\d:\d\d:\d\d\.\d+ ", ""],
+                ["remove-before-rewrite", "would survive if substituted first"],
+                ["TOKEN", "intermediate"],
+                ["intermediate", "stored"],
+            ],
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "observed"
+    assert observe(ops.relative_to(tmp_path), corpus, out) == 0
+    (row,) = observations(out)
+    assert row["tool_version"] == "test suite release 2"
+    assert row["steps"] == steps
+    assert row["stderr_tail"] == ["WARN stored", "USER ERROR details"]
+    assert row["warned"] is True
+    assert row["report_head"] == ["INFO report stored"]
+
+
+def test_copy_all_manifest_support_files_under_their_names(tmp_path):
+    corpus = sample_corpus(tmp_path)
+    manifest_path = corpus / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    extra = "metadata/nested/extra.bin"
+    payload = b"\x00\n\r\xff test support\n"
+    (corpus / extra).parent.mkdir(parents=True)
+    (corpus / extra).write_bytes(payload)
+    manifest["files"].append(
+        {
+            "path": extra,
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "size": len(payload),
+            "defect_id": None,
+        }
+    )
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    support = {
+        r["path"]: r["sha256"]
+        for r in manifest["files"]
+        if r["defect_id"] is None and not r["path"].endswith(".vcf")
+    }
+    assert {"reference.dict", "samples.psam", extra} <= support.keys()
+    probe_args = [arg for name, digest in support.items() for arg in (name, digest)]
+    ops = tmp_path / "operations.toml"
+    ops.write_text(
+        operation("copy-support", [step("probe-support", *probe_args)]),
+        encoding="utf-8",
+    )
+    out = tmp_path / "observed"
+    assert observe(ops, corpus, out) == 0
+    (row,) = observations(out)
+    assert row["status"] == "exit0"
+
+
+def test_annotation_and_reordering_against_actual_clean_output(tmp_path):
+    corpus = sample_corpus(tmp_path, include_defect=True)
+    ops = tmp_path / "operations.toml"
+    modes = ("annotate", "sort-and-annotate", "sort-and-tag-origin")
+    ops.write_text(
+        "".join(operation(mode, [step(mode, "{input}")], "stdout") for mode in modes),
+        encoding="utf-8",
+    )
+    out = tmp_path / "observed"
+    assert observe(ops, corpus, out) == 0
+    rows = {(r["operation"], r["file"]): r for r in observations(out)}
+    for mode in modes:
+        clean = rows[mode, BASE]
+        assert clean["output"] == "core_input"
+        assert clean["output_detail"]["records_vs_input"] == "core"
+        assert clean["output_detail"]["contigs_vs_input"] is False
+        assert clean["output_detail"]["records_vs_clean_run"] is None
+        assert clean["output_detail"]["contigs_vs_clean_run"] is None
+    assert rows["annotate", UNSORTED]["output"] == "core_input"
+    same = rows["sort-and-annotate", UNSORTED]
+    assert same["output"] == "equals_clean_run"
+    assert same["output_detail"]["records_vs_input"] == "different"
+    assert same["output_detail"]["records_vs_base"] == "core"
+    assert same["output_detail"]["records_vs_clean_run"] == "identical"
+    assert same["output_detail"]["contigs_vs_clean_run"] is True
+    core = rows["sort-and-tag-origin", UNSORTED]
+    assert core["output"] == "core_base"
+    assert core["output_detail"]["records_vs_clean_run"] == "core"
+
+
+def test_require_clean_exit0_accepts_defect_failure_and_reports_clean_failure(
+    tmp_path, capsys
+):
+    corpus = sample_corpus(tmp_path, include_defect=True)
+    ops = tmp_path / "operations.toml"
+    ops.write_text(
+        operation("unsorted", [step("fail-on-unsorted", "{input}")]), encoding="utf-8"
+    )
+    good = tmp_path / "clean-ok"
+    assert observe(ops, corpus, good, "--require-clean-exit0") == 0
+    assert [r["status"] for r in observations(good)] == ["exit0", "nonzero"]
+    ops.write_text(operation("bad-clean", [step("fail")]), encoding="utf-8")
+    out = tmp_path / "clean-failed"
+    assert observe(ops, corpus, out, "--require-clean-exit0") != 0
+    assert "bad-clean" in capsys.readouterr().err
+    assert observations(out)[0]["exit_code"] == 7
+
+
+def test_hosted_job_records_once_then_compares_both_fresh_files(tmp_path, monkeypatch):
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    steps = workflow.split("\n      - ")
+    (run_step,) = [s for s in steps if "vcf-gauntlet observe " in s]
+    (compare_step,) = [s for s in steps if 'cmp "$RUNNER_TEMP/observed/' in s]
+    assert steps.index(run_step) < steps.index(compare_step)
+    assert workflow.count("vcf-gauntlet observe ") == 1
+    assert [
+        shlex.split(line.strip())
+        for line in compare_step.splitlines()
+        if line.strip().startswith("cmp ")
+    ] == [
+        ["cmp", f"$RUNNER_TEMP/observed/{name}", f"results/{name}"]
+        for name in ["observations.jsonl", "environment.json"]
+    ]
+
+    # Execute the workflow's observe command against the miniature corpus.
+    # The internal self-check invokes the fake exactly twice for its sole case.
+    sample_corpus(tmp_path)
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    counter = tmp_path / "counter"
+    (tools / "operations.toml").write_text(
+        operation(
+            "count",
+            [step("volatile", counter)],
+            drop_lines=["^run number "],
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    command = next(
+        line.strip().removeprefix("run: ")
+        for line in run_step.splitlines()
+        if line.strip().startswith("run: ")
+    )
+    executable, *args = shlex.split(command)
+    assert (
+        executable == "vcf-gauntlet"
+        and "--require-clean-exit0" in args
+        and "--check" not in args
+    )
+    assert main([arg.replace("$RUNNER_TEMP", str(tmp_path)) for arg in args]) == 0
+    assert counter.read_text(encoding="utf-8") == "2"
+    assert {p.name for p in (tmp_path / "observed").iterdir()} == {
+        "observations.jsonl",
+        "environment.json",
+    }

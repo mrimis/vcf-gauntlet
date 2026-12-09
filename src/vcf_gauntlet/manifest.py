@@ -7,7 +7,13 @@ from pathlib import Path
 
 from . import __version__
 
-BASE_PATHS = ("base.vcf", "reference.fa", "reference.fa.fai")
+BASE_PATHS = (
+    "base.vcf",
+    "reference.dict",
+    "reference.fa",
+    "reference.fa.fai",
+    "samples.psam",
+)
 MANIFEST_PATH = "manifest.json"
 
 

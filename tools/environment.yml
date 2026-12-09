@@ -9,3 +9,7 @@ dependencies:
   - htslib=1.25
   - vcftools=0.1.17
   - vcf-validator=0.10.2
+  - gatk4=4.6.2.0
+  - plink2=2.0.0b1.post4
+  - pysam=0.24.1
+  - cyvcf2=0.35.0
