@@ -3,8 +3,19 @@
 import re
 import tomllib
 from dataclasses import dataclass
+from dataclasses import fields as dataclass_fields
 from pathlib import Path
 from urllib.parse import urlsplit
+
+CATEGORIES = (
+    "contig-naming",
+    "header",
+    "ordering",
+    "reference-agreement",
+    "representation",
+    "genotype",
+    "encoding",
+)
 
 
 @dataclass(frozen=True)
@@ -19,6 +30,7 @@ class Defect:
     repairable: str
     added_in: str
     sources: tuple[str, ...]
+    spec_note: str | None = None
 
 
 def _text(fields: dict[str, object], key: str) -> str:
@@ -36,6 +48,12 @@ def _choice(fields: dict[str, object], key: str, choices: tuple[str, ...]) -> st
 
 
 def _defect(fields: dict[str, object]) -> Defect:
+    unknown = fields.keys() - {field.name for field in dataclass_fields(Defect)}
+    if unknown:
+        raise ValueError(f"unknown catalogue keys: {', '.join(sorted(unknown))}")
+    spec_note = fields.get("spec_note")
+    if spec_note is not None and not isinstance(spec_note, str):
+        raise ValueError("spec_note must be text")
     defect_id = _text(fields, "id")
     if (
         not re.fullmatch(r"VG(?:[0-9]{3}|[1-9][0-9]{3,})", defect_id)
@@ -65,13 +83,14 @@ def _defect(fields: dict[str, object]) -> Defect:
         id=defect_id,
         slug=slug,
         title=_text(fields, "title"),
-        category=_text(fields, "category"),
+        category=_choice(fields, "category", CATEGORIES),
         summary=_text(fields, "summary"),
         spec_validity=_choice(fields, "spec_validity", ("valid", "invalid", "unknown")),
         needs_reference=needs_reference,
         repairable=_choice(fields, "repairable", ("yes", "no", "unknown")),
         added_in=_text(fields, "added_in"),
         sources=tuple(urls),
+        spec_note=spec_note,
     )
 
 
@@ -86,6 +105,9 @@ def load_catalogue(directory: Path) -> tuple[Defect, ...]:
         try:
             with path.open("rb") as stream:
                 defect = _defect(tomllib.load(stream))
+            expected_name = f"{defect.id}-{defect.slug}.toml"
+            if path.name != expected_name:
+                raise ValueError(f"expected filename {expected_name}")
             if defect.id in ids:
                 raise ValueError(f"duplicate id {defect.id}")
             if defect.slug in slugs:
@@ -96,3 +118,29 @@ def load_catalogue(directory: Path) -> tuple[Defect, ...]:
         slugs.add(defect.slug)
         defects.append(defect)
     return tuple(defects)
+
+
+def bundled_catalogue() -> tuple[Defect, ...]:
+    """Load the wheel's catalogue, or the source catalogue in an editable checkout."""
+    module = Path(__file__).resolve()
+    directory = module.with_name("_catalogue")
+    if not directory.is_dir():
+        directory = module.parents[2] / "catalogue" / "defects"
+    return load_catalogue(directory)
+
+
+def render_catalogue(entries: tuple[Defect, ...]) -> str:
+    """Render one Markdown row per defect in permanent ID order."""
+    lines = [
+        "# Defect catalogue",
+        "",
+        "| ID | Title | Category | spec_validity | repairable |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for entry in sorted(entries, key=lambda item: int(item.id[2:])):
+        title = " ".join(entry.title.splitlines()).replace("|", r"\|")
+        lines.append(
+            f"| {entry.id} | {title} | {entry.category} "
+            f"| {entry.spec_validity} | {entry.repairable} |"
+        )
+    return "\n".join(lines) + "\n"

@@ -2,13 +2,13 @@
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 from . import __version__
 
 BASE_PATHS = ("base.vcf", "reference.fa", "reference.fa.fai")
 MANIFEST_PATH = "manifest.json"
-CORPUS_PATHS = (*BASE_PATHS, MANIFEST_PATH)
 
 
 def file_sha256(path: Path) -> str:
@@ -16,15 +16,17 @@ def file_sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def write_manifest(directory: Path, seed: str) -> None:
+def write_manifest(
+    directory: Path, seed: str, payloads: Mapping[str, str | None]
+) -> None:
     files = [
         {
             "path": name,
             "sha256": file_sha256(directory / name),
             "size": (directory / name).stat().st_size,
-            "defect_id": None,
+            "defect_id": payloads[name],
         }
-        for name in BASE_PATHS
+        for name in sorted(payloads)
     ]
     manifest = {"generator_version": __version__, "seed": seed, "files": files}
     (directory / MANIFEST_PATH).write_text(

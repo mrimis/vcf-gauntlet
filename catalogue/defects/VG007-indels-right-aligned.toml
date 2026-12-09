@@ -1,0 +1,11 @@
+id = "VG007"
+slug = "indels-right-aligned"
+title = "Repeat indels at their rightmost position"
+category = "representation"
+summary = "Each of the three repeat indels is written at the rightmost equivalent position inside its repeat, with one anchor base. Applied to the reference, each record gives the same sequence as its clean base record."
+spec_validity = "valid"
+spec_note = "The VCF 4.2 text sets no rule for where an indel sits inside a repeat."
+needs_reference = true
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf","https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/VCFv4.2.tex"]

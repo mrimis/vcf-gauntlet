@@ -2,7 +2,7 @@
 
 A public corpus of small VCF files with known defects, plus a table of how real tools react to each one.
 
-**Pre-alpha · 0.0.1.** The first dataset is the clean answer key. It contains 60 records for three synthetic samples on a 19,000-base reference. The defect catalogue is empty. Tool runs and the results table are planned for v0.2.
+**Pre-alpha · 0.0.1.** The corpus contains a 60-record clean answer key for three synthetic samples on a 19,000-base reference, plus eight files that each change one condition. Tool runs and the results table are planned for v0.2. [Browse the eight defects](docs/CATALOGUE.md)
 
 ## Try the corpus
 
@@ -13,11 +13,11 @@ python -m pip install -e .
 vcf-gauntlet verify corpus
 ```
 
-To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes `reference.fa`, the matching byte-offset index `reference.fa.fai`, `base.vcf` and `manifest.json`. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives SHA-256 digests and sizes for the three data files. Verification also checks the manifest itself against a fresh build.
+To regenerate a copy, run `vcf-gauntlet build --out my-corpus`. It writes `reference.fa`, the matching byte-offset index `reference.fa.fai`, `base.vcf`, the eight VCFs in `defects/`, and `manifest.json`. The canonical seed is `vcf-gauntlet`. Pass `--seed TEXT` to build a separate corpus with different synthetic bases and calls. The manifest identifies the seed and generator version and gives the defect ID, SHA-256 digest and byte count for each payload. Verification also checks the manifest itself against a fresh build. Run `vcf-gauntlet catalogue --out docs/CATALOGUE.md` to regenerate the catalogue table.
 
 ## Why test compatibility?
 
-A VCF can make sense on its own yet disagree with a reference or another input. For example, a pipeline may receive variants on `1` and a FASTA headed `chr1`. The planned cases cover contig naming and order, missing header declarations, unsorted records, REF mismatches and equivalent indel representations. Each case will describe its own syntax and reference requirements.
+A VCF can make sense on its own yet disagree with a reference or another input. For example, a pipeline may receive variants on `1` and a FASTA headed `chr1`. The first eight cases cover contig naming and order, missing header declarations, unsorted records, REF mismatches, equivalent indel representations and line endings. Each entry describes what changes and whether evaluating it requires a reference.
 
 In December 2026, we searched for a public VCF corpus covering these compatibility cases. We found none in that search.
 
@@ -26,7 +26,7 @@ In December 2026, we searched for a public VCF corpus covering these compatibili
 | Part | What it contains |
 | --- | --- |
 | Catalogue | One TOML entry per defect, with a permanent ID and a statement of what a repair should recover. |
-| Corpus | A synthetic reference and clean VCF, followed in v0.1 by one generated file per defect. |
+| Corpus | A synthetic reference, clean VCF and one generated file per defect. |
 | Harness | Each tool's exact invocation and its response to each input. |
 | Table | Published observations identified by tool version and corpus file. |
 

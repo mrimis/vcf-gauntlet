@@ -1,1 +1,2 @@
 corpus/** -text
+corpus/defects/VG008-crlf-line-endings.vcf whitespace=cr-at-eol

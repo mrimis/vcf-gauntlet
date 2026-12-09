@@ -1,0 +1,11 @@
+id = "VG005"
+slug = "ref-alt-swapped"
+title = "REF and ALT exchanged at one site"
+category = "reference-agreement"
+summary = "At the first biallelic SNV on chr3, REF and ALT are exchanged, and allele indexes 0 and 1 are exchanged in every genotype. The samples carry the same bases as in the clean base. REF no longer matches the reference. Heterozygous genotypes are written 0/1."
+spec_validity = "valid"
+spec_note = "The record is well formed on its own. REF disagrees with the paired reference."
+needs_reference = true
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]

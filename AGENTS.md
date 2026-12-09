@@ -15,6 +15,12 @@
 11. The build checks its own invariants and stops with a clear error if one is broken.
 12. Do only the task given. If you think the plan is wrong, say so instead of changing it.
 13. Use `Mrinal Mishra <3602191+mrimis@users.noreply.github.com>` as both author and committer for every commit in this repository. Before each commit, including an amend, check `git config user.email` and `git config user.name`. If either differs, set the corresponding value with `git config --local user.email '3602191+mrimis@users.noreply.github.com'` or `git config --local user.name 'Mrinal Mishra'`. Never commit with an institutional email.
+14. Start every task from an up-to-date `main`. Fetch the remote and check that local `main` matches `origin/main` before creating the task branch.
+15. After each push, wait for the hosted checks with the GitHub CLI and report each job.
+16. Defect tests must establish their expected differences independently of the injector. Never reuse injector code in the comparison helper.
+17. Re-run a hosted job once if it never acquired a runner. If it still does not run, report it as "not run", never as passed. The reviewer decides how to proceed.
+
+VG008 is the sole exception to rule 2's LF requirement. Its generated file uses CRLF on every line because line endings are the defect.
 
 ## Before finishing any task
 
