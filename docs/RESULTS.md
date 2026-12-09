@@ -2,17 +2,29 @@
 
 ## bcftools
 
-| Corpus file | bcftools-norm | bcftools-sort | bcftools-view |
-| --- | --- | --- | --- |
-| base.vcf | same as input | same as input | same as input |
-| VG001 | exit 255 | same as input | same as input |
-| VG002 | exit 255 (w) | exit 255 (w) | same as input (w) |
-| VG003 | same as input | same as input | same as input |
-| VG004 | clean base | clean base | same as input |
-| VG005 | exit 255 | same as input | same as input |
-| VG006 | exit 255 | same as input | same as input |
-| VG007 | clean base | same as input | same as input |
-| VG008 | clean base | clean base | clean base |
+| Corpus file | bcftools-norm | bcftools-norm-join | bcftools-sort | bcftools-view |
+| --- | --- | --- | --- | --- |
+| base.vcf | same as input | same as input | same as input | same as input |
+| VG001 | exit 255 | same as input | same as input | same as input |
+| VG002 | exit 255 (w) | exit 255 (w) | exit 255 (w) | same as input (w) |
+| VG003 | same as input | same as input | same as input | same as input |
+| VG004 | clean base | clean base | clean base | same as input |
+| VG005 | exit 255 | same as input | same as input | same as input |
+| VG006 | exit 255 | same as input | same as input | same as input |
+| VG007 | clean base | same as input | same as input | same as input |
+| VG008 | clean base | clean base | clean base | clean base |
+| VG009 | exit 255 (w) | exit 255 (w) | exit 255 (w) | same as input (w) |
+| VG010 | same as input | same as input | same as input | same as input |
+| VG011 | exit 255 (w) | exit 255 (w) | exit 255 (w) | same as input (w) |
+| VG012 | same as input | same as input | clean base | same as input |
+| VG013 | same as input | differs | same as input | same as input |
+| VG014 | exit 255 | same as input | same as input | same as input |
+| VG015 | exit 255 | same as input | same as input | same as input |
+| VG016 | same as input | clean base | same as input | same as input |
+| VG017 | same as input | clean base | same as input | same as input |
+| VG018 | clean base | same as input | same as input | same as input |
+| VG019 | same as input | same as input | same as input | same as input |
+| VG020 | same as input | same as input | same as input | same as input |
 
 ## cyvcf2
 
@@ -27,6 +39,18 @@
 | VG006 | same as input |
 | VG007 | same as input |
 | VG008 | clean base |
+| VG009 | same as input (w) |
+| VG010 | same as input |
+| VG011 | exit 1 (w) |
+| VG012 | same as input |
+| VG013 | same as input |
+| VG014 | same as input |
+| VG015 | same as input |
+| VG016 | same as input |
+| VG017 | same as input |
+| VG018 | same as input |
+| VG019 | same as input |
+| VG020 | same as input |
 
 ## gatk
 
@@ -41,6 +65,18 @@
 | VG006 | ok | same as input | same as input | exit 2 |
 | VG007 | ok | same as input | same as input | ok |
 | VG008 | ok | clean base | clean base | ok |
+| VG009 | ok | same as input | exit 3 | exit 2 |
+| VG010 | ok | exit 2 | exit 3 | exit 2 |
+| VG011 | ok | same as input | exit 3 | ok |
+| VG012 | exit 2 | same as input | clean base | ok |
+| VG013 | ok | same as input | same as input | ok |
+| VG014 | ok | same as input | same as input | exit 2 |
+| VG015 | ok | same as input | same as input | exit 2 |
+| VG016 | ok | same as input | same as input | ok |
+| VG017 | ok | same as input | same as input | ok |
+| VG018 | ok | same as input | same as input | ok |
+| VG019 | ok | clean base | clean base | ok |
+| VG020 | ok | same as input | same as input | ok |
 
 ## htslib
 
@@ -55,6 +91,18 @@
 | VG006 | ok |
 | VG007 | ok |
 | VG008 | ok |
+| VG009 | ok |
+| VG010 | ok |
+| VG011 | ok |
+| VG012 | exit 1 |
+| VG013 | ok |
+| VG014 | ok |
+| VG015 | ok |
+| VG016 | ok |
+| VG017 | ok |
+| VG018 | ok |
+| VG019 | ok |
+| VG020 | ok |
 
 ## plink2
 
@@ -69,6 +117,18 @@
 | VG006 | differs |
 | VG007 | differs |
 | VG008 | as clean run |
+| VG009 | as clean run |
+| VG010 | differs |
+| VG011 | differs |
+| VG012 | exit 6 |
+| VG013 | differs |
+| VG014 | differs |
+| VG015 | differs |
+| VG016 | differs |
+| VG017 | exit 6 |
+| VG018 | differs |
+| VG019 | differs |
+| VG020 | as clean run |
 
 ## pysam
 
@@ -83,6 +143,18 @@
 | VG006 | same as input |
 | VG007 | same as input |
 | VG008 | clean base |
+| VG009 | exit 1 (w) |
+| VG010 | same as input |
+| VG011 | exit 1 (w) |
+| VG012 | same as input |
+| VG013 | same as input |
+| VG014 | same as input |
+| VG015 | same as input |
+| VG016 | same as input |
+| VG017 | same as input |
+| VG018 | same as input |
+| VG019 | same as input |
+| VG020 | same as input |
 
 ## vcf_assembly_checker
 
@@ -97,6 +169,18 @@
 | VG006 | exit 1 |
 | VG007 | ok |
 | VG008 | ok |
+| VG009 | exit 1 |
+| VG010 | ok |
+| VG011 | ok |
+| VG012 | ok |
+| VG013 | ok |
+| VG014 | exit 1 |
+| VG015 | exit 1 |
+| VG016 | ok |
+| VG017 | ok |
+| VG018 | ok |
+| VG019 | ok |
+| VG020 | ok |
 
 ## vcf_validator
 
@@ -111,6 +195,18 @@
 | VG006 | ok |
 | VG007 | ok |
 | VG008 | ok |
+| VG009 | ok (w) |
+| VG010 | ok |
+| VG011 | ok (w) |
+| VG012 | exit 1 |
+| VG013 | exit 1 |
+| VG014 | ok |
+| VG015 | ok |
+| VG016 | ok |
+| VG017 | ok |
+| VG018 | ok |
+| VG019 | ok |
+| VG020 | ok |
 
 ## vcftools
 
@@ -125,6 +221,18 @@
 | VG006 | same as input |
 | VG007 | same as input |
 | VG008 | clean base |
+| VG009 | same as input |
+| VG010 | same as input |
+| VG011 | same as input |
+| VG012 | same as input |
+| VG013 | same as input |
+| VG014 | same as input |
+| VG015 | same as input |
+| VG016 | same as input |
+| VG017 | same as input |
+| VG018 | same as input |
+| VG019 | clean base |
+| VG020 | same as input |
 
 ## Legend
 

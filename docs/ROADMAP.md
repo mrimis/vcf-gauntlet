@@ -16,6 +16,7 @@
 - [x] Run the first five tools on the clean base and eight defect files.
 - [x] Publish the results table for all seven operations. [Results](RESULTS.md)
 - [x] Publish 126 observations across fourteen operations, with one results table for each of the nine tools. [Results by tool](RESULTS.md)
+- [x] Extend the published results to twenty defects and fifteen operations, including `bcftools norm -m +any`. [Results by tool](RESULTS.md)
 
 ## v0.3 · Coverage and access
 
