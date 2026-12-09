@@ -1,0 +1,11 @@
+id = "VG001"
+slug = "contig-names-unprefixed"
+title = "Contig names without the chr prefix"
+category = "contig-naming"
+summary = "Every contig is renamed in the ##contig lines and in the CHROM column: chr1 to 1, chr2 to 2, chr3 to 3, chrX to X and chrM to MT. The paired reference keeps the chr names."
+spec_validity = "valid"
+spec_note = "The file is consistent on its own. The mismatch exists only against the paired reference."
+needs_reference = true
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]

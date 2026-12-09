@@ -4,9 +4,57 @@
   "files": [
     {
       "path": "base.vcf",
-      "sha256": "9589b552540e01a3672ff544877112687171bb471783edf8fb5a97e144f43fdb",
+      "sha256": "82b2b5411774b80c14b00ff1a309dc9f8e768d9c5e9ffb1380392192a74d814e",
       "size": 2999,
       "defect_id": null
+    },
+    {
+      "path": "defects/VG001-contig-names-unprefixed.vcf",
+      "sha256": "7463b80129e096d501aa5ae0cc36cf699ac8e1c3cbdd7a3a881fdd688b82f931",
+      "size": 2809,
+      "defect_id": "VG001"
+    },
+    {
+      "path": "defects/VG002-contig-lines-missing.vcf",
+      "sha256": "8c3e4577e728d60b2f0f9880322f3099151d2f0488178d9bcc1a19e61b8c9256",
+      "size": 2844,
+      "defect_id": "VG002"
+    },
+    {
+      "path": "defects/VG003-contig-order-mito-first.vcf",
+      "sha256": "dac6518c869ac9510f72906ce10bedd26cefc687659dccf63f6e17cdcdadb224",
+      "size": 2999,
+      "defect_id": "VG003"
+    },
+    {
+      "path": "defects/VG004-positions-unsorted.vcf",
+      "sha256": "a11bc2b9cd0cfb6a6df1874f48f64f4875941df77326c6358375fa716edc6cf9",
+      "size": 2999,
+      "defect_id": "VG004"
+    },
+    {
+      "path": "defects/VG005-ref-alt-swapped.vcf",
+      "sha256": "28f93d395fa35091c6e92fb317935e21c92ba0e0f212451594f7de3bc19f13e5",
+      "size": 2999,
+      "defect_id": "VG005"
+    },
+    {
+      "path": "defects/VG006-ref-mismatch.vcf",
+      "sha256": "8907974c6fc9b96797b995901f3bc235d836f09a8623dd6a7ae00af275f31686",
+      "size": 2999,
+      "defect_id": "VG006"
+    },
+    {
+      "path": "defects/VG007-indels-right-aligned.vcf",
+      "sha256": "d423cd38a910bea822da3a27f041cff60ee0f5a3458e25bf3ec883c8f299d65e",
+      "size": 2999,
+      "defect_id": "VG007"
+    },
+    {
+      "path": "defects/VG008-crlf-line-endings.vcf",
+      "sha256": "cfa641a0dd63c10f11765d86171c25734347d1bd44a78bc5f7665c63749646ad",
+      "size": 3068,
+      "defect_id": "VG008"
     },
     {
       "path": "reference.fa",

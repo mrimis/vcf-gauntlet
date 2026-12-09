@@ -9,31 +9,67 @@ from tempfile import TemporaryDirectory
 
 from . import __version__
 from .base import build_base
-from .manifest import CORPUS_PATHS, file_sha256, read_seed, write_manifest
+from .catalogue import bundled_catalogue, render_catalogue
+from .defects import INJECTORS
+from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .reference import build_reference, write_reference
 
 DEFAULT_SEED = "vcf-gauntlet"
 
 
-def _generate(directory: Path, seed: str) -> None:
+def _payloads() -> dict[str, str | None]:
+    entries = bundled_catalogue()
+    ids = {entry.id for entry in entries}
+    if ids != INJECTORS.keys():
+        raise ValueError(
+            f"catalogue and injector IDs differ: missing injectors {sorted(ids - INJECTORS.keys())}, "
+            f"missing entries {sorted(INJECTORS.keys() - ids)}"
+        )
+    paths: dict[str, str | None] = dict.fromkeys(BASE_PATHS)
+    paths.update(
+        {f"defects/{entry.id}-{entry.slug}.vcf": entry.id for entry in entries}
+    )
+    return paths
+
+
+def _generate(directory: Path, seed: str, payloads: dict[str, str | None]) -> None:
     reference = build_reference(seed)
-    base = build_base(seed, reference)
+    base = build_base(seed, reference).encode("ascii")
     write_reference(directory, reference)
-    (directory / "base.vcf").write_text(base, encoding="ascii", newline="\n")
-    write_manifest(directory, seed)
+    (directory / "base.vcf").write_bytes(base)
+    (directory / "defects").mkdir()
+    for name, defect_id in payloads.items():
+        if defect_id is not None:
+            injected = INJECTORS[defect_id](base, reference)
+            if injected == base:
+                raise ValueError(f"{defect_id}: injector returned the unchanged base")
+            (directory / name).write_bytes(injected)
+    write_manifest(directory, seed, payloads)
 
 
-def _check_entries(directory: Path, staging: Path | None = None) -> None:
-    for path in sorted(directory.iterdir()):
-        if path == staging:
-            continue
-        if path.name not in CORPUS_PATHS:
-            raise ValueError(f"unexpected entry: {path}")
-        if path.is_symlink() or not path.is_file():
-            raise ValueError(f"{path}: expected a regular file")
+def _check_entries(
+    directory: Path, paths: tuple[str, ...], staging: Path | None = None
+) -> None:
+    def check(parent: Path) -> None:
+        for path in sorted(parent.iterdir()):
+            if path == staging:
+                continue
+            name = path.relative_to(directory).as_posix()
+            if name == "defects":
+                if path.is_symlink() or not path.is_dir():
+                    raise ValueError(f"{path}: expected a directory")
+                check(path)
+            elif name not in paths:
+                raise ValueError(f"unexpected entry: {path}")
+            elif path.is_symlink() or not path.is_file():
+                raise ValueError(f"{path}: expected a regular file")
+
+    check(directory)
 
 
-def build_corpus(directory: Path, seed: str = DEFAULT_SEED) -> None:
+def build_corpus(directory: Path, seed: str = DEFAULT_SEED) -> int:
+    payloads = _payloads()
+    paths = (*payloads, MANIFEST_PATH)
     if directory.is_symlink():
         raise ValueError(f"{directory}: expected a corpus directory")
     directory.mkdir(parents=True, exist_ok=True)
@@ -45,18 +81,22 @@ def build_corpus(directory: Path, seed: str = DEFAULT_SEED) -> None:
             f"build staging directory already exists: {staging}"
         ) from error
     try:
-        _check_entries(directory, staging)
-        _generate(staging, seed)
+        _check_entries(directory, paths, staging)
+        _generate(staging, seed, payloads)
         # Stage backups before replacing anything. Publish the manifest last.
         backups = staging / "previous"
         backups.mkdir()
-        for name in CORPUS_PATHS:
+        (backups / "defects").mkdir()
+        for name in paths:
             target = directory / name
             if target.exists():
                 shutil.copy2(target, backups / name)
         installed: list[str] = []
+        defects = directory / "defects"
+        new_directory = not defects.exists()
+        defects.mkdir(exist_ok=True)
         try:
-            for name in CORPUS_PATHS:
+            for name in paths:
                 (staging / name).replace(directory / name)
                 installed.append(name)
         except OSError:
@@ -66,18 +106,23 @@ def build_corpus(directory: Path, seed: str = DEFAULT_SEED) -> None:
                     previous.replace(directory / name)
                 else:
                     (directory / name).unlink()
+            if new_directory:
+                defects.rmdir()
             raise
     finally:
         shutil.rmtree(staging)
+    return len(paths)
 
 
-def verify_corpus(directory: Path) -> None:
-    _check_entries(directory)
+def verify_corpus(directory: Path) -> int:
+    payloads = _payloads()
+    paths = (*payloads, MANIFEST_PATH)
+    _check_entries(directory, paths)
     seed = read_seed(directory)
     with TemporaryDirectory(prefix="vcf-gauntlet-") as scratch:
         rebuilt = Path(scratch)
-        _generate(rebuilt, seed)
-        for name in CORPUS_PATHS:
+        _generate(rebuilt, seed, payloads)
+        for name in paths:
             target = directory / name
             if not target.is_file():
                 raise ValueError(f"missing file: {target}")
@@ -87,6 +132,7 @@ def verify_corpus(directory: Path) -> None:
                 raise ValueError(
                     f"{target}: expected sha256 {expected}, found {actual}"
                 )
+    return len(paths)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -100,14 +146,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     build.add_argument("--seed", default=DEFAULT_SEED)
     verify = commands.add_parser("verify", help="compare every file with a fresh build")
     verify.add_argument("directory", type=Path, metavar="DIR")
+    catalogue = commands.add_parser(
+        "catalogue", help="render the defect catalogue as Markdown"
+    )
+    catalogue.add_argument("--out", required=True, type=Path, metavar="FILE")
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            build_corpus(args.out, args.seed)
-            print(f"Built {len(CORPUS_PATHS)} files in {args.out}")
+            count = build_corpus(args.out, args.seed)
+            print(f"Built {count} files in {args.out}")
+        elif args.command == "verify":
+            count = verify_corpus(args.directory)
+            print(f"Verified {count} files in {args.directory}")
         else:
-            verify_corpus(args.directory)
-            print(f"Verified {len(CORPUS_PATHS)} files in {args.directory}")
+            rendered = render_catalogue(bundled_catalogue())
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(rendered, encoding="utf-8", newline="\n")
+            print(f"Wrote catalogue to {args.out}")
     except (ValueError, OSError) as error:
         print(f"vcf-gauntlet: {error}", file=sys.stderr)
         return 1

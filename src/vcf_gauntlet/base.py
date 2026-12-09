@@ -7,10 +7,11 @@ from .reference import REPEATS
 
 _DNA = "ACGT"
 _SNV_COUNTS = {"chr1": 16, "chr2": 14, "chr3": 10, "chrX": 8, "chrM": 3}
-_GENOTYPES = {
-    1: (("0/0", "0/1", "1/1"), ("0/1", "0/0", "0/1"), ("1/1", "0/1", "0/0")),
-    2: (("0/1", "1/2", "0/0"), ("1/1", "0/0", "0/2"), ("0/0", "2/2", "0/1")),
-}
+_BIALLELIC_GENOTYPES = (
+    ("0/0", "0/1", "1/1"),
+    ("0/1", "0/0", "0/1"),
+    ("1/1", "0/1", "0/0"),
+)
 
 
 @dataclass(frozen=True)
@@ -60,20 +61,33 @@ def is_left_aligned_and_parsimonious(
 
 
 def _record(
-    seed: str, label: str, contig: str, pos: int, ref: str, alts: tuple[str, ...]
+    seed: str,
+    label: str,
+    contig: str,
+    pos: int,
+    ref: str,
+    alts: tuple[str, ...],
+    genotypes: tuple[str, ...] | None = None,
 ) -> _Record:
+    if genotypes is None:
+        genotypes = pick(seed, label + "/gt", 0, _BIALLELIC_GENOTYPES)
     return _Record(
         contig,
         pos,
         ref,
         alts,
         randint(seed, label + "/dp", 0, 12, 90),
-        pick(seed, label + "/gt", 0, _GENOTYPES[len(alts)]),
+        genotypes,
     )
 
 
 def _snv(
-    seed: str, sequence: str, contig: str, center: int, allele_count: int
+    seed: str,
+    sequence: str,
+    contig: str,
+    center: int,
+    allele_count: int,
+    genotypes: tuple[str, ...] | None = None,
 ) -> _Record:
     site_class = "snv" if allele_count == 1 else "multiallelic-snv"
     label = f"base/{contig}/{site_class}/{center}"
@@ -85,7 +99,7 @@ def _snv(
         alt = pick(seed, label + "/alt", index, choices)
         alts.append(alt)
         choices.remove(alt)
-    return _record(seed, label, contig, pos, ref, tuple(alts))
+    return _record(seed, label, contig, pos, ref, tuple(alts), genotypes)
 
 
 def _indel(seed: str, sequence: str, contig: str, center: int, size: int) -> _Record:
@@ -194,6 +208,9 @@ def _validate(reference: dict[str, str], records: list[_Record]) -> None:
         snv=sum(_SNV_COUNTS.values()), multiallelic=2, insertion=3, deletion=4
     ):
         raise ValueError(f"Unexpected clean VCF record counts: {counts}")
+    multi_rows = {r.genotypes for r in records if len(r.alts) == 2}
+    if len(multi_rows) != 2 or not any("1/2" in row for row in multi_rows):
+        raise ValueError("Multiallelic genotype rows must be distinct and include 1/2")
 
 
 def build_base(seed: str, reference: dict[str, str]) -> str:
@@ -204,8 +221,11 @@ def build_base(seed: str, reference: dict[str, str]) -> str:
     for contig, count in _SNV_COUNTS.items():
         for index in range(count):
             records.append(_snv(seed, reference[contig], contig, 121 + 360 * index, 1))
-    for contig, center in (("chr1", 301), ("chr2", 2101)):
-        records.append(_snv(seed, reference[contig], contig, center, 2))
+    for contig, center, genotypes in (
+        ("chr1", 301, ("0/1", "1/2", "0/0")),
+        ("chr2", 2101, ("0/0", "2/2", "0/1")),
+    ):
+        records.append(_snv(seed, reference[contig], contig, center, 2, genotypes))
     for contig, center, size in (
         ("chr2", 1020, 1),
         ("chr3", 1020, 2),

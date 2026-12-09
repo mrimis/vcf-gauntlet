@@ -1,0 +1,11 @@
+id = "VG008"
+slug = "crlf-line-endings"
+title = "Windows line endings"
+category = "encoding"
+summary = "Every line ends with a carriage return and a line feed instead of a line feed alone. Nothing else changes."
+spec_validity = "unknown"
+spec_note = "The VCF 4.2 text does not mention line endings."
+needs_reference = false
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf","https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/VCFv4.2.tex"]

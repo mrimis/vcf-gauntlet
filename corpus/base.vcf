@@ -8,7 +8,7 @@
 ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S1	S2	S3
 chr1	127	.	A	C	.	PASS	DP=59	GT	0/1	0/0	0/1
-chr1	292	.	A	G,T	.	PASS	DP=48	GT	0/0	2/2	0/1
+chr1	292	.	A	G,T	.	PASS	DP=48	GT	0/1	1/2	0/0
 chr1	466	.	C	A	.	PASS	DP=22	GT	1/1	0/1	0/0
 chr1	847	.	A	T	.	PASS	DP=28	GT	0/1	0/0	0/1
 chr1	1000	.	GA	G	.	PASS	DP=30	GT	0/1	0/0	0/1

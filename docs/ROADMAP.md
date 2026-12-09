@@ -5,7 +5,8 @@
 - [x] Build the deterministic mini-genome and generator.
 - [x] Define and validate the TOML catalogue schema.
 - [x] Commit the clean base, FASTA, FASTA index and manifest.
-- [ ] Publish the first 30 defects with a single-change test for each.
+- [x] Generate, catalogue and verify VG001 through VG008, with an independent single-defect test for each.
+- [ ] Complete the first 30 defects (8 of 30 implemented).
 
 ## v0.2 · Tool observations
 

@@ -1,0 +1,11 @@
+id = "VG002"
+slug = "contig-lines-missing"
+title = "No ##contig lines in the header"
+category = "header"
+summary = "The five ##contig header lines are removed. The records are unchanged."
+spec_validity = "valid"
+spec_note = "VCF 4.2 section 1.2.7 recommends contig lines but does not require them."
+needs_reference = false
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf"]

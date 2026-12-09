@@ -1,6 +1,9 @@
-name: Check foundation
+name: Check corpus
 
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -15,8 +18,8 @@ jobs:
         python: ["3.11", "3.x"]
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           check-latest: true

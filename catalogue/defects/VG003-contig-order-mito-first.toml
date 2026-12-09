@@ -1,0 +1,11 @@
+id = "VG003"
+slug = "contig-order-mito-first"
+title = "Mitochondrial contig first"
+category = "ordering"
+summary = "The ##contig lines and the record blocks are both in the order chrM, chr1, chr2, chr3, chrX. Records inside each contig are unchanged. The paired reference lists chrM last."
+spec_validity = "valid"
+spec_note = "Each contig still forms one block and positions rise within it, as VCF 4.2 section 1.4.1 describes. That section states no order among contigs."
+needs_reference = true
+repairable = "yes"
+added_in = "0.1"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf","https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/VCFv4.2.tex"]

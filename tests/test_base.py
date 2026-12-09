@@ -93,6 +93,14 @@ def test_alleles_and_genotypes(base):
     assert counts == {"snv-1": 51, "snv-2": 2, "repeat": 3, "ins": 2, "del": 2}
 
 
+def test_multiallelic_samples_cover_distinct_genotypes(base):
+    _, _, records = base
+    rows = [fields[9:] for fields in records if "," in fields[4]]
+    assert len(rows) == 2
+    assert rows[0] != rows[1]
+    assert any("1/2" in genotypes for genotypes in rows)
+
+
 def test_helper_rejects_equivalent_right_shift_of_each_repeat_indel(base):
     reference, _, records = base
     sites = {(f[0], int(f[1])): (f[3], f[4]) for f in records}
