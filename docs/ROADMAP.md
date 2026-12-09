@@ -1,6 +1,8 @@
+Version 0.1.0 is the first public release.
+
 # Roadmap
 
-## v0.1 · Corpus and catalogue
+## Corpus and catalogue
 
 - [x] Build the deterministic mini-genome and generator.
 - [x] Define and validate the TOML catalogue schema.
@@ -10,7 +12,7 @@
 - [x] Add VG009 through VG020, with single-defect tests and independent checksum targets.
 - [ ] Complete the first 30 defects (20 of 30 implemented).
 
-## v0.2 · Tool observations
+## Tool observations
 
 - [x] Build the harness and test it with fake tools on all three platforms.
 - [x] Run the first five tools on the clean base and eight defect files.
@@ -18,15 +20,15 @@
 - [x] Publish 126 observations across fourteen operations, with one results table for each of the nine tools. [Results by tool](RESULTS.md)
 - [x] Extend the published results to twenty defects and fifteen operations, including `bcftools norm -m +any`. [Results by tool](RESULTS.md)
 
-## v0.3 · Coverage and access
+## Coverage and access
 
 - [x] Generate an offline site with a summary by defect, results by tool, defect pages and VCF downloads.
 - [x] Build a site preview for each pull request and configure deployment to GitHub Pages on pushes to main.
-- [ ] Publish the website.
+- [x] Publish the website.
 - [ ] Expand the catalogue to 60 defects.
 - [ ] Expand from nine configured tools to 12.
 - [ ] Schedule re-runs.
 
-## v0.4 · Output correctness
+## Output correctness
 
 - [ ] Compare repaired outputs with the clean answer key.

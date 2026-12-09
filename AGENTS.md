@@ -20,6 +20,9 @@
 16. Defect tests must establish their expected differences independently of the injector. Never reuse injector code in the comparison helper.
 17. A hosted macOS job that got no runner after one re-run may be waived when three things hold: it recorded zero steps, every other hosted job passed, and the five local checks passed on macOS on the same commit. Record each waiver in the pull request description. A job that ran and failed is never waived.
 18. A task branch may hold several commits. Never force-push. Pull requests are squash-merged.
+19. Text from the results, the corpus or the catalogue is shown as recorded. Escape it for the output format and change nothing else.
+20. Files under results/ come only from the hosted workflow's artifact. Never edit them by hand.
+21. Never create a tag or a release unless the task says so in plain words.
 
 VG008 uses CRLF on every line. VG020 omits the final LF. These are the two exceptions to rule 2's LF requirement.
 

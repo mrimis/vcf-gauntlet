@@ -23,3 +23,11 @@ The reviewer reported that PLINK 2 refused the clean base until the command supp
 The reviewer also reported that samtools dict 1.25 produced the same sequence MD5 values, GATK 4.6.2.0 accepted the dictionary, and `--validation-type-to-exclude IDS` avoided a GATK warning about a missing dbSNP file. Task 4 records the configured commands, clean-base exit statuses, output comparisons and retained diagnostics. [Operation definitions](../tools/operations.toml) · [Observations](../results/observations.jsonl)
 
 In the hosted run, `plink2-export` with the sample file and both chromosome options exited 0 on the clean base and wrote 60 records with CHROM values chr1, chr2, chr3, chrX and chrM. All four GATK operations exited 0 on the clean base. The warning flag for `gatk-validate` was false. [Recorded observations](../results/observations.jsonl) · [Hosted checks and clean output logs](https://github.com/mrimis/vcf-gauntlet/pull/4/checks)
+
+## 2026-12-09 · Display the recorded text
+
+Readers can compare each version line and diagnostic on the site directly with its observation in the published JSON. The site escapes source text for HTML and preserves dates, paths and all other characters in that text. The generator supplies no date or machine path of its own. [Recorded observations](../results/observations.jsonl) · [Site tests](../tests/test_site.py)
+
+## 2026-12-09 · Describe the dataset in both citation files
+
+Zenodo's GitHub release importer reads the title, authors, abstract, keywords, license and message from `CITATION.cff`. Its CFF schema omits the record type, and the default release metadata uses the software type. When a repository supplies `.zenodo.json`, Zenodo uses it in preference to `CITATION.cff`. We set `upload_type` to `dataset` in `.zenodo.json` and test that the two files agree on the facts they share. [Zenodo CFF schema](https://github.com/zenodo/zenodo-rdm/blob/7f80f79f2698d26c7399891edf90b93142b1a6b3/site/zenodo_rdm/vcs/schemas.py#L66-L81) · [Zenodo metadata selection](https://github.com/zenodo/zenodo-rdm/blob/7f80f79f2698d26c7399891edf90b93142b1a6b3/site/zenodo_rdm/vcs/release.py#L144-L152) · [InvenioRDM default release metadata](https://github.com/inveniosoftware/invenio-rdm-records/blob/b7e90dff1fcb544d78d02f486e5c311d5f51bf57/invenio_rdm_records/services/vcs/metadata.py#L75-L86)

@@ -1,5 +1,5 @@
 {
-  "harness_version": "0.0.1",
+  "harness_version": "0.1.0",
   "operations_sha256": "d2ba6fbf74d251dd3b1e1512d4f91df2e0bb55bac9a473c46e9a4fb020b37f9a",
   "tool_versions": {
     "bcftools": "bcftools 1.25",

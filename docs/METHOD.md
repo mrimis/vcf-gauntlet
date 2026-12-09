@@ -53,3 +53,19 @@ With `--require-clean-exit0`, the run log also lists the distinct CHROM values f
 **Warned.** The harness normalizes work-directory paths, applies optional `keep_lines` patterns to stderr, and removes stderr or report lines that match `drop_lines`. It tests all retained lines for warnings before applying the configured text substitutions. The default warning expression is `(?i)warning|\[W::`. The JSON stores the last three retained stderr lines and first three retained report lines. The table adds `(w)` if a retained line matched, including lines outside those excerpts. An optional `version_pattern` selects the first matching line from the version command's combined output.
 
 The machine-readable results retain the input hash, command templates and version lines alongside each observation. The environment file identifies the harness version and operations-file hash. [Observations](../results/observations.jsonl) · [Environment](../results/environment.json) · [Package list](../results/conda-packages.txt)
+
+## Reproducing the results
+
+The hosted tool job runs on `ubuntu-latest`. From the root of the checkout in a Bash shell initialized for micromamba, run the following commands.
+
+```sh
+micromamba create --yes --file tools/environment.yml
+micromamba activate vcf-gauntlet
+python -m pip install .
+vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out observed --require-clean-exit0 --check results
+vcf-gauntlet results --in observed --out observed/RESULTS.md
+vcf-gauntlet summary --in observed --out observed/SUMMARY.md
+vcf-gauntlet site --results observed --corpus corpus --out site
+```
+
+The observation command checks the clean base exit codes and compares the fresh observations and environment with the committed copies. Open `site/index.html` to browse the same run offline. [Hosted tool workflow](../.github/workflows/ci.yml)

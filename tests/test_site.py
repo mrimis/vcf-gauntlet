@@ -9,6 +9,7 @@ from xml.etree.ElementTree import Element, SubElement
 
 import pytest
 
+from vcf_gauntlet import __version__
 from vcf_gauntlet.catalogue import bundled_catalogue
 from vcf_gauntlet.cli import main
 
@@ -154,7 +155,8 @@ def test_offline_links_navigation_and_resources(website):
         for path in website.rglob("*.html")
     }
     assert set(pages) == {
-        website / n for n in ("index.html", "operations.html", "about.html")
+        website / n
+        for n in ("index.html", "operations.html", "about.html", "base.html")
     } | {website / "defects" / f"{entry.id}.html" for entry in bundled_catalogue()}
     (css,) = website.rglob("*.css")
     css_text = css.read_text(encoding="utf-8")
@@ -173,6 +175,35 @@ def test_offline_links_navigation_and_resources(website):
             for e in root.iter("th")
         )
         assert root.find(".//script") is None and root.find(".//base") is None
+        assert root.find(".//img") is None
+        assert len(ids[path]) == len(root.findall(".//*[@id]"))
+        head = root.find(".//head")
+        description = head.find("meta[@name='description']").attrib["content"]
+        assert (
+            description
+            and head.find("meta[@property='og:description']").get("content")
+            == description
+        )
+        assert head.find("meta[@property='og:title']").get("content") == head.findtext(
+            "title"
+        )
+        assert head.find("meta[@property='og:type']").get("content")
+        if path.name == "index.html":
+            assert description == root.findtext(".//div[@class='intro']/p")
+        elif path.parent.name == "defects":
+            assert description == next(
+                e.summary for e in bundled_catalogue() if e.id == path.stem
+            )
+        footer = root.find(".//body")[-1]
+        assert footer.tag == "footer"
+        assert all(
+            s in "".join(footer.itertext())
+            for s in (__version__, "Code: MIT", "Data: CC BY 4.0")
+        )
+        assert {a.get("href") for a in footer.iter("a")} >= {
+            "https://github.com/mrimis/vcf-gauntlet",
+            ("../" if path.parent.name == "defects" else "") + "about.html#citation",
+        }
         (nav,) = root.findall(".//nav")
         menu = []
         for node in nav.iter("a"):
@@ -254,6 +285,7 @@ def test_index_counts_and_all_per_defect_observations(website):
             r["operation"] for r in file_rows
         )
         links = {a.get("href") for a in page.iter("a")}
+        assert "../base.html" in links
         assert "../corpus/base.vcf" in links
         assert f"../corpus/defects/{entry.id}-{entry.slug}.vcf" in links
         assert set(entry.sources) <= links
@@ -288,6 +320,12 @@ def test_observed_markup_is_plain_text(tmp_path):
     shutil.copytree(RESULTS, directory)
     rows = observations()
     row = next(r for r in rows if r["defect_id"])
+    row["steps"] = [
+        {
+            "args": ["example", "two words", "'literal'", "x&y", "{input}"],
+            "stdout": "my file",
+        }
+    ]
     diagnostic = "<script>printed by tool</script> & additional detail"
     row["stderr_tail"] = [
         diagnostic,
@@ -300,10 +338,158 @@ def test_observed_markup_is_plain_text(tmp_path):
     html = (out / "defects" / f"{row['defect_id']}.html").read_text(encoding="utf-8")
     page = Page(html).root
     assert page.find(".//script") is None
+    card = page.find(f".//article[@id='{row['operation']}']")
+    assert (
+        card.findtext("pre[@class='commands']/code")
+        == '''example "two words" 'literal' x&y {input} > "my file"'''
+    )
     assert diagnostic in "".join(page.itertext())
     assert "&lt;script&gt;" in html
-    assert "2077-07-08" not in html
-    assert (
-        "/tmp/site-input.vcf" not in html and r"C:\private\site-input.vcf" not in html
+    assert row["stderr_tail"][1] in "".join(page.itertext())
+
+
+def page_at(website, name):
+    return Page((website / name).read_text(encoding="utf-8")).root
+
+
+def test_observation_links_and_recorded_text(website):
+    rows = observations()
+    index = page_at(website, "index.html")
+    operations = page_at(website, "operations.html")
+    versions = {
+        tr.findtext("th"): tr.findtext("td/code")
+        for tr in index.findall(".//*[@id='versions']//tbody/tr")
+    }
+    assert versions == {r["tool"]: r["tool_version"] for r in rows}
+    by_id = {entry.id: entry.title for entry in bundled_catalogue()}
+    linked = set()
+    for table in index.findall(".//table[@data-tool]"):
+        tool = table.attrib["data-tool"]
+        head = table.findall("./thead/tr/th")[2:]
+        ops = [th.findtext("a") for th in head]
+        assert set(ops) == {r["operation"] for r in rows if r["tool"] == tool}
+        for th, op in zip(head, ops, strict=True):
+            assert th.find("a").get("href") == "operations.html#" + op
+            assert operations.findtext(f".//h3[@id='{op}']") == op
+        for tr in table.findall("./tbody/tr"):
+            name = tr.findtext("th/a")
+            dest = "base.html" if name == "base.vcf" else f"defects/{name}.html"
+            entry = tr.find("th/a")
+            assert entry.get("href") == dest
+            if name in by_id:
+                assert entry.get("title") == by_id[name]
+                assert entry.get("aria-label") == f"{name}: {by_id[name]}"
+            for cell, op in zip(tr.findall("td")[1:], ops, strict=True):
+                anchor = cell.find("a")
+                assert anchor.get("href") == f"{dest}#{op}"
+                assert "badge" in anchor.get("class").split()
+                linked.add((name, op))
+    assert linked == {(r["defect_id"] or "base.vcf", r["operation"]) for r in rows}
+
+    for key in {r["defect_id"] for r in rows}:
+        doc = page_at(website, f"defects/{key}.html" if key else "base.html")
+        cards = {el.get("id"): el for el in doc.findall(".//article[@data-operation]")}
+        selected = [r for r in rows if r["defect_id"] == key]
+        assert set(cards) == {r["operation"] for r in selected}
+        for r in selected:
+            op = r["operation"]
+            card = cards[op]
+            assert card.get("data-operation") == op
+            assert card.findtext("p[@class='version']") == r["tool_version"]
+            parts = list(card)
+            for label, field in (
+                ("Stderr tail", "stderr_tail"),
+                ("Report head", "report_head"),
+            ):
+                heading = next(
+                    i for i, e in enumerate(parts) if e.tag == "h4" and e.text == label
+                )
+                shown = "".join(parts[heading + 1].itertext())
+                assert shown == ("\n".join(r[field]) if r[field] else "None")
+            commands = card.findtext("pre[@class='commands']/code").splitlines()
+            if op == "bcftools-norm":
+                assert commands == ["bcftools norm -f {reference} {input}"]
+            elif op == "htslib-bgzip-tabix":
+                assert commands[0] == "bgzip -c {input} > {workdir}/input.vcf.gz"
+
+
+def test_numbered_changes_match_each_source(website):
+    base = (CORPUS / "base.vcf").read_bytes().splitlines(keepends=True)
+    for entry in bundled_catalogue():
+        changed = (
+            (CORPUS / "defects" / f"{entry.id}-{entry.slug}.vcf")
+            .read_bytes()
+            .splitlines(keepends=True)
+        )
+        section = page_at(website, f"defects/{entry.id}.html").find(
+            ".//*[@id='changes']"
+        )
+        panels = section.findall(".//pre/code")
+        for panel, source in zip(panels, (base, changed), strict=True):
+            rendered = "".join(panel.itertext()).splitlines()
+            if rendered == ["No lines"]:
+                assert (entry.id, source is base) in {
+                    ("VG002", False),
+                    ("VG011", False),
+                    ("VG013", True),
+                }
+                continue
+            assert 1 <= len(rendered) <= 12
+            previous = 0
+            for row in rendered:
+                n, contents = row.split(" ", 1)
+                number = int(n)
+                assert previous < number <= len(source)
+                previous = number
+                raw = source[number - 1]
+                expected = raw.decode("utf-8").rstrip("\r\n")
+                if entry.id in {"VG008", "VG020"}:
+                    ending = (
+                        "CRLF"
+                        if raw.endswith(b"\r\n")
+                        else "LF"
+                        if raw.endswith(b"\n")
+                        else "no final LF"
+                    )
+                    expected += f" [{ending}]"
+                assert contents == expected
+
+
+def test_base_header_downloads_and_counts(website):
+    doc = page_at(website, "base.html")
+    lines = (CORPUS / "base.vcf").read_bytes().decode("utf-8").splitlines()
+    header = [line for line in lines if line.startswith("#")]
+    assert doc.findtext(".//*[@id='header']//code") == "\n".join(header)
+    counts = {
+        e.get("data-count"): int(e.text) for e in doc.findall(".//dd[@data-count]")
+    }
+    assert counts == {
+        "records": len(lines) - len(header),
+        "samples": len(header[-1].split("\t")) - 9,
+        "contigs": sum(line.startswith("##contig=") for line in header),
+    }
+    downloads = {a.get("href") for a in doc.iter("a")}
+    manifest = json.loads((CORPUS / "manifest.json").read_bytes())
+    assert {
+        "corpus/" + r["path"] for r in manifest["files"] if r["defect_id"] is None
+    } <= downloads
+
+
+def test_project_links_and_build_credit(website):
+    index = page_at(website, "index.html")
+    intro = index.find(".//div[@class='intro']")
+    assert {a.text: a.get("href") for a in intro.iter("a")} == {
+        "Source on GitHub": "https://github.com/mrimis/vcf-gauntlet",
+        "How to cite": "about.html#citation",
+    }
+    about = page_at(website, "about.html")
+    section = about.find(".//*[@id='how-built']")
+    assert section.findtext("h2") == "How it was built"
+    paragraph = (
+        (ROOT / "README.md")
+        .read_text(encoding="utf-8")
+        .split("## How it was built\n", 1)[1]
+        .strip()
+        .split("\n\n", 1)[0]
     )
-    assert "7 Nov 2026" not in html
+    assert "".join(section.find("p").itertext()) == paragraph

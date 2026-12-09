@@ -1,15 +1,14 @@
 """Render an offline, text-only website from the catalogue, corpus and observations."""
 
 import difflib
-import re
 from html import escape
 from pathlib import Path
-from shlex import join
 from urllib.parse import quote, urlsplit
 
 from . import __version__
 from ._site_files import GENERATOR, corpus_downloads, publish
 from .catalogue import Defect, bundled_catalogue
+from .manifest import BASE_PATHS, MANIFEST_PATH
 from .results import (
     CORE_DESCRIPTION,
     GROUP_LABELS,
@@ -21,31 +20,14 @@ from .results import (
     summary_rows,
 )
 
-_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
-_DATE = re.compile(
-    rf"\b(?:\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}} {_MONTH} \d{{4}}|{_MONTH} \d{{1,2}},? \d{{4}})\b",
-    re.I,
-)
-_QUOTED_PATH = re.compile(r"""(["'])(?:/(?!/)|[A-Za-z]:[\\/]|\\\\)[^"'\n]+\1""")
-_ABSOLUTE_PATH = re.compile(
-    r"""(?<![\w./}<\-])(?:[A-Za-z]:[\\/]|\\\\|/(?![ /]))[^\s"'<>]+"""
+_REPOSITORY = "https://github.com/mrimis/vcf-gauntlet"
+_PITCH = (
+    "This public corpus pairs small VCF files with known defects and a clean answer key. "
+    "The tables record how real tools respond to each file."
 )
 
 
-def _text(value: str) -> str:
-    """Escape recorded text and replace machine paths and calendar dates for display."""
-    value = _QUOTED_PATH.sub(r"\1{path}\1", value)
-    value = _ABSOLUTE_PATH.sub("{path}", value)
-    return escape(_DATE.sub("{date}", value))
-
-
-def _version(value: str) -> str:
-    # Preserve the version identifier when an upstream tool appends its build date.
-    value = re.sub(r"\s*\(" + _DATE.pattern + r"\)", "", value, flags=re.I)
-    return _text(value)
-
-
-def _page(title: str, body: str, *, nested: bool = False) -> str:
+def _page(title: str, description: str, body: str, *, nested: bool = False) -> str:
     root = "../" if nested else ""
     links = (
         ("Overview", "index.html"),
@@ -60,7 +42,11 @@ def _page(title: str, body: str, *, nested: bool = False) -> str:
 <meta charset="utf-8">
 {GENERATOR}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_text(title)} · vcf-gauntlet</title>
+<title>{escape(title)} · vcf-gauntlet</title>
+<meta name="description" content="{escape(description)}">
+<meta property="og:title" content="{escape(title)} · vcf-gauntlet">
+<meta property="og:description" content="{escape(description)}">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
@@ -70,21 +56,36 @@ def _page(title: str, body: str, *, nested: bool = False) -> str:
 <nav aria-label="Main navigation">{nav}</nav>
 </div></header>
 <main id="main" class="wrap" tabindex="-1">{body}</main>
+<footer class="site-footer"><div class="wrap footer-inner"><span>Version {escape(__version__)}</span>
+<span>Code: MIT</span> <span>Data: CC BY 4.0</span>
+<a href="{_REPOSITORY}">Repository</a> <a href="{root}about.html#citation">How to cite</a>
+</div></footer>
 </body>
 </html>
 """
 
 
-def _badge(value: str, tone: str) -> str:
-    return f'<span class="badge" data-tone="{escape(tone, quote=True)}">{_text(value)}</span>'
+def _badge(value: str, tone: str, href: str | None = None) -> str:
+    if href is not None:
+        return f'<a class="badge result-link" data-tone="{escape(tone)}" href="{escape(href)}">{escape(value)}</a>'
+    return f'<span class="badge" data-tone="{escape(tone, quote=True)}">{escape(value)}</span>'
 
 
 def _table(
-    headers: tuple[str, ...], rows: list[str], label: str, attrs: str = ""
+    headers: tuple[str, ...],
+    rows: list[str],
+    label: str,
+    attrs: str = "",
+    *,
+    operation_headers: tuple[str, ...] = (),
 ) -> str:
-    headings = "".join(f'<th scope="col">{_text(h)}</th>' for h in headers)
+    headings = "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
+    headings += "".join(
+        f'<th scope="col"><a href="operations.html#{quote(op, safe="")}">{escape(op)}</a></th>'
+        for op in operation_headers
+    )
     return (
-        f'<div class="table-box" role="region" aria-label="{_text(label)}" tabindex="0">'
+        f'<div class="table-box" role="region" aria-label="{escape(label)}" tabindex="0">'
         f"<table {attrs}><thead><tr>{headings}</tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table></div>"
@@ -100,7 +101,10 @@ def _row(first: str, cells: list[str], attrs: str = "") -> str:
 
 
 def _defect_link(entry: Defect) -> str:
-    return f'<a class="id-link" href="defects/{escape(entry.id)}.html">{_text(entry.id)}</a>'
+    return (
+        f'<a class="id-link" href="defects/{escape(entry.id)}.html" title="{escape(entry.title)}" '
+        f'aria-label="{escape(entry.id)}: {escape(entry.title)}">{escape(entry.id)}</a>'
+    )
 
 
 def _legend() -> str:
@@ -114,10 +118,10 @@ def _legend() -> str:
         }
     )
     definitions = "".join(
-        f"<div><dt>{_badge(label, tones.get(label, 'neutral'))}</dt><dd>{_text(description)}</dd></div>"
+        f"<div><dt>{_badge(label, tones.get(label, 'neutral'))}</dt><dd>{escape(description)}</dd></div>"
         for label, description in LEGEND
     )
-    return f'<section id="legend"><h2>Legend</h2><p>{_text(CORE_DESCRIPTION)}</p><dl class="legend">{definitions}</dl></section>'
+    return f'<section id="legend"><h2>Legend</h2><p>{escape(CORE_DESCRIPTION)}</p><dl class="legend">{definitions}</dl></section>'
 
 
 def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
@@ -133,7 +137,8 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
     )
     body = [
         f"""<div class="intro"><h1>VCF compatibility corpus</h1>
-<p>This public corpus pairs small VCF files with known defects and a clean answer key. The tables record how real tools respond to each file.</p></div>
+<p>{escape(_PITCH)}</p>
+<p class="entry-links"><a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>
 <section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>"""
     ]
@@ -143,9 +148,9 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
             _row(
                 _defect_link(entry),
                 [
-                    _text(entry.title),
-                    _text(entry.category),
-                    _text(entry.spec_validity),
+                    escape(entry.title),
+                    escape(entry.category),
+                    escape(entry.spec_validity),
                     *(str(total) for total in totals),
                 ],
                 f'data-defect="{escape(entry.id)}"',
@@ -168,12 +173,14 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
         rows = []
         for file, defect_id in matrix.files.items():
             if defect_id is None:
-                first = '<a href="corpus/base.vcf">base.vcf</a>'
+                page = "base.html"
+                first = '<a href="base.html" title="Clean base" aria-label="base.vcf: Clean base">base.vcf</a>'
                 title = "Clean base"
             else:
                 entry = by_id[defect_id]
+                page = f"defects/{entry.id}.html"
                 first = _defect_link(entry)
-                title = _text(entry.title)
+                title = escape(entry.title)
             cells = [title]
             for op in columns:
                 result = matrix.rows[file, op]
@@ -182,12 +189,18 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
                     if result["status"] == "exit0"
                     else result["status"]
                 )
-                cells.append(_badge(cell_label(result), tone))
+                cells.append(
+                    _badge(cell_label(result), tone, f"{page}#{quote(op, safe='')}")
+                )
             rows.append(_row(first, cells))
-        body.append(f"<h3>{_text(tool)}</h3>")
+        body.append(f"<h3>{escape(tool)}</h3>")
         body.append(
             _table(
-                ("File", "Title", *columns), rows, tool, f'data-tool="{_text(tool)}"'
+                ("File", "Title"),
+                rows,
+                tool,
+                f'data-tool="{escape(tool)}"',
+                operation_headers=columns,
             )
         )
     body.extend(
@@ -197,13 +210,17 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
         _table(
             ("Tool", "Version line"),
             [
-                _row(_text(tool), [f"<code>{_version(version)}</code>"])
+                _row(escape(tool), [f"<code>{escape(version)}</code>"])
                 for tool, version in matrix.versions.items()
             ],
             "Tool versions",
         )
     )
-    return _page("VCF compatibility corpus", "".join(body) + "</section>")
+    return _page("VCF compatibility corpus", _PITCH, "".join(body) + "</section>")
+
+
+def _argument(value: str) -> str:
+    return f'"{value}"' if any(c.isspace() for c in value) else value
 
 
 def _commands(steps: list[dict[str, object]]) -> str:
@@ -212,11 +229,13 @@ def _commands(steps: list[dict[str, object]]) -> str:
         args = step["args"]
         if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
             raise ValueError("Operation command arguments must be strings")
-        line = join(args)
+        line = " ".join(_argument(arg) for arg in args)
         if step.get("stdout"):
-            line += " > " + join([str(step["stdout"])])
+            line += " > " + _argument(str(step["stdout"]))
         commands.append(line)
-    return '<pre class="commands"><code>' + _text("\n".join(commands)) + "</code></pre>"
+    return (
+        '<pre class="commands"><code>' + escape("\n".join(commands)) + "</code></pre>"
+    )
 
 
 def _operations(matrix: Results) -> str:
@@ -224,14 +243,20 @@ def _operations(matrix: Results) -> str:
     file = next(iter(matrix.files))
     for tool, version in matrix.versions.items():
         body.append(
-            f'<section><h2>{_text(tool)}</h2><p class="version">{_version(version)}</p>'
+            f'<section><h2>{escape(tool)}</h2><p class="version">{escape(version)}</p>'
         )
         for op, name in matrix.operation_tools.items():
             if name == tool:
                 row = matrix.rows[file, op]
-                body.append(f"<h3>{_text(op)}</h3>{_commands(row['steps'])}")
+                body.append(
+                    f'<h3 id="{escape(op)}">{escape(op)}</h3>{_commands(row["steps"])}'
+                )
         body.append("</section>")
-    return _page("Operations", "".join(body))
+    return _page(
+        "Operations",
+        "Commands and tool versions used to produce the corpus observations.",
+        "".join(body),
+    )
 
 
 def _changes(before: bytes, after: bytes) -> str:
@@ -240,25 +265,21 @@ def _changes(before: bytes, after: bytes) -> str:
     old = before.splitlines(keepends=True)
     new = after.splitlines(keepends=True)
     changes = difflib.SequenceMatcher(None, old, new, autojunk=False)
-    before_lines: list[bytes] = []
-    after_lines: list[bytes] = []
+    before_lines: list[tuple[int, bytes]] = []
+    after_lines: list[tuple[int, bytes]] = []
     for tag, a, b, c, d in changes.get_opcodes():
         if tag != "equal":
-            before_lines.extend(old[a:b])
-            after_lines.extend(new[c:d])
+            before_lines.extend(enumerate(old[a:b], start=a + 1))
+            after_lines.extend(enumerate(new[c:d], start=c + 1))
     endings_changed = any(
         not line.endswith(b"\n") or line.endswith(b"\r\n")
-        for line in before_lines + after_lines
+        for _, line in before_lines + after_lines
     )
     panels = []
     for label, lines in (("Before", before_lines), ("After", after_lines)):
         displayed = []
-        for line in lines[:12]:
-            value = (
-                line.removesuffix(b"\n")
-                .removesuffix(b"\r")
-                .decode("utf-8", errors="replace")
-            )
+        for number, line in lines[:12]:
+            value = line.removesuffix(b"\n").removesuffix(b"\r").decode("utf-8")
             if endings_changed:
                 ending = (
                     "CRLF"
@@ -268,10 +289,12 @@ def _changes(before: bytes, after: bytes) -> str:
                     else "no final LF"
                 )
                 value += f" [{ending}]"
-            displayed.append(value)
+            displayed.append(
+                f'<span class="diff-line" data-line="{number}"><span class="line-number">{number}</span> {escape(value)}</span>'
+            )
         omission = len(lines) - len(displayed)
         panels.append(
-            f"<div><h3>{label}</h3><pre><code>{_text(chr(10).join(displayed))}</code></pre>"
+            f"<div><h3>{label}</h3><pre><code>{chr(10).join(displayed) or 'No lines'}</code></pre>"
             f"<p>{omission} line{'s' if omission != 1 else ''} omitted</p></div>"
         )
     return (
@@ -291,39 +314,45 @@ def _defect(
         ("Needs reference", "yes" if entry.needs_reference else "no"),
     )
     body = [
-        f'<div class="intro"><span class="identifier">{_text(entry.id)}</span><h1>{_text(entry.title)}</h1>'
-        f'<p>{_text(entry.summary)}</p></div><dl class="facts">'
+        f'<div class="intro"><span class="identifier">{escape(entry.id)}</span><h1>{escape(entry.title)}</h1>'
+        f'<p>{escape(entry.summary)}</p></div><dl class="facts">'
     ]
     body.extend(
-        f"<div><dt>{name}</dt><dd>{_text(value)}</dd></div>" for name, value in facts
+        f"<div><dt>{name}</dt><dd>{escape(value)}</dd></div>" for name, value in facts
     )
     body.append("</dl>")
     if entry.spec_note:
-        body.append(f'<p class="spec-note">{_text(entry.spec_note)}</p>')
+        body.append(f'<p class="spec-note">{escape(entry.spec_note)}</p>')
     if entry.sources:
         links = []
         for url in entry.sources:
             parsed = urlsplit(url)
             if parsed.scheme not in {"http", "https"} or not parsed.netloc:
                 raise ValueError(f"Invalid source URL for {entry.id}")
-            label = parsed.path.rsplit("/", 1)[-1] or parsed.netloc
-            links.append(f'<a href="{escape(url, quote=True)}">{_text(label)}</a>')
+            links.append(f'<a href="{escape(url, quote=True)}">{escape(url)}</a>')
         body.append('<p class="sources">Sources · ' + " · ".join(links) + "</p>")
     body.append(
         f'<p class="downloads"><a download href="../corpus/{quote(filename)}">Download defect VCF</a>'
-        ' <a download href="../corpus/base.vcf">Download clean base</a></p>'
+        ' <a download href="../corpus/base.vcf">Download clean base</a> <a href="../base.html">Clean base details</a></p>'
     )
     body.append(_changes(base, contents))
-    body.append('<section id="observations"><h2>Observations</h2>')
+    body.append(_observations(filename, matrix))
+    return _page(
+        f"{entry.id} · {entry.title}", entry.summary, "".join(body), nested=True
+    )
+
+
+def _observations(filename: str, matrix: Results) -> str:
+    body = ['<section id="observations"><h2>Observations</h2>']
     for op in matrix.operation_tools:
         row = matrix.rows[filename, op]
         body.append(
-            f'<article class="observation" data-operation="{_text(op)}"><h3>{_text(op)}</h3>'
-            f'<p class="version">{_version(row["tool_version"])}</p>{_commands(row["steps"])}<dl class="facts">'
+            f'<article class="observation" data-operation="{escape(op)}" id="{escape(op)}"><h3>{escape(op)}</h3>'
+            f'<p class="version">{escape(row["tool_version"])}</p>{_commands(row["steps"])}<dl class="facts">'
         )
         body.append(
             f"<div><dt>Status</dt><dd>{_badge(row['status'], row['status'])}</dd></div>"
-            f"<div><dt>Exit code</dt><dd>{_text(str(row['exit_code']) if row['exit_code'] is not None else 'None')}</dd></div>"
+            f"<div><dt>Exit code</dt><dd>{escape(str(row['exit_code']) if row['exit_code'] is not None else 'None')}</dd></div>"
             f"<div><dt>Output class</dt><dd>{_badge(row['output'], row['output'])}</dd></div>"
             f"<div><dt>Warned</dt><dd>{'yes' if row['warned'] else 'no'}</dd></div></dl>"
         )
@@ -333,30 +362,59 @@ def _defect(
         ):
             body.append(f"<h4>{label}</h4>")
             body.append(
-                "<pre><code>" + _text("\n".join(row[key])) + "</code></pre>"
+                "<pre><code>" + escape("\n".join(row[key])) + "</code></pre>"
                 if row[key]
                 else '<p class="empty">None</p>'
             )
         body.append("</article>")
+    return "".join(body) + "</section>"
+
+
+def _base(data: bytes, matrix: Results) -> str:
+    lines = data.decode("utf-8").splitlines()
+    headers = [line for line in lines if line.startswith("#")]
+    columns = next(line for line in headers if line.startswith("#CHROM\t")).split("\t")
+    counts = (
+        ("records", len(lines) - len(headers)),
+        ("samples", len(columns[9:])),
+        ("contigs", sum(line.startswith("##contig=<") for line in headers)),
+    )
+    metrics = "".join(
+        f'<div><dt>{name.capitalize()}</dt><dd data-count="{name}">{count}</dd></div>'
+        for name, count in counts
+    )
+    files = "".join(
+        f'<li><a download href="corpus/{name}">{name}</a></li>'
+        for name in (*BASE_PATHS, MANIFEST_PATH)
+    )
+    header_text = escape("\n".join(headers))
     return _page(
-        f"{entry.id} · {entry.title}", "".join(body) + "</section>", nested=True
+        "Clean base",
+        "The clean answer key with its VCF header, support files and recorded tool observations.",
+        f"<h1>Clean base</h1><p>The answer key for every defect in the corpus.</p>"
+        f'<dl id="counts" class="counts base-counts">{metrics}</dl>'
+        f'<section id="header"><h2>VCF header</h2><pre><code>{header_text}</code></pre></section>'
+        f'<section><h2>Downloads</h2><ul class="file-list">{files}</ul></section>'
+        + _observations("base.vcf", matrix),
     )
 
 
 def _about() -> str:
     return _page(
         "About",
+        "How to read, download and cite the vcf-gauntlet corpus and its observations.",
         f"""<h1>About the corpus</h1>
 <section><h2>Reading an observation</h2>
 <p>Each cell records one command or command sequence on one VCF file with one tool version. The harness runs it twice in separate work directories and requires the two observations to agree. A cell is an observation, not a verdict on a tool.</p>
 <p><code>exit0</code> means every step returned zero. <code>nonzero</code> records a nonzero exit code, <code>signal</code> records termination by a signal, and <code>timeout</code> records a step exceeding its time limit. Execution stops at the first unsuccessful step.</p>
 <p>After a successful VCF-producing operation, the harness compares the output with the input, the clean base and, for a defect, the same operation’s output on the clean base. A full match requires equal record fields and equal contig IDs, lengths and order. The two alleles in an unphased diploid genotype can appear in either order.</p>
-<p>If there is no full match, the harness compares the core fields with the input and then the clean base, in record order. {_text(CORE_DESCRIPTION)} An operation with no VCF output or an unsuccessful operation has output class <code>none</code>.</p>
-<p>A warning marker <code>(w)</code> means that a retained stderr or report line matched the operation’s warning pattern. The published excerpts contain the last three stderr lines and the first three report lines. The site displays calendar dates and absolute machine paths as placeholders.</p>
+<p>If there is no full match, the harness compares the core fields with the input and then the clean base, in record order. {escape(CORE_DESCRIPTION)} An operation with no VCF output or an unsuccessful operation has output class <code>none</code>.</p>
+<p>A warning marker <code>(w)</code> means that a retained stderr or report line matched the operation’s warning pattern. The published excerpts contain the last three stderr lines and the first three report lines.</p>
 </section><section><h2>Corpus files</h2><p>Each defect page includes a download of its VCF. The clean base and support files are available here.</p><ul class="file-list">
 {"".join(f'<li><a download href="corpus/{name}">{name}</a></li>' for name in ("base.vcf", "reference.fa", "reference.fa.fai", "reference.dict", "samples.psam", "manifest.json"))}
 </ul></section><section><h2>Licences</h2><p>The code is licensed under the <a href="https://opensource.org/license/mit/">MIT License</a>. The corpus, catalogue and results use <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
-</section><section><h2>How to cite</h2><p>Mrinal Mishra. <cite>vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour</cite>. Version {escape(__version__)}. <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
+</section><section id="how-built"><h2>How it was built</h2><p>The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.</p>
+</section><section id="citation"><h2>How to cite</h2><p>Mrinal Mishra. <cite>vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour</cite>. Version {escape(__version__)}. <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
     )
 
 
@@ -371,12 +429,13 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
                 "Site output must be separate from the corpus and results directories"
             )
     payloads = corpus_downloads(corpus, entries, matrix)
+    base = payloads["corpus/base.vcf"]
     pages = {
+        "base.html": _base(base, matrix),
         "index.html": _index(matrix, entries),
         "operations.html": _operations(matrix),
         "about.html": _about(),
     }
-    base = payloads["corpus/base.vcf"]
     for entry in entries:
         filename = f"defects/{entry.id}-{entry.slug}.vcf"
         pages[f"defects/{entry.id}.html"] = _defect(

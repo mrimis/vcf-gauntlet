@@ -5,3 +5,4 @@ results/** -text
 results/conda-packages.txt -whitespace
 docs/RESULTS.md text eol=lf
 docs/SUMMARY.md text eol=lf
+.zenodo.json text eol=lf

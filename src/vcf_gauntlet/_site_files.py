@@ -10,7 +10,7 @@ from .manifest import BASE_PATHS, MANIFEST_PATH
 from .results import Results
 
 GENERATOR = '<meta name="generator" content="vcf-gauntlet">'
-_ROOT_FILES = {"index.html", "operations.html", "about.html", "style.css"}
+_ROOT_FILES = {"base.html", "index.html", "operations.html", "about.html", "style.css"}
 
 
 def corpus_downloads(
