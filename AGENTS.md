@@ -19,6 +19,7 @@
 15. After each push, wait for the hosted checks with the GitHub CLI and report each job.
 16. Defect tests must establish their expected differences independently of the injector. Never reuse injector code in the comparison helper.
 17. Re-run a hosted job once if it never acquired a runner. If it still does not run, report it as "not run", never as passed. The reviewer decides how to proceed.
+18. A task branch may hold several commits. Never force-push. Pull requests are squash-merged.
 
 VG008 is the sole exception to rule 2's LF requirement. Its generated file uses CRLF on every line because line endings are the defect.
 

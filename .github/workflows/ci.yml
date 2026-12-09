@@ -30,3 +30,45 @@ jobs:
       - run: mypy
       - run: pytest
       - run: vcf-gauntlet verify corpus
+
+  observe:
+    name: Linux tool observations
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare fresh artifact directory
+        run: mkdir "$RUNNER_TEMP/observed"
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: tools/environment.yml
+      - run: python -m pip install .
+      - name: Record packages
+        run: micromamba list > "$RUNNER_TEMP/observed/conda-packages.txt"
+      - name: Observe every corpus file
+        run: vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out "$RUNNER_TEMP/observed"
+      - name: Upload observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tool-observations
+          path: ${{ runner.temp }}/observed/
+          if-no-files-found: warn
+      - name: Check clean-base acceptance
+        run: |
+          python - "$RUNNER_TEMP/observed/observations.jsonl" <<'PY'
+          import json
+          import sys
+          import tomllib
+          from pathlib import Path
+          operations = tomllib.loads(Path("tools/operations.toml").read_text())["operation"]
+          rows = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()]
+          statuses = {row["operation"]: row["status"] for row in rows if row["file"] == "base.vcf"}
+          print(statuses)
+          if statuses != {operation["id"]: "exit0" for operation in operations}:
+              sys.exit("Clean-base acceptance failed")
+          PY
+      - name: Reproduce committed observations
+        run: vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out "$RUNNER_TEMP/rechecked" --check results

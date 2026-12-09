@@ -1,0 +1,11 @@
+name: vcf-gauntlet
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - bcftools=1.25
+  - htslib=1.25
+  - vcftools=0.1.17
+  - vcf-validator=0.10.2

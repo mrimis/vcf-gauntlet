@@ -10,7 +10,7 @@
 
 ## v0.2 · Tool observations
 
-- [ ] Build the harness.
+- [x] Build the harness and test it with fake tools on all three platforms.
 - [ ] Run the first five tools.
 - [ ] Publish the results table.
 

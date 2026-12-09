@@ -20,15 +20,15 @@ def base(request):
 
 def test_header_and_fields(base):
     reference, header, records = base
-    assert header[0] == "##fileformat=VCFv4.2"
-    assert header[1:6] == [
+    assert header[:2] == ["##fileformat=VCFv4.2", "##reference=reference.fa"]
+    assert header[2:7] == [
         f"##contig=<ID={contig},length={len(sequence)}>"
         for contig, sequence in reference.items()
     ]
-    assert header[6].startswith("##INFO=<ID=DP,Number=1,Type=Integer,")
-    assert header[7].startswith("##FORMAT=<ID=GT,Number=1,Type=String,")
+    assert header[7].startswith("##INFO=<ID=DP,Number=1,Type=Integer,")
+    assert header[8].startswith("##FORMAT=<ID=GT,Number=1,Type=String,")
     columns = "#CHROM POS ID REF ALT QUAL FILTER INFO FORMAT S1 S2 S3".split()
-    assert header[8:] == ["\t".join(columns)]
+    assert header[9:] == ["\t".join(columns)]
     assert len(records) == 60
     for fields in records:
         assert len(fields) == len(columns)

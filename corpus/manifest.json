@@ -4,56 +4,56 @@
   "files": [
     {
       "path": "base.vcf",
-      "sha256": "82b2b5411774b80c14b00ff1a309dc9f8e768d9c5e9ffb1380392192a74d814e",
-      "size": 2999,
+      "sha256": "a60227f61b4cedaf675e941a5a7e5df1b008f028c555a57584d995a216020a81",
+      "size": 3024,
       "defect_id": null
     },
     {
       "path": "defects/VG001-contig-names-unprefixed.vcf",
-      "sha256": "7463b80129e096d501aa5ae0cc36cf699ac8e1c3cbdd7a3a881fdd688b82f931",
-      "size": 2809,
+      "sha256": "f696ed512266b25505adb9f667ca9da0865f753315f42eaff1267a8f824c0b68",
+      "size": 2834,
       "defect_id": "VG001"
     },
     {
       "path": "defects/VG002-contig-lines-missing.vcf",
-      "sha256": "8c3e4577e728d60b2f0f9880322f3099151d2f0488178d9bcc1a19e61b8c9256",
-      "size": 2844,
+      "sha256": "fa3d89181f2ece6dbddbb543720f27924bf31b194af09fc200b4526bc9bcd20a",
+      "size": 2869,
       "defect_id": "VG002"
     },
     {
       "path": "defects/VG003-contig-order-mito-first.vcf",
-      "sha256": "dac6518c869ac9510f72906ce10bedd26cefc687659dccf63f6e17cdcdadb224",
-      "size": 2999,
+      "sha256": "9c72de0a1f39134c8efef415ab8985a721657c5683cdb5cd240d4e90ea9fc2ad",
+      "size": 3024,
       "defect_id": "VG003"
     },
     {
       "path": "defects/VG004-positions-unsorted.vcf",
-      "sha256": "a11bc2b9cd0cfb6a6df1874f48f64f4875941df77326c6358375fa716edc6cf9",
-      "size": 2999,
+      "sha256": "42d32374495b829371a6c4ac774d33abcb4ae762b7a8ea5b147a48240d78f62b",
+      "size": 3024,
       "defect_id": "VG004"
     },
     {
       "path": "defects/VG005-ref-alt-swapped.vcf",
-      "sha256": "28f93d395fa35091c6e92fb317935e21c92ba0e0f212451594f7de3bc19f13e5",
-      "size": 2999,
+      "sha256": "9be9219c9bebbc4408d60a94aa7c408aa0bc97ad9ccd651c3c3530b040304ec2",
+      "size": 3024,
       "defect_id": "VG005"
     },
     {
       "path": "defects/VG006-ref-mismatch.vcf",
-      "sha256": "8907974c6fc9b96797b995901f3bc235d836f09a8623dd6a7ae00af275f31686",
-      "size": 2999,
+      "sha256": "f75f9381bd2eeb6e5367b67a357bfb9df270b250ae8d5c5865e90676b190fd85",
+      "size": 3024,
       "defect_id": "VG006"
     },
     {
       "path": "defects/VG007-indels-right-aligned.vcf",
-      "sha256": "d423cd38a910bea822da3a27f041cff60ee0f5a3458e25bf3ec883c8f299d65e",
-      "size": 2999,
+      "sha256": "2c1baaf426ead21f61086e2d84cd48565546b4fd6af977e38241c453853984c8",
+      "size": 3024,
       "defect_id": "VG007"
     },
     {
       "path": "defects/VG008-crlf-line-endings.vcf",
-      "sha256": "cfa641a0dd63c10f11765d86171c25734347d1bd44a78bc5f7665c63749646ad",
-      "size": 3068,
+      "sha256": "7647469f7ccd49f84dffaa6397e7be084ea2be914590dee699cd6ba945444f3e",
+      "size": 3094,
       "defect_id": "VG008"
     },
     {

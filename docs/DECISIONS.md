@@ -9,3 +9,7 @@ The generator hashes the seed, label and counter with SHA-256. A contig has its 
 ## 2026-12-09 · Keep provenance in the manifest
 
 Only the VCF format identifier belongs in the VCF header as a version. The manifest holds the generator version, seed and relative payload paths so the FASTA and VCF bytes carry no installation or run metadata. The manifest lists hashes for the three payloads. Verification regenerates and compares the manifest too, avoiding a self-referential hash.
+
+## 2026-12-09 · Name the paired FASTA in the VCF header
+
+The reviewer reported that `vcf_validator` 0.10.2 accepted the clean base and warned that it lacked a reference entry. In the reviewer's repeat run the warning disappeared after adding `##reference=reference.fa`. The generator now writes that line immediately after `##fileformat` in the clean base. Every defect inherits it. The Task 3 observation for `ebi-vcf-validator` on `base.vcf` is the hosted check of the new header.
