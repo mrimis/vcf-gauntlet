@@ -5,6 +5,7 @@
 - [x] Build the deterministic mini-genome and generator.
 - [x] Define and validate the TOML catalogue schema.
 - [x] Commit the clean base, FASTA, FASTA index and manifest.
+- [x] Generate the sequence dictionary and sample sex file and verify both against the manifest.
 - [x] Generate, catalogue and verify VG001 through VG008, with an independent single-defect test for each.
 - [ ] Complete the first 30 defects (8 of 30 implemented).
 
@@ -13,6 +14,7 @@
 - [x] Build the harness and test it with fake tools on all three platforms.
 - [x] Run the first five tools on the clean base and eight defect files.
 - [x] Publish the results table for all seven operations. [Results](RESULTS.md)
+- [x] Publish 126 observations across fourteen operations, with one results table for each of the nine tools. [Results by tool](RESULTS.md)
 
 ## v0.3 · Coverage and access
 

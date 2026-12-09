@@ -48,6 +48,8 @@ For each record comparison, `identical` means exact fields and `equivalent` allo
 
 `output_detail` records the output record count, the record and contig comparisons against the input, base and available clean run, and a SHA-256 digest of the ordered contig ID/length values and raw records. This digest preserves genotype spelling and CR bytes. The manifest and `input_sha256` identify the complete input file.
 
+With `--require-clean-exit0`, the run log also lists the distinct CHROM values found in each successful clean VCF output, in the order they first appear.
+
 **Warned.** The harness normalizes work-directory paths, applies optional `keep_lines` patterns to stderr, and removes stderr or report lines that match `drop_lines`. It tests all retained lines for warnings before applying the configured text substitutions. The default warning expression is `(?i)warning|\[W::`. The JSON stores the last three retained stderr lines and first three retained report lines. The table adds `(w)` if a retained line matched, including lines outside those excerpts. An optional `version_pattern` selects the first matching line from the version command's combined output.
 
 The machine-readable results retain the input hash, command templates and version lines alongside each observation. The environment file identifies the harness version and operations-file hash. [Observations](../results/observations.jsonl) · [Environment](../results/environment.json) · [Package list](../results/conda-packages.txt)

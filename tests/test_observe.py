@@ -421,6 +421,37 @@ def test_annotation_and_reordering_against_actual_clean_output(tmp_path):
     assert core["output_detail"]["records_vs_clean_run"] == "core"
 
 
+def test_clean_output_chrom_diagnostic_uses_records_in_first_seen_order(
+    tmp_path, capsys
+):
+    corpus = sample_corpus(tmp_path, include_defect=True)
+    output_vcf = tmp_path / "fake-output.vcf"
+    output_vcf.write_bytes(
+        b"##fileformat=VCFv4.2\n##contig=<ID=unused,length=10>\n"
+        b"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        b"Z\t1\t.\tA\tC\t.\tPASS\t.\n"
+        b"Z\t2\t.\tA\tC\t.\tPASS\t.\n"
+        b"A\t1\t.\tA\tC\t.\tPASS\t.\n"
+    )
+    ops = tmp_path / "operations.toml"
+    ops.write_text(
+        operation("export", [step("copy", output_vcf)], "stdout"), encoding="utf-8"
+    )
+    plain, gated = tmp_path / "plain", tmp_path / "gated"
+    assert observe(ops, corpus, plain) == 0
+    assert "clean output CHROM" not in capsys.readouterr().out
+    assert observe(ops, corpus, gated, "--require-clean-exit0") == 0
+    diagnostics = [
+        line
+        for line in capsys.readouterr().out.splitlines()
+        if "clean output CHROM" in line
+    ]
+    assert diagnostics == ['export clean output CHROM = ["Z", "A"]']
+    assert (gated / "observations.jsonl").read_bytes() == (
+        plain / "observations.jsonl"
+    ).read_bytes()
+
+
 def test_require_clean_exit0_accepts_defect_failure_and_reports_clean_failure(
     tmp_path, capsys
 ):

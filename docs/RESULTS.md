@@ -14,6 +14,34 @@
 | VG007 | clean base | same as input | same as input |
 | VG008 | clean base | clean base | clean base |
 
+## cyvcf2
+
+| Corpus file | cyvcf2-roundtrip |
+| --- | --- |
+| base.vcf | same as input |
+| VG001 | same as input |
+| VG002 | same as input (w) |
+| VG003 | same as input |
+| VG004 | same as input |
+| VG005 | same as input |
+| VG006 | same as input |
+| VG007 | same as input |
+| VG008 | clean base |
+
+## gatk
+
+| Corpus file | gatk-index | gatk-select | gatk-sortvcf | gatk-validate |
+| --- | --- | --- | --- | --- |
+| base.vcf | ok | same as input | same as input | ok |
+| VG001 | ok | exit 2 | exit 3 | exit 2 |
+| VG002 | ok | clean base | clean base | ok |
+| VG003 | ok | input variants | exit 3 | ok |
+| VG004 | exit 2 | clean base | clean base | ok |
+| VG005 | ok | same as input | same as input | exit 2 |
+| VG006 | ok | same as input | same as input | exit 2 |
+| VG007 | ok | same as input | same as input | ok |
+| VG008 | ok | clean base | clean base | ok |
+
 ## htslib
 
 | Corpus file | htslib-bgzip-tabix |
@@ -27,6 +55,34 @@
 | VG006 | ok |
 | VG007 | ok |
 | VG008 | ok |
+
+## plink2
+
+| Corpus file | plink2-export |
+| --- | --- |
+| base.vcf | differs |
+| VG001 | as clean run |
+| VG002 | differs |
+| VG003 | differs |
+| VG004 | differs |
+| VG005 | differs |
+| VG006 | differs |
+| VG007 | differs |
+| VG008 | as clean run |
+
+## pysam
+
+| Corpus file | pysam-roundtrip |
+| --- | --- |
+| base.vcf | same as input |
+| VG001 | same as input |
+| VG002 | exit 1 (w) |
+| VG003 | same as input |
+| VG004 | same as input |
+| VG005 | same as input |
+| VG006 | same as input |
+| VG007 | same as input |
+| VG008 | clean base |
 
 ## vcf_assembly_checker
 
@@ -89,7 +145,11 @@ The core fields are CHROM, POS, REF, ALT and each sample’s GT. Allele order wi
 ## Tool versions
 
 * **bcftools**: bcftools 1.25
+* **cyvcf2**: cyvcf2 0.35.0
+* **gatk**: The Genome Analysis Toolkit (GATK) v4.6.2.0
 * **htslib**: tabix (htslib) 1.25
+* **plink2**: PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
+* **pysam**: pysam 0.24.1
 * **vcf_assembly_checker**: vcf-assembly-checker version 0.10.2
 * **vcf_validator**: vcf_validator version 0.10.2
 * **vcftools**: VCFtools (0.1.17)

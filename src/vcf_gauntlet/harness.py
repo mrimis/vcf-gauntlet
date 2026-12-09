@@ -308,6 +308,19 @@ def observe(
                     raise ValueError(
                         f"{operation.id} on {case.name}: self-check failed for {key}: {first[key]!r} vs {second[key]!r}"
                     )
+            if (
+                require_clean_exit0
+                and case is inputs.base
+                and clean_outputs[0] is not None
+            ):
+                chromosomes = dict.fromkeys(
+                    line.partition(b"\t")[0].decode("utf-8", errors="replace")
+                    for line in clean_outputs[0].split(b"\n")
+                    if line and not line.startswith(b"#")
+                )
+                print(
+                    f"{operation.id} clean output CHROM = {json.dumps(list(chromosomes))}"
+                )
             rows.append(first)
 
     rows.sort(key=lambda row: (str(row["operation"]), str(row["file"])))
