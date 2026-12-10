@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from test_site import build, page_at
 
-from vcf_gauntlet import LATEST_RELEASE
+from vcf_gauntlet import CITED_VERSION, LATEST_RELEASE
 from vcf_gauntlet.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,6 +86,11 @@ def test_usage_sections_sources_and_release_tag(guide):
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     citation = readme.split("## How to cite\n\n", 1)[1].split("\n\n", 1)[0]
     assert citation in markdown
+    guide_citation = page.find(".//section[h2='Pin a release and cite it']").findall(
+        "p"
+    )[-1]
+    for text in (citation, "".join(guide_citation.itertext())):
+        assert re.findall(r"Dataset, version ([^\s]+)\.", text) == [CITED_VERSION]
 
 
 def field_paths(value, prefix=""):

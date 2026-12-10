@@ -27,6 +27,7 @@
 23. The page check.html sends no data. Every request is a GET without a body and without a query string, to its own site, for one of its own program files or demo files. It makes no request while a run is working. The worker that reads the file runs under the content policy of the page. A browser test checks it.
 24. Runtime files of other projects are never committed. They are fetched from the pinned address and checked against the pinned SHA-256 values.
 25. An install line, a clone line or a pin that the repository publishes names a tag only after that tag exists. LATEST_RELEASE changes in the task that follows the release. The text of a release under docs/releases may name its own tag.
+26. Between releases the package version is a development version that ends in .dev and a number. Citation lines name CITED_VERSION. A release text under docs/releases is frozen once its tag exists, and tests compare it with the README, the data or the site only while its release is being prepared.
 
 VG008 uses CRLF on every line. VG020 omits the final LF. These are the two exceptions to rule 2's LF requirement.
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Marked the main branch as development version 0.3.0.dev0. Citation lines name the latest release, and a published release text is no longer compared with later data.
+
 ## 0.2.0 · 2026-12-10
 
 The checker, the fixer, the recorded repairs and the page that runs the checker and the fixer in the browser.
