@@ -579,7 +579,6 @@ def _about() -> str:
 {"".join(f'<li><a download href="corpus/{name}">{name}</a></li>' for name in ("base.vcf", "reference.fa", "reference.fa.fai", "reference.dict", "samples.psam", "manifest.json"))}
 </ul></section><section><h2>Licences</h2><p>The code is licensed under the <a href="https://opensource.org/license/mit/">MIT License</a>. The corpus, catalogue and results use <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
 <p>The browser checker uses <a href="https://pyodide.org">Pyodide</a> {escape(runtime_pin().version)}, licensed under MPL-2.0.</p>
-</section><section id="how-built"><h2>How it was built</h2><p>The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.</p>
 </section><section id="citation"><h2>How to cite</h2><p>{escape(CITATION_AUTHOR)}. <cite>{escape(CITATION_TITLE)}</cite>. Version {escape(CITED_VERSION)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p>{development_note}</section>""",
     )
 

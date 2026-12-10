@@ -36,7 +36,7 @@ FIXABLE = {
     "VG019",
     "VG020",
 }
-PROMPT = (ROOT / "docs/prompts/task-15.md").read_text(encoding="utf-8")
+WORDING = json.loads((ROOT / "tests/data/reviewed-wording.json").read_bytes())["fixer"]
 URL = "https://doi.org/10.5281/zenodo.25027971"
 
 
@@ -68,9 +68,7 @@ def test_full_fix_report_from_command(tmp_path, capsys):
         == 0
     )
     capture = capsys.readouterr()
-    expected = PROMPT.split("\nTHE REPORT FOR D6\n", 1)[1].split(
-        "\n\nBEFORE YOU FINISH", 1
-    )[0]
+    expected = "\n".join(WORDING["report"])
     assert capture.out == expected.replace("0.1.0", __version__) + "\n"
     assert not capture.err
     result = json.loads(report_file.read_bytes())
@@ -121,7 +119,7 @@ def test_full_fix_report_from_command(tmp_path, capsys):
 
 def test_check_instructions_and_citation_placement():
     report = check_file(corpus_file("VG015"), REFERENCE)
-    instructions = PROMPT.split("C1. Catalogue.", 1)[1].split("\n\nC2.", 1)[0]
+    instructions = "\n".join(WORDING["C1"])
     expected = dict(re.findall(r"^(VG\d+): (.+)$", instructions, re.MULTILINE))
     assert {d["id"]: d["fix"] for d in report["defects"]} == expected
     assert {d["id"] for d in report["defects"] if d["fixable"]} == FIXABLE
@@ -172,7 +170,7 @@ def test_check_methods(defect, reference, methods):
 def test_done_lines_and_first_counts():
     before = check_file(corpus_file(None), REFERENCE)
     after = copy.deepcopy(before)
-    section = PROMPT.split('B2. The line after "Done:".', 1)[1].split("\n\nB3.", 1)[0]
+    section = "\n".join(WORDING["B2"])
     actions = {
         key: re.findall(r'"([^"]+)"', line)
         for key, line in re.findall(r"^(VG\d+): (.+)$", section, re.MULTILINE)
