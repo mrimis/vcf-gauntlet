@@ -49,6 +49,7 @@ def test_usage_sections_sources_and_release_tag(guide):
     release_tag = re.compile(r"\bv\d+\.\d+\.\d+(?:[-+][\w.-]+)?")
     for text in (markdown, (site / "use.html").read_text(encoding="utf-8")):
         assert set(release_tag.findall(text)) == {LATEST_RELEASE}
+        assert f"select version {LATEST_RELEASE}." in text
     for path in (ROOT / "examples").iterdir():
         if path.is_file():
             tags = release_tag.findall(path.read_text(encoding="utf-8"))
@@ -93,9 +94,14 @@ def test_documented_fields_match_published_data(guide):
         ("Observation", observations),
     ):
         actual = set().union(*(field_paths(item) for item in items))
-        table = page.find(f".//table[@id='{name.lower()}-fields']")
-        assert table is not None
-        html_fields = [cell.text for cell in table.findall("tbody/tr/th/code")]
+        (field_list,) = page.findall(f".//dl[@id='{name.lower()}-fields']")
+        definitions = []
+        for group in field_list:
+            assert group.tag == "div"
+            term, meaning = group
+            assert term.tag == "dt" and meaning.tag == "dd"
+            definitions.append(("".join(term.itertext()), "".join(meaning.itertext())))
         section = markdown.split(f"### {name} fields\n", 1)[1].split("\n#", 1)[0]
-        md_fields = re.findall(r"^\| `([^`]+)` \|", section, re.M)
-        assert sorted(md_fields) == sorted(html_fields) == sorted(actual), name
+        md_rows = re.findall(r"^\| `([^`]+)` \| (.+) \|$", section, re.M)
+        assert definitions == md_rows
+        assert sorted(key for key, _ in definitions) == sorted(actual), name

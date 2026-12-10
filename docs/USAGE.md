@@ -18,7 +18,7 @@ cd vcf-gauntlet
 python -m pip install -e .
 ```
 
-[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version 0.1.0.
+[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.1.0.
 
 ## Check what you got
 

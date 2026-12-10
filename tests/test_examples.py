@@ -109,7 +109,7 @@ def test_hosted_adoption_job_runs_the_reader_commands():
     workflow = (EXAMPLES / "github-actions.yml").read_text(encoding="utf-8")
     checks = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     adoption = checks.split("  adoption-example:\n", 1)[1]
-    adoption = re.split(r"^  [\w-]+:\s*$", adoption, 1, flags=re.MULTILINE)[0]
+    adoption = re.split(r"^  [\w-]+:\s*$", adoption, maxsplit=1, flags=re.MULTILINE)[0]
     assert "name: Adoption example" in adoption
     commands = r"^\s*(?:- )?run: (.+)$"
     reader = re.findall(commands, workflow, re.MULTILINE)

@@ -63,7 +63,7 @@ OBSERVATION_FIELDS = {
 
 
 class _Guide:
-    """Write section headings, paragraphs, listings and field tables in either format."""
+    """Write section headings, paragraphs, listings and field definitions."""
 
     def __init__(self, html: bool) -> None:
         self.html = html
@@ -97,16 +97,14 @@ class _Guide:
         else:
             self.blocks.append(f"```{language}\n{text}```")
 
-    def fields(self, title: str, table_id: str, fields: dict[str, str]) -> None:
+    def fields(self, title: str, list_id: str, fields: dict[str, str]) -> None:
         if self.html:
-            rows = "".join(
-                f'<tr><th scope="row"><code>{escape(key)}</code></th><td>{escape(meaning)}</td></tr>'
+            definitions = "".join(
+                f"<div><dt><code>{escape(key)}</code></dt><dd>{escape(meaning)}</dd></div>"
                 for key, meaning in fields.items()
             )
             self.blocks.append(
-                f'<h3>{title}</h3><div class="table-box" role="region" aria-label="{title}" tabindex="0">'
-                f'<table id="{table_id}"><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>'
-                f"<tbody>{rows}</tbody></table></div>"
+                f'<h3>{escape(title)}</h3><dl class="field-list" id="{escape(list_id)}">{definitions}</dl>'
             )
         else:
             self.blocks.append(f"### {title}")
@@ -166,7 +164,7 @@ def _render(html: bool) -> str:
     )
     archive = guide.link("release archive on Zenodo", f"https://doi.org/{CONCEPT_DOI}")
     guide.paragraph(
-        f"{base}, or {defects} and use the download link on its page. For the whole checkout, follow the concept DOI to the {archive} and select version {LATEST_RELEASE.removeprefix('v')}."
+        f"{base}, or {defects} and use the download link on its page. For the whole checkout, follow the concept DOI to the {archive} and select version {LATEST_RELEASE}."
     )
 
     guide.section("Check what you got")
