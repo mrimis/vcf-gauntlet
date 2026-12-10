@@ -39,6 +39,10 @@ packages = ["src/vcf_gauntlet"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "catalogue/defects" = "vcf_gauntlet/_catalogue"
+"examples/toy_tool.py" = "vcf_gauntlet/_examples/toy_tool.py"
+"examples/test_with_vcf_gauntlet.py" = "vcf_gauntlet/_examples/test_with_vcf_gauntlet.py"
+"examples/run_all.sh" = "vcf_gauntlet/_examples/run_all.sh"
+"examples/github-actions.yml" = "vcf_gauntlet/_examples/github-actions.yml"
 
 [tool.ruff]
 target-version = "py311"

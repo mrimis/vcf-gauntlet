@@ -16,6 +16,7 @@ from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_m
 from .reference import build_reference, write_reference
 from .results import write_results, write_summary
 from .site import write_site
+from .usage import write_usage
 
 DEFAULT_SEED = "vcf-gauntlet"
 
@@ -180,6 +181,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "--in", dest="directory", required=True, type=Path, metavar="DIR"
         )
         report.add_argument("--out", required=True, type=Path, metavar="FILE")
+    usage = commands.add_parser("usage", help="write the adoption guide as Markdown")
+    usage.add_argument("--out", required=True, type=Path, metavar="FILE")
     site = commands.add_parser("site", help="build the offline HTML site")
     site.add_argument("--results", required=True, type=Path, metavar="DIR")
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
@@ -207,6 +210,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 require_clean_exit0=args.require_clean_exit0,
             )
             print(f"Wrote observations to {args.out}")
+        elif args.command == "usage":
+            write_usage(args.out)
+            print(f"Wrote usage guide to {args.out}")
         elif args.command == "site":
             write_site(args.results, args.corpus, args.out)
             print(f"Wrote site to {args.out}")

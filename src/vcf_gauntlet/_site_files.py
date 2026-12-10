@@ -1,6 +1,7 @@
 """Validate the published inputs and replace a generated site as one directory."""
 
 import json
+from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ from .results import Results
 
 GENERATOR = '<meta name="generator" content="vcf-gauntlet">'
 _ROOT_FILES = {"base.html", "index.html", "operations.html", "about.html", "style.css"}
+_RESULT_FILES = ("observations.jsonl", "environment.json")
 
 
 def corpus_downloads(
@@ -59,6 +61,29 @@ def corpus_downloads(
     return payloads
 
 
+def data_downloads(
+    directory: Path, entries: tuple[Defect, ...], matrix: Results
+) -> dict[str, bytes]:
+    """Publish the catalogue alongside byte copies of the two harness outputs."""
+    paths = {
+        defect_id: name
+        for name, defect_id in matrix.files.items()
+        if defect_id is not None
+    }
+    records = [
+        {**asdict(entry), "path": paths[entry.id]}
+        for entry in sorted(entries, key=lambda item: int(item.id[2:]))
+    ]
+    encoded = json.dumps(records, indent=2, ensure_ascii=False) + "\n"
+    payloads = {"data/catalogue.json": encoded.encode("utf-8")}
+    for name in _RESULT_FILES:
+        source = directory / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"Missing regular results file: {source}")
+        payloads[f"data/{name}"] = source.read_bytes()
+    return payloads
+
+
 def _check_destination(out: Path) -> None:
     if out.is_symlink() or (out.exists() and not out.is_dir()):
         raise ValueError(f"Expected a site output directory: {out}")
@@ -71,15 +96,24 @@ def _check_destination(out: Path) -> None:
         raise ValueError(f"Site output contains a symbolic link: {out}")
     index = out / "index.html"
     manifest = out / "corpus" / MANIFEST_PATH
-    if (
-        not index.is_file()
-        or GENERATOR.encode() not in index.read_bytes()[:512]
-        or not manifest.is_file()
-    ):
+    index_bytes = index.read_bytes() if index.is_file() else b""
+    if GENERATOR.encode() not in index_bytes[:512] or not manifest.is_file():
         raise ValueError(
             f"Use an empty directory or a previously generated site: {out}"
         )
     owned = _ROOT_FILES | {"corpus/" + MANIFEST_PATH}
+    directories = {"corpus", "corpus/defects", "defects"}
+    # An older site did not own use.html or data/. Preserve unrelated entries
+    # with those names if someone added them before upgrading the generator.
+    if b'<a href="use.html">Use</a>' in index_bytes:
+        directories.add("data")
+        owned.update(
+            {
+                "use.html",
+                "data/catalogue.json",
+                *(f"data/{name}" for name in _RESULT_FILES),
+            }
+        )
     previous = json.loads(manifest.read_bytes())
     if not isinstance(previous, dict) or not isinstance(previous.get("files"), list):
         raise ValueError(f"Invalid previous site manifest: {manifest}")
@@ -91,9 +125,7 @@ def _check_destination(out: Path) -> None:
             owned.add(f"defects/{item['defect_id']}.html")
     for node in nodes:
         relative = node.relative_to(out).as_posix()
-        if relative not in owned and not (
-            node.is_dir() and relative in {"corpus", "corpus/defects", "defects"}
-        ):
+        if relative not in owned and not (node.is_dir() and relative in directories):
             raise ValueError(f"Site output contains an unrelated entry: {relative}")
 
 

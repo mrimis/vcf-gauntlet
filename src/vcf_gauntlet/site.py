@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from . import CONCEPT_DOI, __version__
-from ._site_files import GENERATOR, corpus_downloads, publish
+from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import Defect, bundled_catalogue
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .results import (
@@ -19,6 +19,7 @@ from .results import (
     load_results,
     summary_rows,
 )
+from .usage import render_usage_html
 
 _REPOSITORY = "https://github.com/mrimis/vcf-gauntlet"
 _PITCH = (
@@ -32,6 +33,7 @@ def _page(title: str, description: str, body: str, *, nested: bool = False) -> s
     links = (
         ("Overview", "index.html"),
         ("Results", "index.html#results"),
+        ("Use", "use.html"),
         ("Operations", "operations.html"),
         ("About", "about.html"),
     )
@@ -138,7 +140,7 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
     body = [
         f"""<div class="intro"><h1>VCF compatibility corpus</h1>
 <p>{escape(_PITCH)}</p>
-<p class="entry-links"><a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
+<p class="entry-links"><a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a> <a href="use.html">Use it in your tests</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>
 <section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>"""
     ]
@@ -430,10 +432,16 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
                 "Site output must be separate from the corpus and results directories"
             )
     payloads = corpus_downloads(corpus, entries, matrix)
+    payloads.update(data_downloads(results, entries, matrix))
     base = payloads["corpus/base.vcf"]
     pages = {
         "base.html": _base(base, matrix),
         "index.html": _index(matrix, entries),
+        "use.html": _page(
+            "Use the corpus",
+            "Get the corpus, use it in your own tests and read the published observations.",
+            render_usage_html(),
+        ),
         "operations.html": _operations(matrix),
         "about.html": _about(),
     }

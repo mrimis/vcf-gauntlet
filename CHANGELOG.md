@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a guide and runnable pytest, shell and GitHub Actions examples for testing a tool against the released corpus.
+- Published the catalogue, observations and environment as downloadable data alongside the offline site.
+
 ## 0.1.0 · 2026-12-10
 
 First public release.
