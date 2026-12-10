@@ -541,6 +541,37 @@ def test_observation_links_and_recorded_text(website):
                 assert commands[0] == "bgzip -c {input} > {workdir}/input.vcf.gz"
 
 
+def test_observation_records_fact_matches_input_and_output(website):
+    rows = observations()
+    for filename in {r["file"] for r in rows}:
+        selected = [r for r in rows if r["file"] == filename]
+        defect = selected[0]["defect_id"]
+        doc = page_at(website, f"defects/{defect}.html" if defect else "base.html")
+        with (CORPUS / filename).open(encoding="utf-8") as source:
+            count = sum(
+                1 for line in source if line.strip() and not line.startswith("#")
+            )
+        for row in selected:
+            card = doc.find(f".//article[@data-operation='{row['operation']}']")
+            facts = card.findall("dl/div")
+            counts = [f.findtext("dd") for f in facts if f.findtext("dt") == "Records"]
+            if row["output"] == "none" or row["output_detail"].get("missing_output"):
+                assert counts == []
+            else:
+                output = row["output_detail"]["record_count"]
+                assert counts == [f"{count} in the input, {output} in the output"]
+                assert [f.findtext("dt") for f in facts][-2:] == ["Warned", "Records"]
+
+
+def test_vcfr_roundtrip_records_on_vg020(website):
+    doc = page_at(website, "defects/VG020.html")
+    card = doc.find(".//article[@data-operation='vcfr-roundtrip']")
+    assert card is not None
+    assert (
+        card.findtext("dl/div[dt='Records']/dd") == "60 in the input, 59 in the output"
+    )
+
+
 def test_numbered_changes_match_each_source(website):
     base = (CORPUS / "base.vcf").read_bytes().splitlines(keepends=True)
     for entry in bundled_catalogue():

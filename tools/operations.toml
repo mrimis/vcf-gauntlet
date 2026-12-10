@@ -130,3 +130,20 @@ tool = "cyvcf2"
 version_command = ["python", "-c", "import cyvcf2; print('cyvcf2', cyvcf2.__version__)"]
 steps = [{ args = ["python", "{tools}/scripts/roundtrip_cyvcf2.py", "{input}"] }]
 output = "stdout"
+
+[[operation]]
+id = "scikit-allel-read"
+tool = "scikit-allel"
+version_command = ["python", "-c", "import allel; print('scikit-allel', allel.__version__)"]
+steps = [{ args = ["python", "{tools}/scripts/read_allel.py", "{input}", "{workdir}/report/read.txt"] }]
+output = "none"
+report_glob = "report/*.txt"
+
+[[operation]]
+id = "vcfr-roundtrip"
+tool = "vcfR"
+env = "r"
+version_command = ["Rscript", "--vanilla", "-e", "cat(sprintf('vcfR %s (%s)\\n', as.character(packageVersion('vcfR')), R.version.string))"]
+steps = [{ args = ["Rscript", "--vanilla", "{tools}/scripts/roundtrip_vcfr.R", "{input}", "{workdir}/out.vcf"] }]
+output = "file"
+output_file = "{workdir}/out.vcf"

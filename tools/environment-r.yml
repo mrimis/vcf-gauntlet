@@ -1,0 +1,6 @@
+name: vcf-gauntlet-r
+channels:
+  - conda-forge
+dependencies:
+  - r-base=4.5.3
+  - r-vcfr=1.16.0

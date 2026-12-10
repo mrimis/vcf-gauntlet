@@ -20,6 +20,7 @@ Version 0.2.0 adds the checker, the fixer, the recorded repairs and the page tha
 - [x] Publish the results table for all seven operations. [Results](RESULTS.md)
 - [x] Publish 126 observations across fourteen operations, with one results table for each of the nine tools. [Results by tool](RESULTS.md)
 - [x] Extend the published results to twenty defects and fifteen operations, including `bcftools norm -m +any`. [Results by tool](RESULTS.md)
+- [x] Add the readers vcfR and scikit-allel, for 357 observations across seventeen operations and eleven tools.
 
 ## Coverage and access
 
@@ -37,7 +38,7 @@ Version 0.2.0 adds the checker, the fixer, the recorded repairs and the page tha
 - [x] Check and fix a VCF in the browser.
 - [x] Repair a user's own VCF where a repair changes no position, allele or genotype.
 - [ ] Expand the catalogue to 60 defects.
-- [ ] Expand from nine configured tools to 12.
+- [ ] Expand to 12 configured tools (11 of 12 configured).
 - [ ] Schedule re-runs.
 
 ## Output correctness

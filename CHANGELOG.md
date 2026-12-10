@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added two readers to the table: vcfR with read.vcfR and write.vcf, and scikit-allel with read_vcf. The results hold 357 observations of 17 operations by 11 tools.
+- An operation can name a second tool environment. vcfR runs in an environment of its own, because R cannot be installed next to the other pinned tools.
+- The phone-size overview narrows its cells when more operations are shown. An observation with an output shows the number of records in the input and in the output.
+
 - Marked the main branch as development version 0.3.0.dev0. Citation lines name the latest release, and a published release text is no longer compared with later data.
 
 ## 0.2.0 · 2026-12-10

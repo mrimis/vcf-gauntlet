@@ -112,19 +112,26 @@ jobs:
         id: environment
         with:
           environment-file: tools/environment.yml
+      - name: Create the R environment
+        id: r_environment
+        run: micromamba create --yes --name vcf-gauntlet-r --file tools/environment-r.yml
       - run: python -m pip install .
         id: install
       - name: Record packages
-        run: micromamba list > "$RUNNER_TEMP/observed/conda-packages.txt"
+        run: |
+          micromamba list > "$RUNNER_TEMP/observed/conda-packages.txt"
+          micromamba list --name vcf-gauntlet-r > "$RUNNER_TEMP/observed/conda-packages-r.txt"
       - name: Observe every corpus file
         id: observations
-        run: vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --corpus corpus --out "$RUNNER_TEMP/observed" --require-clean-exit0
+        run: |
+          r_prefix=$(micromamba run --name vcf-gauntlet-r printenv CONDA_PREFIX)
+          vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --env "r=$r_prefix" --corpus corpus --out "$RUNNER_TEMP/observed" --require-clean-exit0
       - name: Retain bootstrap failure details
         if: failure()
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/observed"
-          printf '%s\n' 'Environment: ${{ steps.environment.outcome }}' 'Installation: ${{ steps.install.outcome }}' 'Observations: ${{ steps.observations.outcome }}' > "$RUNNER_TEMP/observed/failure.txt"
+          printf '%s\n' 'Environment: ${{ steps.environment.outcome }}' 'R environment: ${{ steps.r_environment.outcome }}' 'Installation: ${{ steps.install.outcome }}' 'Observations: ${{ steps.observations.outcome }}' > "$RUNNER_TEMP/observed/failure.txt"
       - name: Upload observations
         if: always()
         uses: actions/upload-artifact@v7

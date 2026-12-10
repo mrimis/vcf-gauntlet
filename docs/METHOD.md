@@ -54,7 +54,7 @@ With `--require-clean-exit0`, the run log also lists the distinct CHROM values f
 
 **Warned.** The harness normalizes work-directory paths, applies optional `keep_lines` patterns to stderr, and removes stderr or report lines that match `drop_lines`. It tests all retained lines for warnings before applying the configured text substitutions. The default warning expression is `(?i)warning|\[W::`. The JSON stores the last three retained stderr lines and first three retained report lines. The table adds `(w)` if a retained line matched, including lines outside those excerpts. An optional `version_pattern` selects the first matching line from the version command's combined output.
 
-The machine-readable results retain the input hash, command templates and version lines alongside each observation. The environment file identifies the harness version and operations-file hash. [Observations](../results/observations.jsonl) · [Environment](../results/environment.json) · [Package list](../results/conda-packages.txt)
+The machine-readable results retain the input hash, command templates and version lines alongside each observation. The environment file identifies the harness version and operations-file hash. [Observations](../results/observations.jsonl) · [Environment](../results/environment.json) · [Main package list](../results/conda-packages.txt) · [R package list](../results/conda-packages-r.txt)
 
 ## Reading the overview picture
 
@@ -73,9 +73,11 @@ The hosted tool job runs on `ubuntu-latest`. From the root of the checkout in a 
 
 ```sh
 micromamba create --yes --file tools/environment.yml
+micromamba create --yes --name vcf-gauntlet-r --file tools/environment-r.yml
 micromamba activate vcf-gauntlet
 python -m pip install .
-vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --corpus corpus --out observed --require-clean-exit0 --check results
+r_prefix=$(micromamba run --name vcf-gauntlet-r printenv CONDA_PREFIX)
+vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --env "r=$r_prefix" --corpus corpus --out observed --require-clean-exit0 --check results
 vcf-gauntlet results --in observed --out observed/RESULTS.md
 vcf-gauntlet repairs --in observed --out observed/REPAIRS.md
 vcf-gauntlet summary --in observed --out observed/SUMMARY.md

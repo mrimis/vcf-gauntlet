@@ -19,7 +19,7 @@ from .check_report import check_file, render_report, write_json
 from .defects import INJECTORS
 from .fix_report import FixReport, render_fix_report
 from .fixer import fix_file, storage_is_full
-from .harness import observe
+from .harness import EnvironmentOptionError, observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .overview import write_overview
 from .reference import build_reference, write_reference
@@ -231,6 +231,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--operations", required=True, type=Path, metavar="FILE"
     )
     observe_command.add_argument("--repairs", type=Path, metavar="FILE")
+    observe_command.add_argument(
+        "--env",
+        action="append",
+        metavar="NAME=FOLDER",
+        default=[],
+        help="prepend FOLDER/bin to PATH for commands configured with env NAME (repeatable)",
+    )
     observe_command.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--out", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--check", type=Path, metavar="DIR")
@@ -325,6 +332,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.timeout,
                 require_clean_exit0=args.require_clean_exit0,
                 repairs_file=args.repairs,
+                env_options=args.env,
             )
             print(f"Wrote observations to {args.out}")
         elif args.command == "usage":
@@ -345,6 +353,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             write_results(args.directory, args.out)
             print(f"Wrote results to {args.out}")
+    except EnvironmentOptionError as error:
+        print(f"vcf-gauntlet: {error}", file=sys.stderr)
+        return 2
     except (ValueError, OSError) as error:
         print(f"vcf-gauntlet: {error}", file=sys.stderr)
         return 1
