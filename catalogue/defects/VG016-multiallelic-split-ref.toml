@@ -3,6 +3,7 @@ slug = "multiallelic-split-ref"
 title = "Multi-allelic sites split, other alleles written as reference"
 category = "representation"
 summary = "Each multi-allelic site is written as one record per ALT allele, in ALT order, at the same POS. In each record the allele index of that ALT becomes 1 and every other allele index becomes 0. The order of the two alleles in a genotype is kept."
+check = "Two or more records share CHROM, POS and REF and differ in ALT, and none of their genotypes has one missing allele beside a called one."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.4.1 permits several records with the same POS."
 needs_reference = false

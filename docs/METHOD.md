@@ -10,6 +10,7 @@ Each TOML file in `catalogue/defects/` uses these fields. The schema tests inclu
 | --- | --- |
 | `id`, `slug` | Permanent identifier beginning at `VG001` and a unique lowercase slug. |
 | `title`, `category`, `summary` | Short name, kind of compatibility issue and description of the change. |
+| `check` | Required text describing what the checker looks for in a VCF. |
 | `spec_validity` | `"valid"`, `"invalid"` or `"unknown"` describes the file on its own under the VCF 4.2 text, without the paired reference. |
 | `spec_note` | Optional explanation of the entry's spec validity and the relevant source. |
 | `needs_reference` | TOML boolean indicating whether evaluating the defect requires a reference. |
@@ -80,3 +81,7 @@ vcf-gauntlet site --results observed --corpus corpus --out site
 ```
 
 The observation command checks the clean base exit codes and compares the fresh observations and environment with the committed copies. Open `site/index.html` to browse the same run offline. [Hosted tool workflow](../.github/workflows/ci.yml)
+
+## The checker
+
+The checker reads one VCF and looks for the defects of the catalogue. Each defect page states what its check looks for. A finding says that the file shows the same kind of defect as a test file of the corpus. The tool results in a report are the recorded results for that test file. They are not a forecast for the checked file. A file without a finding can still have problems that the catalogue does not hold. At a single-base variant whose two alleles are complements of each other, a strand flip and an exchange look the same, and the checker counts the record for VG005.

@@ -2,11 +2,23 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25027971.svg)](https://doi.org/10.5281/zenodo.25027971)
 
-A Variant Call Format (VCF) file lists the genetic variants found in a group of samples. On its way from the sequencer to a result, the file passes through many programs. vcf-gauntlet is a set of small test files, each with one known defect, together with a record of what widely used tools did with each one.
+A Variant Call Format (VCF) file lists the genetic variants found in a group of samples. On its way from the sequencer to a result, the file passes through many programs. vcf-gauntlet is a set of small test files, each with one known defect, together with a record of what widely used tools did with each one. Its checker looks for the same defects in your own VCF.
 
 [20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
 
 ![Results for 20 defects, 9 tools, 15 operations and 315 observations](docs/overview.svg)
+
+## Check your own VCF
+
+Give the checker a VCF file. It looks for the defects of the catalogue, shows what it saw in your file, and shows what the recorded tools did with the test file that has the same defect.
+
+```sh
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+vcf-gauntlet check my.vcf.gz
+vcf-gauntlet check my.vcf.gz --reference genome.fa
+```
+
+The command reads the file on your computer and sends nothing anywhere. Some checks need the reference genome that the file was made with. The check covers the defects of the catalogue and nothing else, so a file without a finding can still have other problems. [Usage guide](docs/USAGE.md)
 
 ## What it is for
 
@@ -14,12 +26,13 @@ Two VCF files can both look fine and still differ in small ways. One names a chr
 
 vcf-gauntlet works like a set of control samples for software that reads VCF. Each defect file is a clean file with one deliberate change. Each result records what one command did with one file.
 
+- You have a VCF file. [Run the checker on it](docs/USAGE.md).
 - You got an error message. Search the [message index](https://mrimis.github.io/vcf-gauntlet/messages.html) for a few words of it.
 - You want to understand one defect. Open it in the [defect summary](https://mrimis.github.io/vcf-gauntlet/#defects).
 - You pass files to other people. Read the [catalogue](docs/CATALOGUE.md) as a checklist.
 - You write or run a pipeline. Follow the [usage guide](docs/USAGE.md).
 
-vcf-gauntlet is not an analysis program. It is a set of files and a record of results, with one small command that rebuilds the files and checks them. A command that checks your own VCF for these defects is planned. [Roadmap](docs/ROADMAP.md)
+vcf-gauntlet is a set of files and a record of results, and it comes with one small program. The program checks your own VCF for the defects of the catalogue. It also rebuilds the test files and checks them. It does not judge variants or samples.
 
 ## Use it in your own tests
 

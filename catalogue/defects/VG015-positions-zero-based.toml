@@ -3,6 +3,7 @@ slug = "positions-zero-based"
 title = "Positions one too small on one contig"
 category = "reference-agreement"
 summary = "Every record on chr3 has POS smaller by one, as if positions were counted from zero. REF and ALT are unchanged."
+check = "With a reference. On one contig at least three records have a REF that differs from the reference at POS, and at least nine in ten of its records match the reference one position further on."
 spec_validity = "valid"
 spec_note = "The records are well formed on their own. The positions disagree with the paired reference."
 needs_reference = true

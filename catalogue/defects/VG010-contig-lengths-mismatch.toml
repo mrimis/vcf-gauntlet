@@ -3,6 +3,7 @@ slug = "contig-lengths-mismatch"
 title = "Contig lengths that disagree with the reference"
 category = "header"
 summary = "Every ##contig line declares a length 1000 larger than the paired reference: 7000, 6000, 5000, 4000 and 2000. The records are unchanged."
+check = "With a reference. A ##contig line gives a length that differs from the length of that contig in the reference."
 spec_validity = "valid"
 spec_note = "The file is consistent on its own. The lengths disagree only with the paired reference."
 needs_reference = true

@@ -238,3 +238,42 @@ def test_overview_rejects_operations_that_do_not_fit(compact, count):
     )
     with pytest.raises(ValueError, match="Too many operations"):
         render_overview(matrix, (), compact=compact)
+
+
+def test_wide_connector_clearance_from_other_tool_labels():
+    svg = ET.parse(ROOT / "docs/overview.svg").getroot()
+    boxes = {}
+    connectors = {}
+    for header in svg.iterfind(".//s:g", NS):
+        for group in header.findall("s:g[@data-tool-label]", NS):
+            node = group.find("s:text", NS)
+            tool = node.text
+            x, y = float(node.get("x")), float(node.get("y"))
+            size = float(header.get("font-size"))
+            width = float(node.get("textLength", len(tool) * size * 0.6))
+            assert node.get("text-anchor") == "middle"
+            boxes[tool] = (x - width / 2, y - size, x + width / 2, y + size / 3)
+            path = group.find("s:path", NS)
+            coords = re.fullmatch(
+                r"M(\d+) (\d+)v(-?\d+)H(\d+)v(-?\d+) M(\d+) (\d+)V(\d+)", path.get("d")
+            )
+            assert coords
+            left, tip, up, right, down, stem, top, end = map(float, coords.groups())
+            bracket = tip + up
+            connectors[tool] = [
+                (left, tip, left, bracket),
+                (left, bracket, right, bracket),
+                (right, bracket, right, bracket + down),
+                (stem, top, stem, end),
+            ]
+
+    assert len(boxes) > 1
+    for tool, segments in connectors.items():
+        for other, (left, top, right, bottom) in boxes.items():
+            if tool == other:
+                continue
+            for x1, y1, x2, y2 in segments:
+                # The stroke extends half a unit beyond its centre line.
+                dx = max(0, left - max(x1, x2), min(x1, x2) - right)
+                dy = max(0, top - max(y1, y2), min(y1, y2) - bottom)
+                assert dx**2 + dy**2 >= 3.5**2, (tool, other, (x1, y1, x2, y2))

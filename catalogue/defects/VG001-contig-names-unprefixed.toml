@@ -3,6 +3,7 @@ slug = "contig-names-unprefixed"
 title = "Contig names without the chr prefix"
 category = "contig-naming"
 summary = "Every contig is renamed in the ##contig lines and in the CHROM column: chr1 to 1, chr2 to 2, chr3 to 3, chrX to X and chrM to MT. The paired reference keeps the chr names."
+check = "With a reference. A contig named in the file is missing from the reference, and the reference has the same contig with or without the chr prefix. MT and chrM count as the same contig. The names come from the ##contig lines, or from the CHROM column when the file has no ##contig line."
 spec_validity = "valid"
 spec_note = "The file is consistent on its own. The mismatch exists only against the paired reference."
 needs_reference = true

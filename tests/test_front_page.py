@@ -1,10 +1,13 @@
 """Check the published page against the reviewer's copy and the raw project data."""
 
+import json
 import re
 import tomllib
 
 import pytest
 from test_site import CORPUS, ROOT, build, observations, page_at
+
+from vcf_gauntlet.cli import main
 
 
 @pytest.fixture(scope="module")
@@ -17,15 +20,24 @@ def front(site):
     return page_at(site, "index.html").find(".//main")
 
 
-@pytest.fixture(scope="module")
-def copy():
+def reviewed_sections(task):
     # The archived prompt provides the independent, approved wording.
-    prompt = (ROOT / "docs/prompts/task-13.md").read_text(encoding="utf-8")
+    prompt = (ROOT / f"docs/prompts/task-{task}.md").read_text(encoding="utf-8")
     return {
         block.split(".", 1)[0]: block.splitlines()[1:]
         for block in prompt.split("\n\n")
         if re.match(r"^[AC]\d+\.", block)
     }
+
+
+@pytest.fixture(scope="module")
+def copy():
+    return reviewed_sections(13)
+
+
+@pytest.fixture(scope="module")
+def checker():
+    return reviewed_sections(14)
 
 
 def text(node):
@@ -40,8 +52,9 @@ def catalogue_titles():
     return titles
 
 
-def test_section_order_heading_lead_and_problem(site, front, copy):
+def test_section_order_heading_lead_and_problem(site, front, copy, checker):
     expected_sections = [
+        ("check", "Check your own VCF"),
         ("problem", "The problem"),
         ("what", "What vcf-gauntlet is"),
         ("examples", "Three examples from the record"),
@@ -62,10 +75,15 @@ def test_section_order_heading_lead_and_problem(site, front, copy):
     assert (
         heading.tag == "h1" and text(heading) == head.findtext("title") == copy["A2"][1]
     )
-    assert head.find("meta[@name='description']").get("content") == copy["A2"][3]
-    assert lead.tag == "p" and [text(lead)] == copy["A3"]
+    description = checker["C4"][1].split(": ", 1)[1]
+    assert head.find("meta[@name='description']").get("content") == description
+    assert head.find("meta[@property='og:description']").get("content") == description
+    assert (
+        lead.tag == "p"
+        and text(lead) == copy["A3"][0] + " " + checker["C4"][0].split(": ", 1)[1]
+    )
     assert links.get("class") == "entry-links"
-    assert [text(p) for p in sections[0].findall("p")] == copy["A5"]
+    assert [text(p) for p in sections[1].findall("p")] == copy["A5"]
 
 
 def test_what_the_files_contain(front, copy):
@@ -150,8 +168,19 @@ def test_three_examples_match_retained_messages_and_counts(front, copy):
             assert card.findtext("pre/code") == observation["stderr_tail"][0]
 
 
-def test_uses_and_program(front, site, copy):
-    cards = front.findall("section[@id='uses']//article")
+def test_uses_and_program(front, site, copy, checker):
+    new, *cards = front.findall("section[@id='uses']//article")
+    title, para, link = new
+    item = checker["C4"][11].split("Title: ", 1)[1]
+    expected_title, remaining = item.split(". Text: ", 1)
+    expected_para, remaining = remaining.split(" Link: ", 1)
+    assert title.tag == "h3" and text(title) == expected_title
+    assert para.tag == "p" and text(para) == expected_para
+    assert (
+        link.tag == "a"
+        and link.get("href") == "#check"
+        and text(link) == remaining.split('"')[1]
+    )
     hrefs = ["messages.html", "#defects", "#defects", "use.html"]
     lines = copy["A8"]
     for i, (card, href) in enumerate(zip(cards, hrefs, strict=True)):
@@ -163,18 +192,14 @@ def test_uses_and_program(front, site, copy):
     program = front.find("section[@id='program']")
     assert [child.tag for child in program] == ["h2", "p", "p", "pre", "p"]
     assert [text(p) for p in program.findall("p")] == [
-        *copy["A9"][:2],
-        copy["A9"][-1] + " Roadmap",
+        checker["C4"][i].split(": ", 1)[1] for i in (13, 14, 16)
     ]
     commands = program.findtext("pre/code")
     assert len(commands.splitlines()) == 3
-    assert commands == page_at(site, "use.html").findtext(".//main//pre/code")
-    (roadmap,) = program.iter("a")
-    assert text(roadmap) == "Roadmap"
-    assert (
-        roadmap.get("href")
-        == "https://github.com/mrimis/vcf-gauntlet/blob/main/docs/ROADMAP.md"
+    assert commands == page_at(site, "use.html").findtext(
+        ".//section[h2='Get the corpus']/pre/code"
     )
+    assert not list(program.iter("a"))
 
 
 def test_reading_groups_glossary_and_picture(front, copy):
@@ -201,26 +226,103 @@ def test_reading_groups_glossary_and_picture(front, copy):
     ]
 
 
-def test_readme_purpose_and_links(copy):
+def test_readme_purpose_and_links(copy, checker):
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    before, section = readme.split("## What it is for\n\n")
+    before, rest = readme.split("## Check your own VCF\n\n")
+    check, section = rest.split("## What it is for\n\n")
     (first_paragraph,) = copy["C1"]
-    assert before.split("\n\n")[2] == first_paragraph
+    reviewed = checker["C3"]
+    assert (
+        before.split("\n\n")[2] == first_paragraph + " " + reviewed[0].split(": ", 1)[1]
+    )
     assert before.endswith("](docs/overview.svg)\n\n")
+    first, code, last = check.strip().split("\n\n")
+    assert first == reviewed[2]
+    assert code.splitlines()[1:-1] == checker["C2"][3:6]
+    assert last == reviewed[4] + " [Usage guide](docs/USAGE.md)"
     body = section.split("\n## ", 1)[0].strip()
     link = r"\[([^\]]+)\]\(([^)]+)\)"
     hrefs = [href for _, href in re.findall(link, body)]
     base = "https://mrimis.github.io/vcf-gauntlet/"
-    assert hrefs[1] in {base + "#defects", base + "index.html#defects"}
+    assert hrefs[2] in {base + "#defects", base + "index.html#defects"}
     assert hrefs == [
+        "docs/USAGE.md",
         base + "messages.html",
-        hrefs[1],
+        hrefs[2],
         "docs/CATALOGUE.md",
         "docs/USAGE.md",
-        "docs/ROADMAP.md",
     ]
-    assert body.endswith("[Roadmap](docs/ROADMAP.md)")
     plain = re.sub(link, r"\1", body)
     actual = [re.sub(r"^\* ", "- ", line) for line in plain.splitlines() if line]
     expected = copy["C2"]
-    assert actual == [*expected[:-1], expected[-1] + " Roadmap"]
+    assert actual == [
+        *expected[:2],
+        "- " + reviewed[6].removeprefix("New first item: "),
+        *expected[2:-1],
+        reviewed[7].removeprefix("New last paragraph: "),
+    ]
+
+
+def test_checker_in_guide_and_front_page(site, front, checker, capsys):
+    guide = page_at(site, "use.html")
+    section = guide.find(".//main/section")
+    href = front.find("section[@id='check']/p/a")
+    assert text(href) == "The whole report and all options"
+    assert href.get("href") == f"use.html#{section.get('id')}"
+    guide_text = checker["C2"]
+    assert section.findtext("h2") == "Check your own VCF"
+    assert [text(p) for p in section.findall("p")] == [
+        guide_text[i] for i in (0, 1, 7, 8, 9, 11, 12, 13)
+    ]
+    commands, guide_report = [c.text for c in section.findall("pre/code")]
+    assert commands == "\n".join(guide_text[3:6]) + "\n"
+    case = CORPUS / "defects/VG015-positions-zero-based.vcf"
+    assert main(["check", str(case), "--reference", str(CORPUS / "reference.fa")]) == 1
+    fresh = capsys.readouterr().out
+    assert guide_report == fresh
+    markdown = (ROOT / "docs/USAGE.md").read_text(encoding="utf-8")
+    first_section = markdown.split("## Check your own VCF\n\n", 1)[1].split(
+        "## Get the corpus", 1
+    )[0]
+    block = r"^```[^\n]*\n(.*?)^```$"
+    assert re.findall(block, first_section, re.M | re.S) == [commands, fresh]
+    md_prose = re.sub(block, "", first_section, flags=re.M | re.S)
+    assert [line for line in md_prose.splitlines() if line] == [
+        guide_text[i] for i in (0, 1, 7, 8, 9, 11, 12, 13)
+    ]
+    section = front.find("section[@id='check']")
+    assert [child.tag for child in section] == [
+        "h2",
+        "p",
+        "pre",
+        "p",
+        "p",
+        "pre",
+        "p",
+        "p",
+    ]
+    expected = checker["C4"]
+    assert [text(p) for p in section.findall("p")[:-1]] == [
+        expected[4].format(defects=len(catalogue_titles())),
+        expected[6],
+        expected[7],
+        expected[9],
+    ]
+    command_node, excerpt = section.findall("pre/code")
+    assert command_node.text == commands
+    assert (excerpt.text or "").rstrip("\n") == fresh.split("\nNOT FOUND (", 1)[
+        0
+    ].rstrip("\n")
+    assert fresh.startswith(excerpt.text)
+
+
+def test_published_checks_use_reviewed_catalogue_text(site, checker):
+    expected = dict(line.split(": ", 1) for line in checker["C1"])
+    published = json.loads((site / "data/catalogue.json").read_bytes())
+    assert {entry["id"]: entry["check"] for entry in published} == expected
+    for defect, description in expected.items():
+        page = page_at(site, f"defects/{defect}.html")
+        assert (
+            page.findtext(".//section[h2='What the checker looks for']/p")
+            == description
+        )

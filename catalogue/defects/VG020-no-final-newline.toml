@@ -3,6 +3,7 @@ slug = "no-final-newline"
 title = "No line feed after the last record"
 category = "encoding"
 summary = "The final line feed is removed, so the file ends directly after the last genotype."
+check = "The last byte of the file is not a line feed."
 spec_validity = "unknown"
 spec_note = "The VCF 4.2 text does not say whether the last line must end with a line feed."
 needs_reference = false

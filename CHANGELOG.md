@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added `vcf-gauntlet check` for local VCF files, with reference-aware findings, recorded tool outcomes and JSON reports. The front page and usage guide show a report generated from the corpus.
+- Adjusted the wide overview so tool connectors clear neighbouring labels.
+
 - Rewrote the front page and README for researchers, with three recorded examples and a glossary on the site.
 - Added a compact overview for phones and tablets, full titles in the wide picture, and jumps to each tool in the message index.
 - Added the `overview` command and a picture of all observations in the README and on the site.

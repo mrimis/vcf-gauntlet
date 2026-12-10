@@ -26,6 +26,7 @@ class Defect:
     title: str
     category: str
     summary: str
+    check: str
     spec_validity: str
     needs_reference: bool
     repairable: str
@@ -86,6 +87,7 @@ def _defect(fields: dict[str, object]) -> Defect:
         title=_text(fields, "title"),
         category=_choice(fields, "category", CATEGORIES),
         summary=_text(fields, "summary"),
+        check=_text(fields, "check"),
         spec_validity=_choice(fields, "spec_validity", ("valid", "invalid", "unknown")),
         needs_reference=needs_reference,
         repairable=_choice(fields, "repairable", ("yes", "no", "unknown")),

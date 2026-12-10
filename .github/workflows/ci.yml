@@ -34,6 +34,31 @@ jobs:
       - run: pytest
       - run: vcf-gauntlet verify corpus
 
+  checker-wheel:
+    name: Installed checker wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Build the wheel and capture the checkout report
+        run: |
+          python -m pip install -e .
+          python -m pip wheel --no-deps . --wheel-dir "$RUNNER_TEMP/wheels"
+          status=0
+          vcf-gauntlet check corpus/defects/VG015-positions-zero-based.vcf --reference corpus/reference.fa > "$RUNNER_TEMP/checkout.txt" || status=$?
+          test "$status" -eq 1
+      - name: Compare the installed wheel outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv wheel-env
+          wheel-env/bin/python -m pip install --no-index wheels/*.whl
+          status=0
+          wheel-env/bin/vcf-gauntlet check "$GITHUB_WORKSPACE/corpus/defects/VG015-positions-zero-based.vcf" --reference "$GITHUB_WORKSPACE/corpus/reference.fa" > installed.txt || status=$?
+          test "$status" -eq 1
+          diff -u checkout.txt installed.txt
+
   adoption-example:
     name: Adoption example
     runs-on: ubuntu-latest

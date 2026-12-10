@@ -8,6 +8,7 @@ from urllib.parse import quote, urlsplit
 from . import CONCEPT_DOI, __version__, front_page
 from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import Defect, bundled_catalogue
+from .check_report import example_report
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .messages import render_messages
 from .results import (
@@ -132,7 +133,10 @@ def _legend() -> str:
 
 
 def _index(
-    matrix: Results, entries: tuple[Defect, ...], base_counts: dict[str, int]
+    matrix: Results,
+    entries: tuple[Defect, ...],
+    base_counts: dict[str, int],
+    report: str,
 ) -> str:
     summary = summary_rows(matrix, entries)
     counts = (
@@ -148,9 +152,9 @@ def _index(
     body = [
         f"""<div class="intro"><h1>{front_page.TITLE}</h1>
 <p>{front_page.LEAD}</p>
-<p class="entry-links"><a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
+<p class="entry-links"><a href="#check">Check your own VCF</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>""",
-        front_page.render_introduction(matrix, summary, base_counts, _REPOSITORY),
+        front_page.render_introduction(matrix, summary, base_counts, report),
         front_page.render_reading(matrix, entries),
         '<section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>',
     ]
@@ -350,6 +354,9 @@ def _defect(
         f'<p class="downloads"><a download href="../corpus/{quote(filename)}">Download defect VCF</a>'
         ' <a download href="../corpus/base.vcf">Download clean base</a> <a href="../base.html">Clean base details</a></p>'
     )
+    body.append(
+        f"<section><h2>What the checker looks for</h2><p>{escape(entry.check)}</p></section>"
+    )
     body.append(_changes(base, contents))
     body.append(_observations(filename, matrix))
     return _page(
@@ -451,13 +458,14 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
     payloads.update(data_downloads(results, entries, matrix))
     base = payloads["corpus/base.vcf"]
     headers, base_counts = _base_details(base)
+    report = example_report()
     pages = {
         "base.html": _base(headers, base_counts, matrix),
-        "index.html": _index(matrix, entries, base_counts),
+        "index.html": _index(matrix, entries, base_counts, report),
         "use.html": _page(
             "Use the corpus",
             "Get the corpus, use it in your own tests and read the published observations.",
-            render_usage_html(),
+            render_usage_html(report),
         ),
         "messages.html": _page(
             "Find by message",

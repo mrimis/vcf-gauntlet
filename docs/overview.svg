@@ -8,40 +8,40 @@
   <rect x="24" y="83" width="1232" height="1" fill="#b7c7bf" />
   <g font-family="ui-monospace, &quot;SFMono-Regular&quot;, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12">
     <g data-tool-label="bcftools">
-      <text x="651" y="147" text-anchor="middle" font-weight="bold">bcftools</text>
+      <text x="651" y="147" text-anchor="middle" font-weight="bold" textLength="58" lengthAdjust="spacingAndGlyphs">bcftools</text>
       <path d="M560 161v-3H742v3 M651 151V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="cyvcf2">
-      <text x="767" y="147" text-anchor="middle" font-weight="bold">cyvcf2</text>
+      <text x="767" y="147" text-anchor="middle" font-weight="bold" textLength="43.5" lengthAdjust="spacingAndGlyphs">cyvcf2</text>
       <path d="M746 161v-3H788v3 M767 151V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="gatk">
-      <text x="883" y="147" text-anchor="middle" font-weight="bold">gatk</text>
+      <text x="883" y="147" text-anchor="middle" font-weight="bold" textLength="29" lengthAdjust="spacingAndGlyphs">gatk</text>
       <path d="M792 161v-3H974v3 M883 151V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="htslib">
-      <text x="999" y="147" text-anchor="middle" font-weight="bold">htslib</text>
+      <text x="999" y="147" text-anchor="middle" font-weight="bold" textLength="43.5" lengthAdjust="spacingAndGlyphs">htslib</text>
       <path d="M978 161v-3H1021v3 M999 151V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="plink2">
-      <text x="1046" y="126" text-anchor="middle" font-weight="bold">plink2</text>
-      <path d="M1025 161v-3H1067v3 M1046 130V158" fill="none" stroke="#36645a" />
+      <text x="1053" y="147" text-anchor="middle" font-weight="bold" textLength="43.5" lengthAdjust="spacingAndGlyphs">plink2</text>
+      <path d="M1025 161v-3H1067v3 M1046 151V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="pysam">
-      <text x="1092" y="147" text-anchor="middle" font-weight="bold">pysam</text>
+      <text x="1103" y="147" text-anchor="middle" font-weight="bold" textLength="36.25" lengthAdjust="spacingAndGlyphs">pysam</text>
       <path d="M1071 161v-3H1114v3 M1092 151V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="vcf_assembly_checker">
-      <text x="1139" y="105" text-anchor="middle" font-weight="bold">vcf_assembly_checker</text>
-      <path d="M1118 161v-3H1160v3 M1139 109V158" fill="none" stroke="#36645a" />
+      <text x="1101" y="126" text-anchor="middle" font-weight="bold" textLength="145" lengthAdjust="spacingAndGlyphs">vcf_assembly_checker</text>
+      <path d="M1118 161v-3H1160v3 M1139 130V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="vcf_validator">
-      <text x="1185" y="147" text-anchor="middle" font-weight="bold">vcf_validator</text>
-      <path d="M1164 161v-3H1207v3 M1185 151V158" fill="none" stroke="#36645a" />
+      <text x="1185" y="105" text-anchor="middle" font-weight="bold" textLength="94.25" lengthAdjust="spacingAndGlyphs">vcf_validator</text>
+      <path d="M1164 161v-3H1207v3 M1185 109V158" fill="none" stroke="#36645a" />
     </g>
     <g data-tool-label="vcftools">
-      <text x="1224" y="126" text-anchor="middle" font-weight="bold">vcftools</text>
-      <path d="M1211 161v-3H1254v3 M1224 130V158" fill="none" stroke="#36645a" />
+      <text x="1224" y="147" text-anchor="middle" font-weight="bold" textLength="58" lengthAdjust="spacingAndGlyphs">vcftools</text>
+      <path d="M1211 161v-3H1254v3 M1232 151V158" fill="none" stroke="#36645a" />
     </g>
     <text x="0" y="0" transform="translate(581 334) rotate(-90)" dominant-baseline="central">bcftools-norm</text>
     <text x="0" y="0" transform="translate(627 334) rotate(-90)" dominant-baseline="central">bcftools-norm-join</text>

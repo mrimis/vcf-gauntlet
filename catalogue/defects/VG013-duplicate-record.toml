@@ -3,6 +3,7 @@ slug = "duplicate-record"
 title = "One record written twice"
 category = "structure"
 summary = "The first record on chr3 appears twice in a row. The file has 61 records."
+check = "Two records have the same CHROM, POS, REF and ALT. Records whose ALT holds a symbolic allele, a breakend, a star or a dot are not counted."
 spec_validity = "invalid"
 spec_note = "The 4.2 text permits several records at one POS and does not mention duplicate records. The hts-specs test suite lists a duplicated variant under failed."
 needs_reference = false

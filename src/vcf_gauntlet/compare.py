@@ -9,10 +9,11 @@ _ATTRIBUTE = re.compile(rb'(?:^|,)([^,="]+)=("(?:[^"\\]|\\.)*"|[^,"]*)(?=,|$)')
 _Contig = tuple[bytes | None, bytes | None]
 
 
-def _contig(line: bytes) -> _Contig:
+def declaration_id_length(line: bytes) -> _Contig:
+    """Read ID and optional length from a structured VCF header declaration."""
     # The final closing bracket ends the declaration even when the input has
     # CRLF, or a quoted attribute contains commas or ">" characters.
-    body, _, _ = line[len(_CONTIG) :].rpartition(b">")
+    body, _, _ = line.partition(b"<")[2].rpartition(b">")
     attrs = {}
     for match in _ATTRIBUTE.finditer(body):
         key, value = match.groups()
@@ -34,7 +35,9 @@ class _Projection:
         if not lines[-1]:
             lines.pop()  # Empty file, or sentinel after the last LF.
         records = [line for line in lines if not line.startswith(b"#")]
-        contigs = [_contig(line) for line in lines if line.startswith(_CONTIG)]
+        contigs = [
+            declaration_id_length(line) for line in lines if line.startswith(_CONTIG)
+        ]
         return cls(records, contigs)
 
     def digest(self) -> str:

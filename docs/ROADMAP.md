@@ -31,7 +31,7 @@ Version 0.1.0 is the first public release.
 - [x] Build a site preview for each pull request and configure deployment to GitHub Pages on pushes to main.
 - [x] Publish the website.
 - [x] Publish release 0.1.0 with a DOI.
-- [ ] Check a user's own VCF for the catalogued defects.
+- [x] Check a user's own VCF for the catalogued defects.
 - [ ] Expand the catalogue to 60 defects.
 - [ ] Expand from nine configured tools to 12.
 - [ ] Schedule re-runs.
