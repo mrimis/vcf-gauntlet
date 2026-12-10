@@ -4,7 +4,13 @@ import re
 from html import escape
 from pathlib import Path
 
-from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, LATEST_RELEASE, __version__
+from . import (
+    CITATION_AUTHOR,
+    CITATION_TITLE,
+    CITED_VERSION,
+    CONCEPT_DOI,
+    LATEST_RELEASE,
+)
 from .catalogue import bundled_catalogue
 from .check_report import example_report
 from .fixer import example_fix_report
@@ -412,7 +418,7 @@ def _render(
     concept_url = f"https://doi.org/{CONCEPT_DOI}"
     concept = guide.link(concept_url, concept_url) if html else concept_url
     guide.paragraph(
-        f"{author}. {title}. Dataset, version {__version__}. Zenodo. {concept}. "
+        f"{author}. {title}. Dataset, version {CITED_VERSION}. Zenodo. {concept}. "
         "This DOI stands for all releases and always resolves to the latest one. "
         "Each release also has a DOI of its own, listed on that page. "
         f"{guide.link('Repository', _REPO)} · {guide.link('Citation metadata', _REPO + '/blob/main/CITATION.cff')}"

@@ -9,6 +9,7 @@ from urllib.parse import quote, urlsplit
 from . import (
     CITATION_AUTHOR,
     CITATION_TITLE,
+    CITED_VERSION,
     CONCEPT_DOI,
     __version__,
     front_page,
@@ -548,6 +549,12 @@ def _base(headers: list[str], counts: dict[str, int], matrix: Results) -> str:
 
 def _about() -> str:
     doi_url = escape(f"https://doi.org/{CONCEPT_DOI}")
+    development_note = ""
+    if CITED_VERSION != __version__:
+        development_note = (
+            f"<p>This site is built from development version {escape(__version__)}. "
+            f"It holds the work since release {escape(CITED_VERSION)}.</p>"
+        )
     return _page(
         "About",
         "How to read, download and cite the vcf-gauntlet corpus and its observations.",
@@ -563,7 +570,7 @@ def _about() -> str:
 </ul></section><section><h2>Licences</h2><p>The code is licensed under the <a href="https://opensource.org/license/mit/">MIT License</a>. The corpus, catalogue and results use <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
 <p>The browser checker uses <a href="https://pyodide.org">Pyodide</a> {escape(runtime_pin().version)}, licensed under MPL-2.0.</p>
 </section><section id="how-built"><h2>How it was built</h2><p>The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.</p>
-</section><section id="citation"><h2>How to cite</h2><p>{escape(CITATION_AUTHOR)}. <cite>{escape(CITATION_TITLE)}</cite>. Version {escape(__version__)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
+</section><section id="citation"><h2>How to cite</h2><p>{escape(CITATION_AUTHOR)}. <cite>{escape(CITATION_TITLE)}</cite>. Version {escape(CITED_VERSION)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p>{development_note}</section>""",
     )
 
 

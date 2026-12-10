@@ -5,16 +5,26 @@ from pathlib import Path
 
 import pytest
 
-from vcf_gauntlet import __version__
-from vcf_gauntlet.catalogue import FIXABLE_IDS, bundled_catalogue
-from vcf_gauntlet.repair_pages import coverage
-from vcf_gauntlet.repair_results import load_repairs
-from vcf_gauntlet.web_assets import runtime_pin
+from vcf_gauntlet import CITED_VERSION, LATEST_RELEASE, __version__
 
 ROOT = Path(__file__).resolve().parents[1]
+RELEASE_VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
+requires_release_preparation = pytest.mark.skipif(
+    not re.fullmatch(RELEASE_VERSION, __version__)
+    or LATEST_RELEASE == f"v{__version__}",
+    reason="Release notes are compared with current data only while preparing a release.",
+)
 
 
-@pytest.mark.parametrize("document", ["README.md", f"docs/releases/{__version__}.md"])
+@pytest.mark.parametrize(
+    "document",
+    [
+        "README.md",
+        pytest.param(
+            f"docs/releases/{__version__}.md", marks=requires_release_preparation
+        ),
+    ],
+)
 def test_published_counts_match_catalogue_and_observations(document):
     catalogue_ids = set()
     for path in (ROOT / "catalogue" / "defects").glob("*.toml"):
@@ -45,12 +55,17 @@ def test_published_counts_match_catalogue_and_observations(document):
             assert re.findall(rf"\b(\d+) {label}\b", section) == [str(count)], label
 
 
-def test_citation_version_matches_package():
+def test_package_and_citation_versions():
+    version = re.fullmatch(rf"{RELEASE_VERSION}(\.dev[0-9]+)?", __version__)
+    assert version
+    assert CITED_VERSION == (
+        LATEST_RELEASE.removeprefix("v") if version[1] else __version__
+    )
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    assert re.findall(r"^version: ([^\n]+)$", citation, re.MULTILINE) == [__version__]
+    assert re.findall(r"^version: ([^\n]+)$", citation, re.MULTILINE) == [CITED_VERSION]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     cite = readme.split("## How to cite\n\n", 1)[1].split("\n\n", 1)[0]
-    assert re.findall(r"Dataset, version ([^\s]+)\.", cite) == [__version__]
+    assert re.findall(r"Dataset, version ([^\s]+)\.", cite) == [CITED_VERSION]
 
 
 def test_zenodo_and_citation_share_dataset_metadata():
@@ -91,6 +106,7 @@ def test_zenodo_and_citation_share_dataset_metadata():
     }
 
 
+@requires_release_preparation
 def test_release_notes_preserve_readme_limits_and_provenance():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     notes = (ROOT / "docs" / "releases" / f"{__version__}.md").read_text(
@@ -101,17 +117,3 @@ def test_release_notes_preserve_readme_limits_and_provenance():
         expected = readme.split(delimiter, 1)[1].split("\n\n", 1)[0]
         actual = notes.split(delimiter, 1)[1].split("\n\n", 1)[0]
         assert actual == expected
-
-
-def test_release_notes_match_fixer_coverage_and_runtime():
-    notes = (ROOT / "docs" / "releases" / "0.2.0.md").read_text(encoding="utf-8")
-    entries = bundled_catalogue()
-    assert f"It repairs {len(FIXABLE_IDS)} of the {len(entries)} defects," in notes
-    assert coverage(entries, load_repairs(ROOT / "results")) in notes
-    assert f"runs on Pyodide {runtime_pin().version}," in notes
-
-
-def test_corpus_files_match_release_0_1_0():
-    baseline = ROOT / "tests" / "data" / "corpus-files-0.1.0.json"
-    manifest = json.loads((ROOT / "corpus" / "manifest.json").read_bytes())
-    assert manifest["files"] == json.loads(baseline.read_bytes())

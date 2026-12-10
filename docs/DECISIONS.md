@@ -47,3 +47,7 @@ The README, the guide, the About page and the reports of the checker and the fix
 ## 2026-12-10 · Name a tag only after it exists
 
 Until the tag v0.2.0 is published, every install line, clone line and pin in the repository names main or v0.1.0, so that each published command works at every commit. The release text under docs/releases names its own tag, because it is published together with that tag. After the release, a follow-up change moves LATEST_RELEASE and the pinned lines to the new tag and records the date and the DOI of the release in the changelog.
+
+## 2026-12-10 · Tell a development copy from a release
+
+After release 0.2.0 the main branch keeps changing. Its package version is now 0.3.0.dev0, so that a report, a manifest or a results file from the main branch cannot be taken for release 0.2.0. The citation lines of the README, the guide, the About page and CITATION.cff name the latest release, because that is what Zenodo holds. A release text is frozen once its tag exists. The tests compare it with the README, the data and the site only while its release is being prepared.

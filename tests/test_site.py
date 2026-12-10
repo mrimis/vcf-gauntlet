@@ -9,8 +9,9 @@ from urllib.parse import unquote, urlsplit
 from xml.etree.ElementTree import Element, SubElement
 
 import pytest
+from test_project_metadata import requires_release_preparation
 
-from vcf_gauntlet import CONCEPT_DOI, __version__
+from vcf_gauntlet import CITED_VERSION, CONCEPT_DOI, __version__
 from vcf_gauntlet.catalogue import bundled_catalogue
 from vcf_gauntlet.cli import main
 
@@ -636,7 +637,15 @@ def test_concept_doi_in_citation_metadata_readme_and_site(website):
     cite = readme.split("## How to cite\n", 1)[1].split("\n## ", 1)[0]
     assert url in cite
     about = page_at(website, "about.html").find(".//section[@id='citation']")
-    assert f"Version {__version__}." in "".join(about.itertext())
+    paragraphs = ["".join(p.itertext()) for p in about.findall("p")]
+    assert f"Version {CITED_VERSION}." in paragraphs[0]
+    if ".dev" in __version__:
+        assert paragraphs[1] == (
+            f"This site is built from development version {__version__}. "
+            f"It holds the work since release {CITED_VERSION}."
+        )
+    else:
+        assert all("built from development version" not in text for text in paragraphs)
     assert any(a.get("href") == url and a.text == url for a in about.iter("a"))
 
 
@@ -711,8 +720,11 @@ def test_message_page_upgrade_preserves_an_unrelated_file(website, tmp_path):
     assert snapshot(build(site)) == snapshot(website)
 
 
+@requires_release_preparation
 def test_release_notes_link_to_generated_pages(website):
-    notes = (ROOT / "docs" / "releases" / "0.2.0.md").read_text(encoding="utf-8")
+    notes = (ROOT / "docs" / "releases" / f"{__version__}.md").read_text(
+        encoding="utf-8"
+    )
     urls = [urlsplit(value) for value in re.findall(r"https?://[^\s)]+", notes)]
     paths = [url.path for url in urls if url.hostname == "mrimis.github.io"]
     assert paths
