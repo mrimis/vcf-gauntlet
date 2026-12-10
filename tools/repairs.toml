@@ -180,3 +180,21 @@ tool = "awk"
 version_command = ["awk", "--version"]
 steps = [{ args = ["awk", "1", "{input}"] }]
 output = "stdout"
+
+[[repair]]
+id = "awk-dates-to-genotypes"
+title = "Turn the dates back into genotypes"
+defects = ["VG021"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", 'BEGIN { FS = OFS = "\t"; n = split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", name, " "); for (i = 1; i <= n; i++) month[name[i]] = i } /^#/ { print; next } { for (i = 10; i <= NF; i++) if (split($i, part, "-") == 2 && (part[2] in month)) $i = month[part[2]] "/" part[1]; print }', "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "awk-keep-one-dp-value"
+title = "Keep one of two equal DP values"
+defects = ["VG023"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", 'BEGIN { FS = OFS = "\t" } !/^#/ && $8 ~ /^DP=[0-9]+,[0-9]+$/ { split(substr($8, 4), value, ","); if (value[1] == value[2]) $8 = "DP=" value[1] } { print }', "{input}"] }]
+output = "stdout"

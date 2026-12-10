@@ -1,0 +1,13 @@
+id = "VG021"
+slug = "genotypes-as-dates"
+title = "Genotypes written as dates"
+category = "values"
+summary = "Every genotype that reads as a month and a day is written as a date, the way Excel shows one: 1/1 becomes 1-Jan, 1/2 becomes 2-Jan and 2/2 becomes 2-Feb. This changes 40 of the 180 genotypes, each in a different record. The genotypes 0/0 and 0/1 stay as they are."
+check = "A sample column starts with a day and a month name, such as 1-Jan, where a genotype belongs. Only records whose FORMAT starts with GT are read."
+fix = "The fixer leaves this defect alone. A date does not say for certain which genotype it replaced."
+spec_validity = "invalid"
+spec_note = "VCF 4.2 section 1.4.2 writes a genotype as allele values separated by / or |. The hts-specs test suite lists a genotype that holds a letter under failed."
+needs_reference = false
+repairable = "yes"
+added_in = "0.3"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf", "https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/test/vcf/4.2/failed/failed_body_sample_000.vcf", "https://support.microsoft.com/en-US/Excel/stop-automatically-changing-numbers-to-dates"]

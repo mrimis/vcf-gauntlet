@@ -1,0 +1,13 @@
+id = "VG022"
+slug = "genotype-allele-not-listed"
+title = "Genotype with an allele number that the record does not have"
+category = "values"
+summary = "At the first biallelic SNV on chr2, the genotype of the first sample is 0/2 instead of 0/1. The record lists one ALT allele, so no allele has the number 2. The file and the reference do not say which allele was meant."
+check = "A genotype holds an allele number larger than the number of ALT alleles in its record. Only records whose FORMAT starts with GT are read. A record whose ALT is a dot is skipped."
+fix = "The fixer leaves this defect alone. The file does not say which allele was meant."
+spec_validity = "invalid"
+spec_note = "VCF 4.2 section 1.4.2 numbers the alleles of a genotype: 0 is REF, 1 is the first ALT allele, 2 the second and so on. The hts-specs test suite lists a genotype 0/3 at a record with two ALT alleles under failed."
+needs_reference = false
+repairable = "no"
+added_in = "0.3"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf", "https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/test/vcf/4.2/failed/failed_body_sample_001.vcf"]
