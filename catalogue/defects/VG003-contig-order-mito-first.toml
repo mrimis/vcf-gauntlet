@@ -4,6 +4,7 @@ title = "Mitochondrial contig first"
 category = "ordering"
 summary = "The ##contig lines and the record blocks are both in the order chrM, chr1, chr2, chr3, chrX. Records inside each contig are unchanged. The paired reference lists chrM last."
 check = "With a reference. Two contigs stand in one order in the file and in the other order in the reference. The check reads the ##contig lines and the order in which contigs first appear in the records."
+fix = "With a reference. The fixer puts the ##contig lines and the records into the contig order of the reference."
 spec_validity = "valid"
 spec_note = "Each contig still forms one block and positions rise within it, as VCF 4.2 section 1.4.1 describes. That section states no order among contigs."
 needs_reference = true

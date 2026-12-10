@@ -1,6 +1,7 @@
 """Build the VCF corpus, run tool observations and render their results."""
 
 import argparse
+import io
 import shutil
 import sys
 from collections.abc import Sequence
@@ -12,6 +13,8 @@ from .base import build_base, build_psam
 from .catalogue import bundled_catalogue, render_catalogue
 from .check_report import check_file, render_report, write_json
 from .defects import INJECTORS
+from .fix_report import render_fix_report
+from .fixer import fix_file
 from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .overview import write_overview
@@ -148,19 +151,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    check = commands.add_parser(
-        "check", help="check a VCF for the catalogue's known defects"
-    )
-    check.add_argument("file", type=Path, metavar="FILE")
-    check.add_argument(
-        "--reference",
-        type=Path,
-        metavar="FASTA",
-        help="plain FASTA with a matching .fai index",
-    )
-    check.add_argument(
-        "--json", type=Path, metavar="OUT", help="also write the report as JSON"
-    )
+    for command, description in (
+        ("check", "check a VCF for known defects"),
+        ("fix", "write a verified, repaired copy of a VCF"),
+    ):
+        vcf_parser = commands.add_parser(command, help=description)
+        vcf_parser.add_argument("file", type=Path, metavar="FILE")
+        vcf_parser.add_argument(
+            "--reference",
+            type=Path,
+            metavar="FASTA",
+            help="plain FASTA with a matching .fai index",
+        )
+        vcf_parser.add_argument(
+            "--json", type=Path, metavar="REPORT", help="also write the report as JSON"
+        )
+        if command == "fix":
+            vcf_parser.add_argument("--out", required=True, type=Path, metavar="OUT")
     build = commands.add_parser("build", help="generate a corpus directory")
     build.add_argument("--out", required=True, type=Path, metavar="DIR")
     build.add_argument("--seed", default=DEFAULT_SEED)
@@ -208,8 +215,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     site.add_argument("--out", required=True, type=Path, metavar="DIR")
     args = parser.parse_args(argv)
-    if args.command == "check":
+    if args.command in ("check", "fix"):
         try:
+            if isinstance(sys.stdout, io.TextIOWrapper):
+                sys.stdout.reconfigure(errors="backslashreplace")
+            if args.command == "fix":
+                repaired = fix_file(args.file, args.out, args.reference, args.json)
+                sys.stdout.write(render_fix_report(repaired))
+                return int(bool(repaired["not_fixed"]))
             checked = check_file(args.file, args.reference)
             if args.json is not None:
                 inputs = [args.file]

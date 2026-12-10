@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `vcf-gauntlet fix` to repair file representation and verify the output. Both the checker and the fixer include a citation and methods text in their reports.
+
 - Added `vcf-gauntlet check` for local VCF files, with reference-aware findings, recorded tool outcomes and JSON reports. The front page and usage guide show a report generated from the corpus.
 - Adjusted the wide overview so tool connectors clear neighbouring labels.
 

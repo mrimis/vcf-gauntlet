@@ -37,6 +37,7 @@ VG015  Positions one too small on one contig
     Finished, same as the clean file: 0
     Finished, other output: 1 (plink2-export)
     Finished, no VCF written: 3 (ebi-vcf-validator, gatk-index, htslib-bgzip-tabix)
+  Fix: The fixer leaves this defect alone. A repair would change positions.
   More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html
 
 NOT FOUND (19)
@@ -61,6 +62,8 @@ NOT FOUND (19)
   VG020  No line feed after the last record
 
 Recorded with: bcftools 1.25, cyvcf2 0.35.0, The Genome Analysis Toolkit (GATK) v4.6.2.0, tabix (htslib) 1.25, PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026), pysam 0.24.1, vcf-assembly-checker version 0.10.2, vcf_validator version 0.10.2, VCFtools (0.1.17)
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.1.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: The VCF file was checked with vcf-gauntlet 0.1.0 (https://doi.org/10.5281/zenodo.25027971). The check found 1 of the 20 catalogued defects: VG015.
 Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems. The tool results describe the test files of the corpus, each with one defect. Your file may behave differently.
 ```
 
@@ -69,6 +72,72 @@ A report has three lists. Found: the defect is in the file. Not found: the check
 The command ends with status 0 when it finds nothing, with 1 when it finds a defect and with 2 when it cannot check the file. Add --json report.json to get the same content in a form for programs.
 
 The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples.
+
+## Fix what can be fixed
+
+The fixer writes a repaired copy of your VCF. Your own file stays as it is.
+
+It repairs only what it can repair without changing a position, an allele or a genotype: line ends, the case of bases, contig names, ##contig lines, the order of records, and exact copies of a record line. It leaves every other defect alone and says so in its report.
+
+```sh
+vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz
+vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
+```
+
+The output is plain text, or [BGZF](https://www.htslib.org/doc/bgzip.html) when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file.
+
+Four fixes need the reference genome that the file was made with: contig names, missing ##contig lines, contig lengths and contig order. The fixer takes contig lengths from a reference only when the records of the file agree with it.
+
+Here is the report for the test file VG009 with the reference of the corpus.
+
+```text
+vcf-gauntlet fix, version 0.1.0
+File: VG009-chrom-unprefixed-in-records.vcf (60 records, 3 samples)
+Reference: reference.fa
+Output: fixed.vcf.gz (BGZF, 60 records)
+
+BEFORE: 1 of 20 known defects found.
+AFTER: none of the 20 defects that were checked was found in the output.
+
+FIXED
+VG009  CHROM values without the chr prefix, header unchanged
+  Found: 60 (records)
+  Done: 60 records got the contig name that the ##contig lines use.
+
+Verified: the fixer read its output back. Apart from the fixes listed above, every record line is the same as in the input.
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.1.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.1.0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 20 catalogued defects: VG009. The check of the output file found none of the 20 catalogued defects.
+Limits: the fixer repairs only what it can repair without changing a position, an allele or a genotype. The check after the fix looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems.
+```
+
+A report has up to three lists. Fixed: the defect was found and is not in the output. Not fixed: the defect is in the output, and the report says why. Not checked: the check could not run.
+
+The fixer checks its own work. After a fix it reads its output back and compares it with the input, record by record. If the two differ in more than the fixes, it writes nothing.
+
+The command ends with status 0 when the output has no finding, with 1 when a defect is left and with 2 when it wrote nothing. It writes nothing when the output file exists already. It also writes nothing when a fix is due and the file has a line that is neither a header line nor a record.
+
+What the fixer does for each defect:
+
+- VG001 Contig names without the chr prefix: With a reference. The fixer gives every contig the name that the reference uses, in the ##contig lines and in the CHROM column. It changes no name when the file has breakend alleles, or when a name and its twin both occur in the file.
+- VG002 No ##contig lines in the header: With a reference. The fixer writes one ##contig line for every contig of the reference, with its length. It does so only when the records of the file agree with the reference.
+- VG003 Mitochondrial contig first: With a reference. The fixer puts the ##contig lines and the records into the contig order of the reference.
+- VG004 Two neighbouring records out of order: The fixer sorts the records of each contig by POS. Records with the same POS keep their order.
+- VG005 REF and ALT exchanged at one site: The fixer leaves this defect alone. A repair would exchange alleles and change genotypes.
+- VG006 REF matches neither the reference nor ALT: The fixer leaves this defect alone. It cannot know the right allele.
+- VG007 Repeat indels at their rightmost position: The fixer leaves this defect alone. A repair would change positions and alleles.
+- VG008 Windows line endings: The fixer ends every line with a line feed alone.
+- VG009 CHROM values without the chr prefix, header unchanged: The fixer gives every record the contig name that the ##contig lines use. It changes no name when the file has breakend alleles.
+- VG010 Contig lengths that disagree with the reference: With a reference. The fixer writes the length from the reference into each ##contig line. It does so only when the records of the file agree with the reference.
+- VG011 INFO key used but not declared: The fixer leaves this defect alone. It cannot know the type and number of an undeclared key.
+- VG012 One contig split into two blocks: The fixer puts all records of a contig into one block and sorts them by POS. The blocks follow the order in which the contigs first appear.
+- VG013 One record written twice: The fixer drops a record line that is an exact copy of an earlier line at the same site. Copies that differ in any column stay.
+- VG014 REF and ALT on the opposite strand at one site: The fixer leaves this defect alone. A repair would change alleles.
+- VG015 Positions one too small on one contig: The fixer leaves this defect alone. A repair would change positions.
+- VG016 Multi-allelic sites split, other alleles written as reference: The fixer leaves this defect alone. A repair would join records and change genotypes.
+- VG017 Multi-allelic sites split, other alleles written as missing: The fixer leaves this defect alone. A repair would join records and change genotypes.
+- VG018 Insertion with a redundant trailing base: The fixer leaves this defect alone. A repair would change alleles.
+- VG019 Lower-case bases at one site: The fixer writes the bases of REF and ALT in upper case.
+- VG020 No line feed after the last record: The fixer adds a line feed after the last line.
 
 ## Get the corpus
 
@@ -322,6 +391,8 @@ Use a defect ID to connect a catalogue entry to its manifest item and observatio
 | `category` | Group of compatibility conditions to which the defect belongs. |
 | `summary` | Rule used to change the clean base. |
 | `check` | What the checker looks for in a VCF supplied by the reader. |
+| `fix` | What the fixer does with the defect in a VCF supplied by the reader. |
+| `fixable` | Whether the fixer has a repair for this defect. |
 | `spec_validity` | Whether the VCF on its own is valid, invalid or of unknown validity under VCF 4.2. |
 | `needs_reference` | Whether evaluating the condition requires the paired reference. |
 | `repairable` | Whether the clean base can be recovered exactly from the defect file and reference, recorded as yes, no or unknown. |

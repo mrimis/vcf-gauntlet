@@ -62,6 +62,7 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys):
         "found",
         "defects",
         "recorded_with",
+        "citation",
     ]
     assert [d["id"] for d in data["defects"]] == list(COUNTS)
     missing = UNAVAILABLE.get(defect, set()) if with_ref else REFERENCE_IDS
@@ -95,6 +96,8 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys):
             "evidence",
             "url",
             "recorded",
+            "fixable",
+            "fix",
         ]
         assert 0 <= len(d["evidence"]) <= 5
         assert bool(d["evidence"]) == bool(d["count"])

@@ -4,6 +4,7 @@ title = "REF and ALT on the opposite strand at one site"
 category = "reference-agreement"
 summary = "At the first biallelic SNV on chr2 whose two alleles are not a complementary pair, REF and ALT are each replaced by the complementary base. Genotypes are unchanged. REF no longer matches the reference."
 check = "With a reference. At a variant with a single-base REF and one single-base ALT, REF and ALT both differ from the reference base, and the complement of REF equals it."
+fix = "The fixer leaves this defect alone. A repair would change alleles."
 spec_validity = "valid"
 spec_note = "The record is well formed on its own. REF disagrees with the paired reference."
 needs_reference = true

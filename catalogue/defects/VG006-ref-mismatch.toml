@@ -4,6 +4,7 @@ title = "REF matches neither the reference nor ALT"
 category = "reference-agreement"
 summary = "At the first biallelic SNV on chrX, REF is replaced by a base that is neither the reference base nor the ALT base. Of the two candidates, the first in the order A, C, G, T is used. ALT and genotypes are unchanged."
 check = "With a reference. REF differs from the reference, and the record fits none of VG005, VG014 and VG015."
+fix = "The fixer leaves this defect alone. It cannot know the right allele."
 spec_validity = "valid"
 spec_note = "The record is well formed on its own. REF disagrees with the paired reference."
 needs_reference = true

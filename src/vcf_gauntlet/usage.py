@@ -1,10 +1,13 @@
 """Generate both editions of the adoption guide from the same text and examples."""
 
+import re
 from html import escape
 from pathlib import Path
 
-from . import CONCEPT_DOI, LATEST_RELEASE
+from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, LATEST_RELEASE
+from .catalogue import bundled_catalogue
 from .check_report import example_report
+from .fixer import example_fix_report
 
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
@@ -13,6 +16,10 @@ CHECK_VCF_COMMANDS = (
     f'python -m pip install "vcf-gauntlet @ git+{_REPO}@main"\n'
     "vcf-gauntlet check my.vcf.gz\n"
     "vcf-gauntlet check my.vcf.gz --reference genome.fa\n"
+)
+FIX_VCF_COMMANDS = (
+    "vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz\n"
+    "vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa\n"
 )
 GET_CORPUS_COMMANDS = (
     f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
@@ -36,6 +43,8 @@ CATALOGUE_FIELDS = {
     "category": "Group of compatibility conditions to which the defect belongs.",
     "summary": "Rule used to change the clean base.",
     "check": "What the checker looks for in a VCF supplied by the reader.",
+    "fix": "What the fixer does with the defect in a VCF supplied by the reader.",
+    "fixable": "Whether the fixer has a repair for this defect.",
     "spec_validity": "Whether the VCF on its own is valid, invalid or of unknown validity under VCF 4.2.",
     "needs_reference": "Whether evaluating the condition requires the paired reference.",
     "repairable": "Whether the clean base can be recovered exactly from the defect file and reference, recorded as yes, no or unknown.",
@@ -110,6 +119,19 @@ class _Guide:
         else:
             self.blocks.append(f"```{language}\n{text}```")
 
+    def items(self, items: list[str]) -> None:
+        if self.html:
+            self.blocks.append(
+                "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
+            )
+        else:
+            # Keep punctuation from the catalogue literal in a Markdown list.
+            lines = []
+            for item in items:
+                literal = re.sub(r"([\\`*_\[\]~])", r"\\\1", escape(item, quote=False))
+                lines.append("- " + literal.replace("\n", "\n  "))
+            self.blocks.append("\n".join(lines))
+
     def fields(self, title: str, list_id: str, fields: dict[str, str]) -> None:
         if self.html:
             definitions = "".join(
@@ -140,7 +162,9 @@ class _Guide:
         return "\n\n".join(self.blocks) + "\n"
 
 
-def _render(html: bool, report: str) -> str:
+def _render(
+    html: bool, report: str | None = None, fix_report: str | None = None
+) -> str:
     guide = _Guide(html)
     examples = Path(__file__).with_name("_examples")
     if not examples.is_dir():
@@ -169,7 +193,7 @@ def _render(html: bool, report: str) -> str:
     guide.paragraph(
         "Here is the report for the test file VG015 with the reference of the corpus."
     )
-    guide.listing(report, "text")
+    guide.listing(report if report is not None else example_report(), "text")
     guide.paragraph(
         "A report has three lists. Found: the defect is in the file. Not found: the check ran and saw nothing. Not checked: the check could not run, and the report says why."
     )
@@ -178,6 +202,44 @@ def _render(html: bool, report: str) -> str:
     )
     guide.paragraph(
         "The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples."
+    )
+
+    guide.section("Fix what can be fixed", anchor="fix-what-can-be-fixed")
+    guide.paragraph(
+        "The fixer writes a repaired copy of your VCF. Your own file stays as it is."
+    )
+    guide.paragraph(
+        "It repairs only what it can repair without changing a position, an allele or a genotype: line ends, the case of bases, contig names, ##contig lines, the order of records, and exact copies of a record line. It leaves every other defect alone and says so in its report."
+    )
+    guide.listing(FIX_VCF_COMMANDS, "sh")
+    bgzf = guide.link("BGZF", "https://www.htslib.org/doc/bgzip.html")
+    guide.paragraph(
+        f"The output is plain text, or {bgzf} when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file."
+    )
+    guide.paragraph(
+        "Four fixes need the reference genome that the file was made with: contig names, missing ##contig lines, contig lengths and contig order. The fixer takes contig lengths from a reference only when the records of the file agree with it."
+    )
+    guide.paragraph(
+        "Here is the report for the test file VG009 with the reference of the corpus."
+    )
+    guide.listing(
+        fix_report if fix_report is not None else example_fix_report(), "text"
+    )
+    guide.paragraph(
+        "A report has up to three lists. Fixed: the defect was found and is not in the output. Not fixed: the defect is in the output, and the report says why. Not checked: the check could not run."
+    )
+    guide.paragraph(
+        "The fixer checks its own work. After a fix it reads its output back and compares it with the input, record by record. If the two differ in more than the fixes, it writes nothing."
+    )
+    guide.paragraph(
+        "The command ends with status 0 when the output has no finding, with 1 when a defect is left and with 2 when it wrote nothing. It writes nothing when the output file exists already. It also writes nothing when a fix is due and the file has a line that is neither a header line nor a record."
+    )
+    guide.paragraph("What the fixer does for each defect:")
+    guide.items(
+        [
+            f"{entry.id} {entry.title}: {entry.fix}"
+            for entry in sorted(bundled_catalogue(), key=lambda item: int(item.id[2:]))
+        ]
     )
 
     guide.section("Get the corpus")
@@ -283,28 +345,26 @@ def _render(html: bool, report: str) -> str:
     guide.paragraph(
         f"Pin {LATEST_RELEASE} in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good."
     )
-    title = "vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour"
-    title = f"<cite>{title}</cite>" if html else f"*{title}*"
+    title = f"<cite>{escape(CITATION_TITLE)}</cite>" if html else f"*{CITATION_TITLE}*"
+    author = escape(CITATION_AUTHOR) if html else CITATION_AUTHOR
     version_url = "https://doi.org/10.5281/zenodo.25027972"
     concept_url = f"https://doi.org/{CONCEPT_DOI}"
     version = guide.link(version_url, version_url) if html else version_url
     concept = guide.link(concept_url, concept_url) if html else concept_url
     guide.paragraph(
-        f"Mrinal Mishra. {title}. Dataset, version {LATEST_RELEASE.removeprefix('v')}. Zenodo. {version}. "
+        f"{author}. {title}. Dataset, version {LATEST_RELEASE.removeprefix('v')}. Zenodo. {version}. "
         f"Each release has its own DOI, and {concept} always resolves to the latest release. "
         f"{guide.link('Repository', _REPO)} · {guide.link('Citation metadata', _REPO + '/blob/main/CITATION.cff')}"
     )
     return guide.finish()
 
 
-def render_usage_html(report: str | None = None) -> str:
+def render_usage_html(report: str | None = None, fix_report: str | None = None) -> str:
     """Return the body of the offline adoption page."""
-    return _render(html=True, report=example_report() if report is None else report)
+    return _render(html=True, report=report, fix_report=fix_report)
 
 
 def write_usage(out: Path) -> None:
     """Write the Markdown adoption guide to the requested path."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        _render(html=False, report=example_report()), encoding="utf-8", newline="\n"
-    )
+    out.write_text(_render(html=False), encoding="utf-8", newline="\n")

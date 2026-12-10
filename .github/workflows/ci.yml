@@ -49,6 +49,8 @@ jobs:
           status=0
           vcf-gauntlet check corpus/defects/VG015-positions-zero-based.vcf --reference corpus/reference.fa > "$RUNNER_TEMP/checkout.txt" || status=$?
           test "$status" -eq 1
+          mkdir -p "$RUNNER_TEMP/checkout-fix"
+          vcf-gauntlet fix corpus/defects/VG009-chrom-unprefixed-in-records.vcf --out "$RUNNER_TEMP/checkout-fix/fixed.vcf.gz" --reference corpus/reference.fa > "$RUNNER_TEMP/checkout-fix.txt"
       - name: Compare the installed wheel outside the checkout
         working-directory: ${{ runner.temp }}
         run: |
@@ -58,6 +60,8 @@ jobs:
           wheel-env/bin/vcf-gauntlet check "$GITHUB_WORKSPACE/corpus/defects/VG015-positions-zero-based.vcf" --reference "$GITHUB_WORKSPACE/corpus/reference.fa" > installed.txt || status=$?
           test "$status" -eq 1
           diff -u checkout.txt installed.txt
+          wheel-env/bin/vcf-gauntlet fix "$GITHUB_WORKSPACE/corpus/defects/VG009-chrom-unprefixed-in-records.vcf" --out fixed.vcf.gz --reference "$GITHUB_WORKSPACE/corpus/reference.fa" > installed-fix.txt
+          diff -u checkout-fix.txt installed-fix.txt
 
   adoption-example:
     name: Adoption example
@@ -112,3 +116,12 @@ jobs:
         run: |
           cmp "$RUNNER_TEMP/observed/observations.jsonl" results/observations.jsonl
           cmp "$RUNNER_TEMP/observed/environment.json" results/environment.json
+      - name: Verify repaired BGZF with HTSlib and bcftools
+        run: |
+          fixed="$RUNNER_TEMP/fixed.vcf.gz"
+          vcf-gauntlet fix corpus/defects/VG004-positions-unsorted.vcf --reference corpus/reference.fa --out "$fixed"
+          bgzip -t "$fixed"
+          tabix -p vcf "$fixed"
+          bcftools view --no-header "$fixed" > "$RUNNER_TEMP/fixed-records.vcf"
+          grep -v '^#' corpus/base.vcf > "$RUNNER_TEMP/clean-records.vcf"
+          cmp "$RUNNER_TEMP/fixed-records.vcf" "$RUNNER_TEMP/clean-records.vcf"

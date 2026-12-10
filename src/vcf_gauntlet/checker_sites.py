@@ -43,6 +43,10 @@ class Sites:
             "line INTEGER, copies INTEGER, partial INTEGER, PRIMARY KEY (ref, alt)) WITHOUT ROWID"
         )
 
+        # These indexes also keep SQLite from creating an external sort file.
+        self.db.execute("CREATE INDEX allele_line ON alleles(line)")
+        self.db.execute("CREATE INDEX allele_ref_line ON alleles(ref, line)")
+
     def visit(self, chrom: str, pos: int, eligible: SiteRecord | None) -> None:
         if self.location != (chrom, pos):
             self.finish()
@@ -83,10 +87,16 @@ class Sites:
                 f"{chrom}:{pos} {ref}>{alt} occurs {copies} times, first at line {line}.",
                 copies - 1,
             )
-        for ref_key, n_alt, copies, line, partial in self.db.execute(
-            "SELECT ref, count(*), sum(copies), min(line), max(partial) FROM alleles "
-            "GROUP BY ref HAVING count(*) > 1 ORDER BY min(line)"
+        for ref_key, line in self.db.execute(
+            "SELECT a.ref, a.line FROM alleles a WHERE a.line = "
+            "(SELECT min(b.line) FROM alleles b WHERE b.ref = a.ref) ORDER BY a.line"
         ):
+            n_alt, copies, partial = self.db.execute(
+                "SELECT count(*), sum(copies), max(partial) FROM alleles WHERE ref = ?",
+                (ref_key,),
+            ).fetchone()
+            if n_alt < 2:
+                continue
             finding = self.findings["VG017" if partial else "VG016"]
             if len(finding.evidence) == 5:
                 finding.count += 1

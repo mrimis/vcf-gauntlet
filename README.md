@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25027971.svg)](https://doi.org/10.5281/zenodo.25027971)
 
-A Variant Call Format (VCF) file lists the genetic variants found in a group of samples. On its way from the sequencer to a result, the file passes through many programs. vcf-gauntlet is a set of small test files, each with one known defect, together with a record of what widely used tools did with each one. Its checker looks for the same defects in your own VCF.
+A Variant Call Format (VCF) file lists the genetic variants found in a group of samples. On its way from the sequencer to a result, the file passes through many programs. vcf-gauntlet is a set of small test files, each with one known defect, together with a record of what widely used tools did with each one. Its checker looks for the same defects in your own VCF, and its fixer repairs the ones that it safely can.
 
 [20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
 
@@ -20,6 +20,17 @@ vcf-gauntlet check my.vcf.gz --reference genome.fa
 
 The command reads the file on your computer and sends nothing anywhere. Some checks need the reference genome that the file was made with. The check covers the defects of the catalogue and nothing else, so a file without a finding can still have other problems. [Usage guide](docs/USAGE.md)
 
+## Fix what can be fixed
+
+The fixer writes a repaired copy of your file and leaves your own file as it is. It repairs what it can repair without changing a position, an allele or a genotype, and it names the defects that it leaves.
+
+```sh
+vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz
+vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
+```
+
+After a fix it reads its output back and compares it with the input, record by record. [Usage guide](docs/USAGE.md)
+
 ## What it is for
 
 Two VCF files can both look fine and still differ in small ways. One names a chromosome 1 and the other names it chr1. One counts positions from zero. One was saved by a Windows program. The next program may stop with an error, repair the file, or finish and pass the problem on. The last case is the hardest to notice, because the run looks like a success.
@@ -32,7 +43,7 @@ vcf-gauntlet works like a set of control samples for software that reads VCF. Ea
 - You pass files to other people. Read the [catalogue](docs/CATALOGUE.md) as a checklist.
 - You write or run a pipeline. Follow the [usage guide](docs/USAGE.md).
 
-vcf-gauntlet is a set of files and a record of results, and it comes with one small program. The program checks your own VCF for the defects of the catalogue. It also rebuilds the test files and checks them. It does not judge variants or samples.
+vcf-gauntlet is a set of files and a record of results, and it comes with one small program. The program checks your own VCF for the defects of the catalogue and repairs the ones that it safely can. It also rebuilds the test files and checks them. It does not judge variants or samples.
 
 ## Use it in your own tests
 

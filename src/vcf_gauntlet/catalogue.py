@@ -7,6 +7,22 @@ from dataclasses import fields as dataclass_fields
 from pathlib import Path
 from urllib.parse import urlsplit
 
+FIXABLE_IDS = frozenset(
+    {
+        "VG001",
+        "VG002",
+        "VG003",
+        "VG004",
+        "VG008",
+        "VG009",
+        "VG010",
+        "VG012",
+        "VG013",
+        "VG019",
+        "VG020",
+    }
+)
+
 CATEGORIES = (
     "contig-naming",
     "header",
@@ -27,6 +43,7 @@ class Defect:
     category: str
     summary: str
     check: str
+    fix: str
     spec_validity: str
     needs_reference: bool
     repairable: str
@@ -88,6 +105,7 @@ def _defect(fields: dict[str, object]) -> Defect:
         category=_choice(fields, "category", CATEGORIES),
         summary=_text(fields, "summary"),
         check=_text(fields, "check"),
+        fix=_text(fields, "fix"),
         spec_validity=_choice(fields, "spec_validity", ("valid", "invalid", "unknown")),
         needs_reference=needs_reference,
         repairable=_choice(fields, "repairable", ("yes", "no", "unknown")),

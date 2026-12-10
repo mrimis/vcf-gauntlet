@@ -4,6 +4,7 @@ title = "Repeat indels at their rightmost position"
 category = "representation"
 summary = "Each of the three repeat indels is written at the rightmost equivalent position inside its repeat, with one anchor base. Applied to the reference, each record gives the same sequence as its clean base record."
 check = "REF and all ALT alleles end with the same base, also after every spare shared end base is removed. Such a record can be written further to the left. Records at POS 1 are skipped."
+fix = "The fixer leaves this defect alone. A repair would change positions and alleles."
 spec_validity = "valid"
 spec_note = "The VCF 4.2 text sets no rule for where an indel sits inside a repeat."
 needs_reference = true

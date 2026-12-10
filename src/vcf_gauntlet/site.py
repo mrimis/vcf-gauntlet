@@ -5,10 +5,11 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from . import CONCEPT_DOI, __version__, front_page
+from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, __version__, front_page
 from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import Defect, bundled_catalogue
 from .check_report import example_report
+from .fixer import example_fix_report
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .messages import render_messages
 from .results import (
@@ -137,6 +138,7 @@ def _index(
     entries: tuple[Defect, ...],
     base_counts: dict[str, int],
     report: str,
+    fix_report: str,
 ) -> str:
     summary = summary_rows(matrix, entries)
     counts = (
@@ -152,9 +154,11 @@ def _index(
     body = [
         f"""<div class="intro"><h1>{front_page.TITLE}</h1>
 <p>{front_page.LEAD}</p>
-<p class="entry-links"><a href="#check">Check your own VCF</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
+<p class="entry-links"><a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>""",
-        front_page.render_introduction(matrix, summary, base_counts, report),
+        front_page.render_introduction(
+            matrix, summary, base_counts, report, fix_report
+        ),
         front_page.render_reading(matrix, entries),
         '<section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>',
     ]
@@ -356,6 +360,7 @@ def _defect(
     )
     body.append(
         f"<section><h2>What the checker looks for</h2><p>{escape(entry.check)}</p></section>"
+        f"<section><h2>What the fixer does</h2><p>{escape(entry.fix)}</p></section>"
     )
     body.append(_changes(base, contents))
     body.append(_observations(filename, matrix))
@@ -440,7 +445,7 @@ def _about() -> str:
 {"".join(f'<li><a download href="corpus/{name}">{name}</a></li>' for name in ("base.vcf", "reference.fa", "reference.fa.fai", "reference.dict", "samples.psam", "manifest.json"))}
 </ul></section><section><h2>Licences</h2><p>The code is licensed under the <a href="https://opensource.org/license/mit/">MIT License</a>. The corpus, catalogue and results use <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
 </section><section id="how-built"><h2>How it was built</h2><p>The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.</p>
-</section><section id="citation"><h2>How to cite</h2><p>Mrinal Mishra. <cite>vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour</cite>. Version {escape(__version__)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
+</section><section id="citation"><h2>How to cite</h2><p>{escape(CITATION_AUTHOR)}. <cite>{escape(CITATION_TITLE)}</cite>. Version {escape(__version__)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
     )
 
 
@@ -459,13 +464,14 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
     base = payloads["corpus/base.vcf"]
     headers, base_counts = _base_details(base)
     report = example_report()
+    fix_report = example_fix_report()
     pages = {
         "base.html": _base(headers, base_counts, matrix),
-        "index.html": _index(matrix, entries, base_counts, report),
+        "index.html": _index(matrix, entries, base_counts, report, fix_report),
         "use.html": _page(
             "Use the corpus",
             "Get the corpus, use it in your own tests and read the published observations.",
-            render_usage_html(report),
+            render_usage_html(report, fix_report),
         ),
         "messages.html": _page(
             "Find by message",
