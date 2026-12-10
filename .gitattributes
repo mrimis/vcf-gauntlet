@@ -11,3 +11,5 @@ examples/** text eol=lf
 docs/USAGE.md text eol=lf
 docs/overview.svg text eol=lf
 docs/REPAIRS.md text eol=lf
+src/vcf_gauntlet/** text=auto eol=lf
+catalogue/defects/*.toml text eol=lf

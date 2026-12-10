@@ -24,6 +24,8 @@
 20. Files under results/ come only from the hosted workflow's artifact. Never edit them by hand.
 21. Never create a tag or a release unless the task says so in plain words.
 22. Recorded commands are shown as lines that a POSIX shell reads back as the recorded arguments. A test checks every shown command.
+23. The page check.html sends no data. Every request is a GET without a body and without a query string, to its own site, for one of its own program files or demo files. It makes no request while a run is working. A browser test checks it.
+24. Runtime files of other projects are never committed. They are fetched from the pinned address and checked against the pinned SHA-256 values.
 
 VG008 uses CRLF on every line. VG020 omits the final LF. These are the two exceptions to rule 2's LF requirement.
 

@@ -95,3 +95,51 @@ The fixer applies a fix only for a defect that the checker found, so a file with
 ## Repairs with other tools
 
 A repair is a command of another tool, or a short chain of commands. It is run twice on the clean base and twice on each defect file that it lists. Its output equals the clean base when the command exits zero, the records are identical or equivalent to those of the clean base, the contig lines are identical and the output ends with a line feed. The check does not compare the other header lines. A result for one file makes no promise for another file. The fixer of vcf-gauntlet is not recorded this way. Tests check it on every change.
+
+## The page in the browser
+
+The page loads a module worker, the pinned Pyodide runtime and an archive of
+the same Python package and data files used by the CLI. The worker mounts the
+selected VCF, FASTA and index on its local filesystem. The demo downloads its
+VCF, FASTA and index before the check starts. Each check or fix runs entirely
+on the computer. After each run the worker removes its working files. The
+reader can download the JSON report and the fixed VCF from the browser.
+Before showing a new result, the page revokes the previous download links.
+The page reuses its worker for files of every size. Pressing Stop terminates
+the worker and starts a fresh one, which can fetch the program files again.
+
+The runtime comes from [Pyodide 314.0.8 on npm](https://registry.npmjs.org/pyodide/-/pyodide-314.0.8.tgz).
+The fetch script verifies the SHA-256 of the archive before extracting the
+five files. It verifies each file against the pin before writing them. The
+site builder verifies all five again before publishing the runtime. The
+release pin lives in [pyodide.toml](../src/vcf_gauntlet/web/pyodide.toml).
+
+| File | SHA-256 |
+| --- | --- |
+| `npm archive` | `9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb` |
+| `pyodide.mjs` | `1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70` |
+| `pyodide.asm.mjs` | `22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972` |
+| `pyodide.asm.wasm` | `e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329` |
+| `python_stdlib.zip` | `2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28` |
+| `pyodide-lock.json` | `5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010` |
+
+The checker page sets this Content Security Policy.
+
+```text
+default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'
+```
+
+The browser tests compare exit status, report text, JSON and repaired VCF bytes
+with the command line. They record the page state and check the origin, path,
+method, query string and body of each request. Only GET requests for the
+page's own files are allowed, with no query string or body. The tests cover
+loading the three demo files, processing a file larger than 20 MB without a
+request, and restarting after Stop. They also check that the page revokes
+download URLs from the previous result.
+
+These timings were measured by the reviewer on 2026-12-10 in Chrome 158 with 2 CPU cores.
+The prototype was ready in about 2.5 seconds from a local server. For one million
+records and 47 MB of text, a check took 6 seconds and a fix took 19 to 25 seconds
+using about 0.5 GB of memory. For 238 MB, the check took 25 seconds and the fix
+took 160 seconds using about 1.2 GB. The published page limits fixing to
+100,000,000 bytes of unpacked text.

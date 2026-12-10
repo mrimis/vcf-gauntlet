@@ -4,8 +4,9 @@ import gzip
 import re
 import sqlite3
 import zlib
-from collections.abc import Generator
-from contextlib import ExitStack, closing
+from collections.abc import Generator, Iterator
+from contextlib import ExitStack, closing, contextmanager
+from io import BufferedReader
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -212,17 +213,24 @@ class _Checker:
             findings["VG020"].add("The last line does not end with a line feed.")
 
 
+@contextmanager
+def vcf_stream(
+    path: Path, *, decompressed: bool = False
+) -> Iterator[BufferedReader | gzip.GzipFile]:
+    """Open the input by its magic bytes, independent of its filename."""
+    with path.open("rb") as raw:
+        if not decompressed and raw.peek(2)[:2] == b"\x1f\x8b":
+            with gzip.GzipFile(fileobj=raw, mode="rb") as unpacked:
+                yield unpacked
+        else:
+            yield raw
+
+
 def vcf_lines(
     path: Path, *, decompressed: bool = False
 ) -> Generator[bytes, None, None]:
     try:
-        with ExitStack() as stack:
-            raw = stack.enter_context(path.open("rb"))
-            stream = (
-                stack.enter_context(gzip.GzipFile(fileobj=raw, mode="rb"))
-                if not decompressed and raw.peek(2)[:2] == b"\x1f\x8b"
-                else raw
-            )
+        with vcf_stream(path, decompressed=decompressed) as stream:
             # readline with a limit can span gzip members, while peek may stop at one.
             prefix = stream.readline(4)
             if prefix in (b"BCF\x01", b"BCF\x02", b"BCF\x04"):

@@ -16,6 +16,7 @@ from . import (
 )
 from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import FIXABLE_IDS, Defect, bundled_catalogue
+from .check_page import render_check_page
 from .check_report import example_report
 from .fixer import example_fix_report
 from .manifest import BASE_PATHS, MANIFEST_PATH
@@ -32,6 +33,7 @@ from .results import (
     summary_rows,
 )
 from .usage import render_usage_html
+from .web_assets import runtime_pin, web_assets
 
 _REPOSITORY = "https://github.com/mrimis/vcf-gauntlet"
 _PLACEHOLDER_INTRO = (
@@ -48,22 +50,38 @@ def _page(
     *,
     nested: bool = False,
     project_suffix: bool = True,
+    checker_runtime: bool | None = None,
 ) -> str:
     document_title = f"{title} · vcf-gauntlet" if project_suffix else title
     root = "../" if nested else ""
     links = (
         ("Overview", "index.html"),
+        ("Check", "check.html"),
         ("Results", "index.html#results"),
         ("Use", "use.html"),
         ("Operations", "operations.html"),
         ("About", "about.html"),
     )
     nav = "".join(f'<a href="{root}{url}">{name}</a>' for name, url in links)
+    policy = ""
+    state = ""
+    script = ""
+    if checker_runtime is not None:
+        policy = (
+            '<meta http-equiv="Content-Security-Policy" content="'
+            "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; "
+            "connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; "
+            """form-action 'none'">"""
+        )
+        state = ' data-state="loading"' if checker_runtime else ' data-state="error"'
+        if checker_runtime:
+            script = '<script type="module" src="app/check.js"></script>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 {GENERATOR}
+{policy}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(document_title)}</title>
 <meta name="description" content="{escape(description)}">
@@ -78,12 +96,12 @@ def _page(
 <a class="brand" href="{root}index.html"><span class="mark" aria-hidden="true"></span>vcf-gauntlet</a>
 <nav aria-label="Main navigation">{nav}</nav>
 </div></header>
-<main id="main" class="wrap" tabindex="-1">{body}</main>
+<main id="main" class="wrap" tabindex="-1"{state}>{body}</main>
 <footer class="site-footer"><div class="wrap footer-inner"><span>Version {escape(__version__)}</span>
 <span>Code: MIT</span> <span>Data: CC BY 4.0</span>
 <a href="{_REPOSITORY}">Repository</a> <a href="{root}about.html#citation">How to cite</a>
 </div></footer>
-</body>
+{script}</body>
 </html>
 """
 
@@ -170,7 +188,7 @@ def _index(
     body = [
         f"""<div class="intro"><h1>{front_page.TITLE}</h1>
 <p>{front_page.LEAD}</p>
-<p class="entry-links"><a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
+<p class="entry-links"><a href="check.html">Check a VCF in your browser</a> <a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>""",
         front_page.render_introduction(
             matrix, summary, base_counts, report, fix_report, repair_coverage
@@ -543,12 +561,15 @@ def _about() -> str:
 </section><section><h2>Corpus files</h2><p>Each defect page includes a download of its VCF. The clean base and support files are available here.</p><ul class="file-list">
 {"".join(f'<li><a download href="corpus/{name}">{name}</a></li>' for name in ("base.vcf", "reference.fa", "reference.fa.fai", "reference.dict", "samples.psam", "manifest.json"))}
 </ul></section><section><h2>Licences</h2><p>The code is licensed under the <a href="https://opensource.org/license/mit/">MIT License</a>. The corpus, catalogue and results use <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
+<p>The browser checker uses <a href="https://pyodide.org">Pyodide</a> {escape(runtime_pin().version)}, licensed under MPL-2.0.</p>
 </section><section id="how-built"><h2>How it was built</h2><p>The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.</p>
 </section><section id="citation"><h2>How to cite</h2><p>{escape(CITATION_AUTHOR)}. <cite>{escape(CITATION_TITLE)}</cite>. Version {escape(__version__)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
     )
 
 
-def write_site(results: Path, corpus: Path, out: Path) -> None:
+def write_site(
+    results: Path, corpus: Path, out: Path, *, runtime: Path | None = None
+) -> None:
     """Write the self-contained static site, preserving the bytes of its downloads."""
     matrix = load_results(results)
     entries = bundled_catalogue()
@@ -558,15 +579,27 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
             raise ValueError(
                 "Site output must be separate from the corpus and results directories"
             )
+    if runtime is not None and (
+        runtime.resolve().is_relative_to(destination)
+        or destination.is_relative_to(runtime.resolve())
+    ):
+        raise ValueError("Site output must be separate from the runtime directory")
     payloads = corpus_downloads(corpus, entries, matrix)
     payloads.update(data_downloads(results, entries, matrix))
     base = payloads["corpus/base.vcf"]
+    payloads.update(web_assets(base, payloads["corpus/reference.fa"], runtime))
     headers, base_counts = _base_details(base)
     pairs = load_repairs(results)
     repair_coverage = repair_pages.coverage(entries, pairs)
     report = example_report()
     fix_report = example_fix_report()
     pages = {
+        "check.html": _page(
+            "Check your VCF in the browser",
+            "Check or fix a VCF on this computer with the same Python code as the command line.",
+            render_check_page(runtime is not None),
+            checker_runtime=runtime is not None,
+        ),
         "base.html": _base(headers, base_counts, matrix),
         "index.html": _index(
             matrix, entries, base_counts, report, fix_report, pairs, repair_coverage

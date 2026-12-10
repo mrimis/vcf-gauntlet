@@ -99,6 +99,7 @@ def render_introduction(
     fix_excerpt = fix_report.split("\nCite: ", 1)[0] + "\n"
     fixable = sum(entry.id in FIXABLE_IDS for entry, _ in summary)
     return f"""<section id="check"><h2>Check your own VCF</h2>
+<p>You can run the check in your browser, with nothing to install. <a href="check.html">Check your VCF in the browser</a></p>
 <p>Give the checker your VCF file. It looks for the {len(summary)} defects of the catalogue. For each one that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect.</p>
 <pre><code>{escape(CHECK_VCF_COMMANDS)}</code></pre>
 <p>The command reads the file on your computer and sends nothing anywhere. Some checks need the reference genome that the file was made with.</p>

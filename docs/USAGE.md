@@ -2,6 +2,8 @@
 
 ## Check your own VCF
 
+You can run the check in your browser, with nothing to install. [Check your VCF in the browser](https://mrimis.github.io/vcf-gauntlet/check.html)
+
 The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect.
 
 Until the next release the checker installs from the main branch. It needs Python 3.11 or newer and Git.

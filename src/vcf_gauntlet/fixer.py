@@ -75,15 +75,17 @@ def _remove_owned(out: Path, owned: os.stat_result) -> None:
 
 def _publish_output(stage: Path, out: Path) -> os.stat_result:
     owned = stage.stat()
-    try:
-        os.link(stage, out)
-        return owned
-    except FileExistsError as error:
-        raise ValueError(_EXISTS) from error
-    except OSError as error:
-        if storage_is_full(error):
-            raise
-        # Exclusive creation also protects an output claimed during the run.
+    link = getattr(os, "link", None)
+    if link is not None:
+        try:
+            link(stage, out)
+            return owned
+        except FileExistsError as error:
+            raise ValueError(_EXISTS) from error
+        except OSError as error:
+            if storage_is_full(error):
+                raise
+    # Exclusive creation also protects an output claimed during the run.
     try:
         target = out.open("xb")
     except FileExistsError as error:
@@ -116,7 +118,11 @@ def _published_json(staged: Path, dest: Path, protected: list[Path]) -> Iterator
     owned = staged.stat()
     if os.path.lexists(dest):
         try:
-            os.link(dest, backup, follow_symlinks=False)
+            link = getattr(os, "link", None)
+            if link is None:
+                shutil.copy2(dest, backup, follow_symlinks=False)
+            else:
+                link(dest, backup, follow_symlinks=False)
         except FileNotFoundError:
             pass
         except OSError as error:

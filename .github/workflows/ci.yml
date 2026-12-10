@@ -63,6 +63,26 @@ jobs:
           wheel-env/bin/vcf-gauntlet fix "$GITHUB_WORKSPACE/corpus/defects/VG009-chrom-unprefixed-in-records.vcf" --out fixed.vcf.gz --reference "$GITHUB_WORKSPACE/corpus/reference.fa" > installed-fix.txt
           diff -u checkout-fix.txt installed-fix.txt
 
+      - name: Compare the browser package with the built wheel
+        run: |
+          vcf-gauntlet site --results results --corpus corpus --out "$RUNNER_TEMP/checkout-site"
+          "$RUNNER_TEMP/wheel-env/bin/vcf-gauntlet" site --results results --corpus corpus --out "$RUNNER_TEMP/wheel-site"
+          cmp "$RUNNER_TEMP/checkout-site/app/vcf_gauntlet.zip" "$RUNNER_TEMP/wheel-site/app/vcf_gauntlet.zip"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          wheel, = (temp / "wheels").glob("*.whl")
+          with ZipFile(wheel) as built, ZipFile(temp / "checkout-site/app/vcf_gauntlet.zip") as browser:
+              expected = sorted(name for name in built.namelist() if name.startswith("vcf_gauntlet/"))
+              assert browser.namelist() == expected, "The browser package has different files from the wheel."
+              for name in expected:
+                  assert built.read(name) == browser.read(name), name
+              print(f"Matched all {len(expected)} package files against the wheel.")
+          PY
+
   adoption-example:
     name: Adoption example
     runs-on: ubuntu-latest
@@ -126,3 +146,29 @@ jobs:
           bcftools view --no-header "$fixed" > "$RUNNER_TEMP/fixed-records.vcf"
           grep -v '^#' corpus/base.vcf > "$RUNNER_TEMP/clean-records.vcf"
           cmp "$RUNNER_TEMP/fixed-records.vcf" "$RUNNER_TEMP/clean-records.vcf"
+
+  browser:
+    name: browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install Playwright and the three browsers
+        run: |
+          python -m pip install -e . pytest playwright
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Fetch the pinned runtime and build both sites
+        run: |
+          python tools/fetch_pyodide.py --out "$RUNNER_TEMP/runtime"
+          vcf-gauntlet site --results results --corpus corpus --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/browser-site"
+          vcf-gauntlet site --results results --corpus corpus --out "$RUNNER_TEMP/static-site"
+          echo "VCF_GAUNTLET_BROWSER_SITE=$RUNNER_TEMP/browser-site" >> "$GITHUB_ENV"
+          echo "VCF_GAUNTLET_STATIC_SITE=$RUNNER_TEMP/static-site" >> "$GITHUB_ENV"
+      - name: Compare Chromium with the command line
+        run: VCF_GAUNTLET_BROWSER=chromium python -m pytest -qs tests/browser
+      - name: Compare Firefox with the command line
+        run: VCF_GAUNTLET_BROWSER=firefox python -m pytest -qs tests/browser
+      - name: Compare WebKit with the command line
+        run: VCF_GAUNTLET_BROWSER=webkit python -m pytest -qs tests/browser
