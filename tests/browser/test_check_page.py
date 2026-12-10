@@ -99,10 +99,13 @@ def test_corpus_demo_and_network(engine, session, tmp_path):
                     compare(site, "fix", vcf, refs, trial / "fix", "corpus")
                 assert site.network() == before, vcf.name
 
-        prior_runs = site.page.evaluate("() => window.browserTestRuns")
+        prior_runs = site.page.evaluate("() => window.browserTestIntervals.length")
         demo_start = len(site.trace)
         site.run("demo", "demo check")
-        assert site.page.evaluate("() => window.browserTestRuns") == prior_runs + 1
+        assert (
+            site.page.evaluate("() => window.browserTestIntervals.length")
+            == prior_runs + 1
+        )
         demo_requests = site.trace[demo_start:]
         assert Counter(path for _, _, _, path in demo_requests) == Counter(DEMO_PATHS)
         assert all(
@@ -128,11 +131,11 @@ def test_corpus_demo_and_network(engine, session, tmp_path):
         if engine == "chromium":
             narrow_screen(site.page)
         large_file_and_stop(site, engine, tmp_path, after_demo)
-        site.print_trace()
         assert site.page.context.cookies() == []
         assert site.page.locator("html").evaluate(
             "async () => [localStorage.length, sessionStorage.length, (await caches.keys()).length]"
         ) == [0, 0, 0]
+        site.print_trace(engine)
 
 
 @pytest.fixture

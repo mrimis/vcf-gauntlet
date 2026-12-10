@@ -134,14 +134,27 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob
 
 The browser tests compare exit status, report text, JSON and repaired VCF bytes
 with the command line. For a BGZF output the tests compare the unpacked text, because the compressed bytes depend on the zlib library of the Python that wrote them.
-The tests record the page state and check the origin, path,
-method, query string and body of each request. Only GET requests for the
-page's own files are allowed, with no query string or body. The tests cover
-loading the three demo files, processing a file larger than 20 MB without a
-request, and restarting after Stop. They also check that the page revokes
-download URLs from the previous result. From both the page and its worker, the
-tests attempt two POSTs, a module import and a WebSocket connection to a second
-local server. They check that all four fail and the server receives nothing.
+The server that serves the test site counts every request it receives and
+records the method, path with query string, and body length. The tests allow
+only GETs for the listed site files with an empty body and no query string.
+They check that the server receives no request during a run. Playwright also
+records the page state at each site request. Some browsers report reads from
+local blob URLs. The tests count those events separately and check that each
+is a GET for a blob of the page’s origin with no body. The session covers the
+three demo downloads, a file larger than 20 MB, Stop, and reuse of the checker
+after Stop. The tests also check that earlier download URLs are revoked.
+
+To test the content policy, the page and its worker each attempt two POSTs and
+a WebSocket connection to a second local server. The page also attempts a
+dynamic import from that server. Playwright runs each attempt separately.
+The worker import tests run in a second blob module worker created by the
+page. Its own module code performs the imports because the reviewer observed
+Firefox crash when Playwright evaluated a dynamic import inside a worker.
+This worker imports a module from the site, attempts to import one from the
+second server, and tries the two POSTs and the WebSocket connection. Two more
+blob workers test static imports, one from each server. The tests require
+the same-site imports to succeed, every cross-origin attempt to fail, and
+the second server’s request count to stay at zero.
 
 These timings were measured by the reviewer on 2026-12-10 in Chrome 158 with 2 CPU cores.
 The prototype was ready in about 2.5 seconds from a local server. For one million

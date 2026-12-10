@@ -157,9 +157,10 @@ jobs:
           python-version: "3.11"
       - name: Install Playwright and the three browsers
         run: |
-          python -m pip install -e . pytest playwright
+          python -m pip install -e . pytest playwright==1.65.3
           python -m playwright install --with-deps chromium firefox webkit
       - name: Fetch the pinned runtime and build both sites
+        id: build_sites
         run: |
           python tools/fetch_pyodide.py --out "$RUNNER_TEMP/runtime"
           vcf-gauntlet site --results results --corpus corpus --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/browser-site"
@@ -167,8 +168,11 @@ jobs:
           echo "VCF_GAUNTLET_BROWSER_SITE=$RUNNER_TEMP/browser-site" >> "$GITHUB_ENV"
           echo "VCF_GAUNTLET_STATIC_SITE=$RUNNER_TEMP/static-site" >> "$GITHUB_ENV"
       - name: Compare Chromium with the command line
+        if: ${{ !cancelled() && steps.build_sites.outcome == 'success' }}
         run: VCF_GAUNTLET_BROWSER=chromium python -m pytest -qs tests/browser
       - name: Compare Firefox with the command line
+        if: ${{ !cancelled() && steps.build_sites.outcome == 'success' }}
         run: VCF_GAUNTLET_BROWSER=firefox python -m pytest -qs tests/browser
       - name: Compare WebKit with the command line
+        if: ${{ !cancelled() && steps.build_sites.outcome == 'success' }}
         run: VCF_GAUNTLET_BROWSER=webkit python -m pytest -qs tests/browser

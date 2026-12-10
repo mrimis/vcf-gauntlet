@@ -50,3 +50,11 @@ Run the native checks and the hosted browser tests in Chromium, Firefox and
 WebKit. Review the comparisons with the CLI and the session’s request log
 before merging a runtime update. The Website workflow fetches the pinned
 files for both the preview and the deployment.
+
+## Update Playwright
+
+Change the exact `playwright==` version in the browser job of the
+[CI workflow](.github/workflows/ci.yml). The next pull request run installs
+the Chromium, Firefox and WebKit builds that belong to that version. Review
+each engine’s CLI comparisons, content policy results and request counts
+before merging the update.

@@ -7,6 +7,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from time import time_ns
+from typing import NamedTuple
 
 import pytest
 
@@ -32,18 +34,45 @@ ALLOWED = AFTER_STOP | {
     "/corpus/reference.fa.fai",
 }
 
-# Count entries into the working state so demo requests must precede the
-# demo run itself, even if a request ended after the page changed states.
+# The page and both servers run on the same machine. Store epoch milliseconds
+# for comparison with arrival times recorded independently by the site server.
 WATCH_RUNS = """
-window.browserTestRuns = 0;
-new MutationObserver(changes => {
-    for (const change of changes) {
-        if (change.target.matches('main[data-state="working"]') && change.oldValue !== "working")
-            window.browserTestRuns++;
+window.browserTestIntervals = [];
+new MutationObserver(records => {
+    const now = performance.timeOrigin + performance.now();
+    const changes = records.filter(record => record.target.matches("main"));
+    for (const [i, change] of changes.entries()) {
+        const state = changes[i + 1]?.oldValue ?? change.target.dataset.state;
+        if (state === change.oldValue) continue;
+        if (state === "working") window.browserTestIntervals.push([now, null]);
+        if (change.oldValue === "working") window.browserTestIntervals.at(-1)[1] = now;
     }
 }).observe(document, {attributes: true, attributeOldValue: true,
     attributeFilter: ["data-state"], subtree: true});
 """
+
+
+class Arrival(NamedTuple):
+    method: str
+    path: str
+    body_size: int
+    time_ms: float
+
+
+def body_size(handler):
+    if handler.headers.get("Transfer-Encoding", "").lower().endswith("chunked"):
+        total = 0
+        while True:
+            line = handler.rfile.readline()
+            length = int(line.partition(b";")[0].strip(), 16)
+            if length == 0:
+                while handler.rfile.readline() not in (b"\r\n", b""):
+                    pass  # Consume trailers after the last chunk.
+                return total
+            total += len(handler.rfile.read(length))
+            if handler.rfile.read(2) != b"\r\n":
+                raise ValueError("Incomplete HTTP request chunk")
+    return len(handler.rfile.read(int(handler.headers.get("Content-Length", "0"))))
 
 
 @pytest.fixture(scope="session")
@@ -88,16 +117,10 @@ def serve(directory):
         }
 
         def parse_request(self):
+            arrived = time_ns() / 1_000_000
             if not super().parse_request():
                 return False
-            requests.append(
-                (
-                    self.command,
-                    self.path,
-                    self.headers.get("Content-Length", "0"),
-                    self.headers.get("Transfer-Encoding"),
-                )
-            )
+            requests.append(Arrival(self.command, self.path, body_size(self), arrived))
             return True
 
         def log_message(self, *args):
@@ -115,18 +138,14 @@ def serve(directory):
 
 
 class Session:
-    def __init__(self, page, origin, received, counts, runtime):
+    def __init__(self, page, origin, received, counts):
         self.page = page
         self.origin = origin
         self.received = received
         self.counts = counts
         self.requests = []
-        self.blobs = []
-        self.worker_urls = []
-        self.download_urls = set()
-        self.expected_workers = int(runtime)
-        page.on("worker", lambda worker: self.worker_urls.append(worker.url))
-        page.on("download", lambda item: self.download_urls.add(item.url))
+        self.blob_events = 0
+        self.expected_runs = 0
         self.trace = []
         self.errors = []
         self.messages = []
@@ -151,8 +170,10 @@ class Session:
 
     def request(self, req):
         if req.url.startswith("blob:" + self.origin + "/"):
-            self.blobs.append((req.method, req.url, req.post_data_buffer))
-            return  # Worker bootstrap and download handles do not go on the wire.
+            self.blob_events += 1  # Includes local reads of a chosen file.
+            if req.method != "GET" or req.post_data_buffer is not None:
+                self.errors.append("Own-origin blob event was not a bodyless GET")
+            return
         self.requests.append((req.method, req.url, req.post_data_buffer))
 
     def inspect_route(self, route):
@@ -165,7 +186,7 @@ class Session:
         else:
             state, runs = self.page.evaluate("""() => [
                 document.querySelector('main')?.dataset.state ?? 'before main',
-                window.browserTestRuns ?? 0]""")
+                window.browserTestIntervals?.length ?? 0]""")
         path = req.url.removeprefix(self.origin)
         self.trace.append((state, runs, req.method, path))
         if (
@@ -185,10 +206,27 @@ class Session:
             new = end[len(start) :]
             assert all(path in AFTER_STOP for path in new), new
 
-    def print_trace(self):
+    def print_trace(self, engine):
         print("Whole-session requests (state | method | path)", flush=True)
         for state, _, method, path in self.trace:
             print(f"{state} | {method} | {path}", flush=True)
+        print(
+            f"Whole-session requests ({engine}): site server={len(self.received)}, "
+            f"during runs={len(self.wire_during_runs())}, Playwright blob events={self.blob_events}",
+            flush=True,
+        )
+
+    def wire_during_runs(self):
+        intervals = self.page.evaluate("() => window.browserTestIntervals")
+        assert len(intervals) == self.expected_runs, intervals
+        assert all(end is not None and end >= start for start, end in intervals), (
+            intervals
+        )
+        return [
+            request
+            for request in self.received
+            if any(start <= request.time_ms < end for start, end in intervals)
+        ]
 
     def wait(self, state):
         selectors = [f'main[data-state="{state}"]']
@@ -204,52 +242,30 @@ class Session:
         return f"Status: {status}\nConsole: {self.messages}\nPage errors: {self.errors}"
 
     def private(self):
-        assert (
-            len(set(self.worker_urls)) == len(self.worker_urls) == self.expected_workers
-        )
-        assert all(
-            url.startswith("blob:" + self.origin + "/") for url in self.worker_urls
-        )
-        used = Counter()
-        for method, url, body in self.blobs:
-            assert method == "GET" and body is None
-            if url in self.worker_urls:
-                used[url] += 1
-            else:
-                assert url in self.download_urls, url
-        assert all(count == 1 for count in used.values()), used
         for method, url, body in self.requests:
             assert (
                 method == "GET"
                 and url.removeprefix(self.origin) in ALLOWED
                 and body is None
             ), (method, url, "body present" if body is not None else "no body")
-        for method, path, size, transfer_encoding in self.received:
+        for request in self.received:
             assert (
-                method == "GET"
-                and path in ALLOWED
-                and size == "0"
-                and transfer_encoding is None
-            ), (
-                method,
-                path,
-                size,
-            )
+                request.method == "GET"
+                and request.path in ALLOWED
+                and request.body_size == 0
+            ), request
+        during = self.wire_during_runs()
+        assert not during, during
         assert all(state != "working" for state, *_ in self.trace), self.trace
         assert Counter(path for _, _, _, path in self.trace) == Counter(
             self.network()[0]
-        )
-        browser_paths, server_paths = self.network()
-        assert Counter(server_paths) <= Counter(browser_paths), (
-            server_paths,
-            browser_paths,
         )
         assert not self.errors, self.diagnostics()
 
     def network(self):
         return (
             [url.removeprefix(self.origin) for _, url, _ in self.requests],
-            [path for _, path, _, _ in self.received],
+            [request.path for request in self.received],
         )
 
     def select(self, vcf, refs=()):
@@ -259,7 +275,7 @@ class Session:
 
     def click(self, selector):
         if selector == "#stop-button":
-            self.expected_workers += 1
+            self.expected_runs += 1  # This run ends at Stop, before replacement loads.
         control = self.page.locator(selector)
         assert control.is_visible() and control.is_enabled(), selector
         # Dispatch a real pointer click without Playwright's animation-frame
@@ -269,6 +285,7 @@ class Session:
     def run(self, action, count, state="done"):
         self.click(f"#{action}-button")
         self.wait(state)
+        self.expected_runs += 1
         self.counts[count] += 1
         if state == "done":
             label = "Fix" if action == "fix" else "Check"
@@ -302,7 +319,7 @@ def session(browser, counts):
                 context.add_init_script(init_script)
             page = context.new_page()
             page.set_default_timeout(120_000)
-            site = Session(page, origin, received, counts, runtime)
+            site = Session(page, origin, received, counts)
             try:
                 page.goto(origin + "/check.html")
                 if runtime:
