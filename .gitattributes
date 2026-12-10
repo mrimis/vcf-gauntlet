@@ -1,9 +1,12 @@
 corpus/** -text
 corpus/defects/VG008-crlf-line-endings.vcf whitespace=cr-at-eol
 tools/operations.toml text eol=lf
+tools/scripts/roundtrip_vcfr.R text eol=lf
+tools/scripts/read_allel.py text eol=lf
 tools/repairs.toml text eol=lf
 results/** -text
 results/conda-packages.txt -whitespace
+results/conda-packages-r.txt -whitespace
 docs/RESULTS.md text eol=lf
 docs/SUMMARY.md text eol=lf
 .zenodo.json text eol=lf

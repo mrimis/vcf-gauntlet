@@ -253,15 +253,35 @@ def test_wide_titles_at_word_boundary_and_collision():
         render_overview(matrix, tuple(entries))
 
 
-@pytest.mark.parametrize(("compact", "count"), [(False, 100), (True, 20)])
-def test_overview_rejects_operations_that_do_not_fit(compact, count):
-    ops = {f"op-{i}": "tool" for i in range(count)}
-    matrix = Results(
+def single_file_matrix(ops):
+    return Results(
         rows={("base.vcf", op): {"status": "exit0", "output": "none"} for op in ops},
         files={"base.vcf": None},
-        versions={"tool": "1"},
+        versions={tool: "1" for tool in ops.values()},
         operation_tools=ops,
     )
+
+
+@pytest.mark.parametrize(("count", "width"), [(14, 15), (15, 14), (16, 13), (17, 12)])
+def test_compact_columns_use_the_largest_width_that_fits(count, width):
+    ops = {f"op-{i}": f"tool-{i % 11}" for i in range(count)}
+    matrix = single_file_matrix(ops)
+    svg = ET.fromstring(render_overview(matrix, (), compact=True))
+    header = svg.find("s:g", NS)
+    assert {node.text for node in header.findall("s:text", NS)} == set(ops)
+    assert int(header.get("font-size")) == min(width - 1, 12)
+
+    cells = svg.findall(".//s:g[@data-operation]/s:rect", NS)
+    assert len(cells) == count
+    # Each cell has one unit of background between its fill and the next column.
+    assert {int(cell.get("width")) + 1 for cell in cells} == {width}
+    grid_end = int(cells[-1].get("x")) + width
+    assert grid_end <= 340
+
+
+@pytest.mark.parametrize(("compact", "count"), [(False, 100), (True, 23)])
+def test_overview_rejects_operations_that_do_not_fit(compact, count):
+    matrix = single_file_matrix({f"op-{i}": "tool" for i in range(count)})
     with pytest.raises(ValueError, match="Too many operations"):
         render_overview(matrix, (), compact=compact)
 

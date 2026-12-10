@@ -251,7 +251,7 @@ def test_self_check_names_operation_on_volatile_diagnostic(tmp_path, capsys):
     assert observe(ops, corpus, tmp_path / "second") == 0
 
 
-def test_check_detects_changed_observation_and_ignores_package_list(tmp_path):
+def test_check_detects_changed_observation_and_ignores_package_lists(tmp_path):
     corpus = sample_corpus(tmp_path)
     ops = tmp_path / "operations.toml"
     ops.write_text(
@@ -259,9 +259,8 @@ def test_check_detects_changed_observation_and_ignores_package_list(tmp_path):
     )
     committed = tmp_path / "committed"
     assert observe(ops, corpus, committed) == 0
-    (committed / "conda-packages.txt").write_bytes(
-        b"package details from another machine\n"
-    )
+    for name in ("conda-packages.txt", "conda-packages-r.txt"):
+        (committed / name).write_bytes(b"package details from another machine\n")
     assert observe(ops, corpus, tmp_path / "reproduced", "--check", committed) == 0
     (row,) = observations(committed)
     row["warned"] = True
@@ -493,10 +492,13 @@ def test_hosted_job_records_once_then_compares_fresh_files(tmp_path, monkeypatch
     tools = tmp_path / "tools"
     tools.mkdir()
     counter = tmp_path / "counter"
+    r_prefix = tmp_path / "R environment"
+    (r_prefix / "bin").mkdir(parents=True)
     (tools / "operations.toml").write_text(
         operation(
             "count",
             [step("volatile", counter)],
+            env="r",
             drop_lines=["^run number "],
         ),
         encoding="utf-8",
@@ -514,18 +516,29 @@ def test_hosted_job_records_once_then_compares_fresh_files(tmp_path, monkeypatch
         encoding="utf-8",
     )
     monkeypatch.chdir(tmp_path)
-    command = next(
-        line.strip().removeprefix("run: ")
+    (command,) = [
+        line.strip()
         for line in run_step.splitlines()
-        if line.strip().startswith("run: ")
-    )
+        if "vcf-gauntlet observe " in line
+    ]
     executable, *args = shlex.split(command)
     assert (
         executable == "vcf-gauntlet"
         and "--require-clean-exit0" in args
         and "--check" not in args
     )
-    assert main([arg.replace("$RUNNER_TEMP", str(tmp_path)) for arg in args]) == 0
+    assert args[args.index("--env") + 1] == "r=$r_prefix"
+    assert (
+        main(
+            [
+                arg.replace("$RUNNER_TEMP", str(tmp_path)).replace(
+                    "$r_prefix", str(r_prefix)
+                )
+                for arg in args
+            ]
+        )
+        == 0
+    )
     assert (
         counter.read_text(encoding="utf-8")
         == repair_counter.read_text(encoding="utf-8")

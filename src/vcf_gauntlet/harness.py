@@ -3,7 +3,10 @@
 import hashlib
 import json
 import math
+import os
+import shutil
 import subprocess
+from collections.abc import Sequence
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
@@ -11,7 +14,50 @@ from tempfile import TemporaryDirectory
 
 from . import __version__
 from .compare import compare_output
-from .operations import Operation, Repair, parse_operations, parse_repairs
+from .operations import ENV_NAME, Operation, Repair, parse_operations, parse_repairs
+
+
+class EnvironmentOptionError(ValueError):
+    """A named tool environment is missing or misconfigured."""
+
+
+def _tool_environments(
+    options: Sequence[str], operations: tuple[Operation, ...]
+) -> dict[str, dict[str, str]]:
+    required = {op.env for op in operations if op.env is not None}
+    environments: dict[str, dict[str, str]] = {}
+    for value in options:
+        name, _, folder = value.partition("=")
+        if not name or not folder:
+            raise EnvironmentOptionError(
+                "--env requires NAME=FOLDER with both parts nonempty"
+            )
+        if not ENV_NAME.fullmatch(name):
+            raise EnvironmentOptionError(f"invalid --env name {name!r}")
+        if name in environments:
+            raise EnvironmentOptionError(f"duplicate --env name {name!r}")
+        if name not in required:
+            raise EnvironmentOptionError(
+                f"--env {name!r} is unused by the operations and repairs"
+            )
+        bin_dir = (Path(folder) / "bin").absolute()
+        if not bin_dir.is_dir():
+            raise EnvironmentOptionError(
+                f"--env {name!r} requires a bin directory at {str(bin_dir)!r}"
+            )
+        path = os.pathsep.join([str(bin_dir), *os.get_exec_path()])
+        environments[name] = {**os.environ, "PATH": path}
+    missing = sorted(required.difference(environments))
+    if missing:
+        raise EnvironmentOptionError(f"missing --env for: {', '.join(missing)}")
+    return environments
+
+
+def _executable(command: str, env: dict[str, str] | None) -> str | None:
+    # Windows searches the parent's PATH when launching a child, even with env set.
+    if os.name == "nt" and env is not None and not os.path.dirname(command):
+        return shutil.which(command, path=env["PATH"])
+    return None
 
 
 @dataclass(frozen=True)
@@ -65,10 +111,13 @@ def _inputs(corpus: Path) -> Corpus:
     return Corpus(base, tuple(files[name] for name in sorted(files)), support)
 
 
-def _version(operation: Operation, tools: Path) -> str:
+def _version(operation: Operation, tools: Path, env: dict[str, str] | None) -> str:
+    args = [arg.replace("{tools}", str(tools)) for arg in operation.version_command]
     try:
         completed = subprocess.run(
-            [arg.replace("{tools}", str(tools)) for arg in operation.version_command],
+            args,
+            env=env,
+            executable=_executable(args[0], env),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -164,6 +213,7 @@ def _run(
     tools: Path,
     timeout: float,
     repair: Repair | None,
+    env: dict[str, str] | None,
 ) -> tuple[dict[str, object], bytes | None]:
     (workdir / "input.vcf").write_bytes(case.data)
     for name, data in corpus.support.items():
@@ -187,6 +237,8 @@ def _run(
             try:
                 completed = subprocess.run(
                     args,
+                    env=env,
+                    executable=_executable(args[0], env),
                     cwd=workdir,
                     stdin=subprocess.DEVNULL,
                     stdout=destination if destination is not None else subprocess.PIPE,
@@ -303,6 +355,7 @@ def _collect(
     tools: Path,
     timeout: float,
     require_clean_exit0: bool,
+    environments: dict[str, dict[str, str]],
 ) -> tuple[list[dict[str, object]], dict[str, str]]:
     versions: dict[str, str] = {}
     rows: list[dict[str, object]] = []
@@ -324,9 +377,10 @@ def _collect(
             repair = None
             operation = definition
             cases = inputs.others
+        env = environments[operation.env] if operation.env is not None else None
         first_version, second_version = (
-            _version(operation, tools),
-            _version(operation, tools),
+            _version(operation, tools, env),
+            _version(operation, tools, env),
         )
         if first_version != second_version:
             raise ValueError(
@@ -351,6 +405,7 @@ def _collect(
                         tools,
                         timeout,
                         repair,
+                        env,
                     )
                     pair.append(row)
                     if case is inputs.base and repair is None:
@@ -394,6 +449,7 @@ def observe(
     require_clean_exit0: bool = False,
     *,
     repairs_file: Path | None = None,
+    env_options: Sequence[str] = (),
 ) -> None:
     """Write sorted observations after both runs agree, then check any supplied baseline."""
     if not math.isfinite(timeout) or timeout <= 0:
@@ -403,10 +459,15 @@ def observe(
     source = operations.read_bytes()
     plan = parse_operations(source)
     tools = operations.parent.resolve()
-    inputs = _inputs(corpus)
     repair_source = repairs_file.read_bytes() if repairs_file is not None else None
     repairs = parse_repairs(repair_source) if repair_source is not None else ()
-    rows, versions = _collect(plan, inputs, tools, timeout, require_clean_exit0)
+    environments = _tool_environments(
+        env_options, plan + tuple(r.operation for r in repairs)
+    )
+    inputs = _inputs(corpus)
+    rows, versions = _collect(
+        plan, inputs, tools, timeout, require_clean_exit0, environments
+    )
     environment: dict[str, object] = {
         "harness_version": __version__,
         "operations_sha256": hashlib.sha256(source).hexdigest(),
@@ -416,7 +477,12 @@ def observe(
     repair_rows: list[dict[str, object]] = []
     if repairs_file is not None and repair_source is not None:
         repair_rows, repair_versions = _collect(
-            repairs, inputs, repairs_file.parent.resolve(), timeout, require_clean_exit0
+            repairs,
+            inputs,
+            repairs_file.parent.resolve(),
+            timeout,
+            require_clean_exit0,
+            environments,
         )
         outputs["repairs.jsonl"] = _json_lines(repair_rows, "repair")
         environment["repairs_sha256"] = hashlib.sha256(repair_source).hexdigest()

@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 from .catalogue import bundled_catalogue
 
+ENV_NAME = re.compile(r"[a-z0-9-]+")
+
 
 @dataclass(frozen=True)
 class Step:
@@ -33,6 +35,7 @@ class Operation:
     drop_lines: tuple[re.Pattern[str], ...]
     substitutions: tuple[tuple[re.Pattern[str], str], ...]
     warning_pattern: re.Pattern[str]
+    env: str | None = None
 
 
 @dataclass(frozen=True)
@@ -97,6 +100,7 @@ def _operation(fields: dict[str, object]) -> Operation:
     known = {
         "id",
         "tool",
+        "env",
         "version_command",
         "version_pattern",
         "steps",
@@ -111,6 +115,11 @@ def _operation(fields: dict[str, object]) -> Operation:
     unknown = fields.keys() - known
     if unknown:
         raise ValueError(f"unknown operation fields: {sorted(unknown)}")
+    env = fields.get("env")
+    if env is not None and (not isinstance(env, str) or not ENV_NAME.fullmatch(env)):
+        raise ValueError(
+            "env must be a name made of lower-case letters, digits and hyphens"
+        )
     steps = fields.get("steps")
     if not isinstance(steps, list) or not steps:
         raise ValueError("steps must be a nonempty list")
@@ -125,6 +134,7 @@ def _operation(fields: dict[str, object]) -> Operation:
     return Operation(
         id=_string(fields.get("id"), "id"),
         tool=_string(fields.get("tool"), "tool"),
+        env=env,
         version_command=_args(fields.get("version_command"), "version_command"),
         version_pattern=re.compile(
             _string(fields["version_pattern"], "version_pattern")

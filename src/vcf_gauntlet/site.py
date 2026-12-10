@@ -481,13 +481,16 @@ def _defect(
     )
     body.append(_file_repairs(entry, filename, pairs))
     body.append(_changes(base, contents))
-    body.append(_observations(filename, matrix))
+    input_count = sum(
+        1 for line in contents.splitlines() if line and not line.startswith(b"#")
+    )
+    body.append(_observations(filename, matrix, input_count))
     return _page(
         f"{entry.id} · {entry.title}", entry.summary, "".join(body), nested=True
     )
 
 
-def _observations(filename: str, matrix: Results) -> str:
+def _observations(filename: str, matrix: Results, input_count: int) -> str:
     body = ['<section id="observations"><h2>Observations</h2>']
     for op in matrix.operation_tools:
         row = matrix.rows[filename, op]
@@ -499,8 +502,15 @@ def _observations(filename: str, matrix: Results) -> str:
             f"<div><dt>Status</dt><dd>{_badge(row['status'], row['status'])}</dd></div>"
             f"<div><dt>Exit code</dt><dd>{escape(str(row['exit_code']) if row['exit_code'] is not None else 'None')}</dd></div>"
             f"<div><dt>Output class</dt><dd>{_badge(row['output'], row['output'])}</dd></div>"
-            f"<div><dt>Warned</dt><dd>{'yes' if row['warned'] else 'no'}</dd></div></dl>"
+            f"<div><dt>Warned</dt><dd>{'yes' if row['warned'] else 'no'}</dd></div>"
         )
+        detail = row["output_detail"]
+        if detail is not None and "record_count" in detail:
+            body.append(
+                f"<div><dt>Records</dt><dd>{input_count} in the input, "
+                f"{escape(str(detail['record_count']))} in the output</dd></div>"
+            )
+        body.append("</dl>")
         for label, key in (
             ("Stderr tail", "stderr_tail"),
             ("Report head", "report_head"),
@@ -543,7 +553,7 @@ def _base(headers: list[str], counts: dict[str, int], matrix: Results) -> str:
         f'<dl id="counts" class="counts base-counts">{metrics}</dl>'
         f'<section id="header"><h2>VCF header</h2><pre><code>{header_text}</code></pre></section>'
         f'<section><h2>Downloads</h2><ul class="file-list">{files}</ul></section>'
-        + _observations("base.vcf", matrix),
+        + _observations("base.vcf", matrix, counts["records"]),
     )
 
 

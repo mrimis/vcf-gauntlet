@@ -133,21 +133,25 @@ def _wide_columns(
 
 def _compact_columns(
     groups: dict[str, list[str]], grid_left: int
-) -> dict[str, tuple[int, int]]:
-    """Give each operation a 14-unit cell and leave extra room between tools."""
+) -> tuple[dict[str, tuple[int, int]], int]:
+    """Fit equal-width columns with a five-unit gap between tools."""
+    gap = 5
+    available = _COMPACT_WIDTH - _COMPACT_MARGIN - grid_left - gap * (len(groups) - 1)
+    width = min(15, available // sum(map(len, groups.values())))
+    if width < 12:
+        raise ValueError(
+            "Too many operations to fit legible cells in the compact overview"
+        )
+
     columns: dict[str, tuple[int, int]] = {}
     x = grid_left
     for operations in groups.values():
         if columns:
-            x += 5
+            x += gap
         for operation in operations:
-            columns[operation] = x, x + 15
-            x += 15
-    if x > _COMPACT_WIDTH - _COMPACT_MARGIN:
-        raise ValueError(
-            "Too many operations to fit legible cells in the compact overview"
-        )
-    return columns
+            columns[operation] = x, x + width
+            x += width
+    return columns, width
 
 
 def _headers(
@@ -159,7 +163,8 @@ def _headers(
     }
     header = SubElement(svg, "g", {"font-family": _MONO, "font-size": "12"})
     if compact:
-        columns = _compact_columns(groups, grid_left)
+        columns, width = _compact_columns(groups, grid_left)
+        header.set("font-size", str(min(12, width - 1)))
         bracket = 71
     else:
         columns, bracket = _wide_columns(header, groups, grid_left, rule)
