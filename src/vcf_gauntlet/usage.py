@@ -15,7 +15,7 @@ _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
 
 CHECK_VCF_COMMANDS = (
-    f'python -m pip install "vcf-gauntlet @ git+{_REPO}@main"\n'
+    f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
     "vcf-gauntlet check my.vcf.gz\n"
     "vcf-gauntlet check my.vcf.gz --reference genome.fa\n"
 )
@@ -229,7 +229,7 @@ def _render(
         "The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect."
     )
     guide.paragraph(
-        "Until the next release the checker installs from the main branch. It needs Python 3.11 or newer and Git."
+        "The install line names the latest release. It needs Python 3.11 or newer and Git."
     )
     guide.listing(CHECK_VCF_COMMANDS, "sh")
     guide.paragraph(

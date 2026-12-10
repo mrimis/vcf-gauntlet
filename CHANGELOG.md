@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-## 0.2.0
+## 0.2.0 · 2026-12-10
 
 The checker, the fixer, the recorded repairs and the page that runs the checker and the fixer in the browser.
+Archived at https://doi.org/10.5281/zenodo.25067645.
 
 - Gave the five result groups stronger fills in the overview picture and in the result tables, with a tested contrast ratio of at least 7 for the letters.
 - The README and the guide now cite the DOI that stands for all releases, as the reports of the checker and the fixer do.

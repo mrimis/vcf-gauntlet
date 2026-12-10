@@ -6,10 +6,10 @@ You can run the check in your browser, with nothing to install. [Check your VCF 
 
 The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect.
 
-Until the next release the checker installs from the main branch. It needs Python 3.11 or newer and Git.
+The install line names the latest release. It needs Python 3.11 or newer and Git.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0"
 vcf-gauntlet check my.vcf.gz
 vcf-gauntlet check my.vcf.gz --reference genome.fa
 ```
@@ -149,7 +149,7 @@ What the fixer does for each defect:
 To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.1.0"
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0"
 vcf-gauntlet build --out corpus
 vcf-gauntlet verify corpus
 ```
@@ -157,12 +157,12 @@ vcf-gauntlet verify corpus
 To get a checkout with the generated files already in its corpus folder, clone the release tag.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/mrimis/vcf-gauntlet.git
+git clone --branch v0.2.0 --depth 1 https://github.com/mrimis/vcf-gauntlet.git
 cd vcf-gauntlet
 python -m pip install -e .
 ```
 
-[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.1.0.
+[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.2.0.
 
 ## Check what you got
 
@@ -354,7 +354,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.1.0" pytest
+      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0" pytest
       - run: vcf-gauntlet build --out vcf-gauntlet-corpus
       - run: vcf-gauntlet verify vcf-gauntlet-corpus
       - run: python -m pytest -q test_with_vcf_gauntlet.py
@@ -475,6 +475,6 @@ The record comparison values are `identical`, `equivalent`, `core` and `differen
 
 ## Pin a release and cite it
 
-Pin v0.1.0 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
+Pin v0.2.0 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
 
 Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.2.0. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)

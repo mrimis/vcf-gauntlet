@@ -15,7 +15,7 @@ Try it in the browser, with nothing to install: [Check your VCF](https://mrimis.
 Give the checker a VCF file. It looks for the defects of the catalogue, shows what it saw in your file, and shows what the recorded tools did with the test file that has the same defect.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0"
 vcf-gauntlet check my.vcf.gz
 vcf-gauntlet check my.vcf.gz --reference genome.fa
 ```

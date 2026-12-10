@@ -32,6 +32,7 @@ Version 0.2.0 adds the checker, the fixer, the recorded repairs and the page tha
 - [x] Build a site preview for each pull request and configure deployment to GitHub Pages on pushes to main.
 - [x] Publish the website.
 - [x] Publish release 0.1.0 with a DOI.
+- [x] Publish release 0.2.0 with a DOI.
 - [x] Check a user's own VCF for the catalogued defects.
 - [x] Check and fix a VCF in the browser.
 - [x] Repair a user's own VCF where a repair changes no position, allele or genotype.

@@ -7,7 +7,9 @@ import tomllib
 import pytest
 from test_site import CORPUS, FIXABLE, ROOT, build, observations, page_at
 
+from vcf_gauntlet import LATEST_RELEASE
 from vcf_gauntlet.cli import main
+from vcf_gauntlet.usage import CHECK_VCF_COMMANDS
 
 
 @pytest.fixture(scope="module")
@@ -271,7 +273,9 @@ def test_readme_purpose_and_links(copy, checker, fixer):
     assert before.endswith("](docs/overview.svg)\n\n")
     first, code, last = check.strip().split("\n\n")
     assert first == reviewed[2]
-    assert code.splitlines()[1:-1] == checker["C2"][3:6]
+    install = CHECK_VCF_COMMANDS.splitlines()[0]
+    assert install.endswith(f'@{LATEST_RELEASE}"')
+    assert code.splitlines()[1:-1] == [install, *checker["C2"][4:6]]
     assert last == reviewed[4] + " [Usage guide](docs/USAGE.md)"
     first, code, last = fix.strip().split("\n\n")
     assert first == fixer["C3"][2]
@@ -312,7 +316,9 @@ def test_checker_in_guide_and_front_page(site, front, checker, capsys):
     href = front.find("section[@id='check']/p/a[@href='use.html#check-your-own-vcf']")
     assert text(href) == "The whole report and all options"
     assert href.get("href") == f"use.html#{section.get('id')}"
-    guide_text = checker["C2"]
+    guide_text = checker["C2"].copy()
+    guide_text[1] = reviewed_sections(19)["C1"][0]
+    guide_text[3] = CHECK_VCF_COMMANDS.splitlines()[0]
     assert section.findtext("h2") == "Check your own VCF"
     browser_text = "You can run the check in your browser, with nothing to install."
     label = "Check your VCF in the browser"
