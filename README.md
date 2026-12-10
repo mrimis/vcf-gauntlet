@@ -80,10 +80,6 @@ Define an operation with its version command and arguments in `tools/operations.
 
 The reference is a synthetic mini-genome with human-like contig names. There are three samples and one clean base. Each cell is one command on one file with one tool version. An exit status or an output comparison is an observation and not a verdict on a tool. A tool with built-in knowledge of the human genome may treat these synthetic coordinates in a special way.
 
-## How it was built
-
-The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.
-
 ## Related work
 
 Acidbio tested BED interoperability by running real tools on a shared collection of inputs and recording their responses. vcf-gauntlet follows this approach for VCF and plans to add output-correctness checks. [Niu et al., 2022 (PMC9237710)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9237710/) · [Roadmap](docs/ROADMAP.md)

@@ -634,7 +634,7 @@ def test_base_header_downloads_and_counts(website):
     } <= downloads
 
 
-def test_project_links_and_build_credit(website):
+def test_project_links(website):
     index = page_at(website, "index.html")
     intro = index.find(".//div[@class='intro']")
     assert [(a.text, a.get("href")) for a in intro.iter("a")] == [
@@ -646,17 +646,6 @@ def test_project_links_and_build_credit(website):
         ("Source on GitHub", "https://github.com/mrimis/vcf-gauntlet"),
         ("How to cite", "about.html#citation"),
     ]
-    about = page_at(website, "about.html")
-    section = about.find(".//*[@id='how-built']")
-    assert section.findtext("h2") == "How it was built"
-    paragraph = (
-        (ROOT / "README.md")
-        .read_text(encoding="utf-8")
-        .split("## How it was built\n", 1)[1]
-        .strip()
-        .split("\n\n", 1)[0]
-    )
-    assert "".join(section.find("p").itertext()) == paragraph
 
 
 def test_concept_doi_in_citation_metadata_readme_and_site(website):

@@ -22,29 +22,24 @@ def front(site):
     return page_at(site, "index.html").find(".//main")
 
 
-def reviewed_sections(task):
-    # The archived prompt provides the independent, approved wording.
-    prompt = (ROOT / f"docs/prompts/task-{task}.md").read_text(encoding="utf-8")
-    return {
-        block.split(".", 1)[0]: block.splitlines()[1:]
-        for block in prompt.split("\n\n")
-        if re.match(r"^[AC]\d+\.", block)
-    }
+def reviewed_wording(part):
+    # Keep the approved wording independent of the page generator.
+    return json.loads((ROOT / "tests/data/reviewed-wording.json").read_bytes())[part]
 
 
 @pytest.fixture(scope="module")
 def copy():
-    return reviewed_sections(13)
+    return reviewed_wording("front-page")
 
 
 @pytest.fixture(scope="module")
 def checker():
-    return reviewed_sections(14)
+    return reviewed_wording("checker")
 
 
 @pytest.fixture(scope="module")
 def fixer():
-    return reviewed_sections(15)
+    return reviewed_wording("fixer")
 
 
 def text(node):
@@ -317,7 +312,7 @@ def test_checker_in_guide_and_front_page(site, front, checker, capsys):
     assert text(href) == "The whole report and all options"
     assert href.get("href") == f"use.html#{section.get('id')}"
     guide_text = checker["C2"].copy()
-    guide_text[1] = reviewed_sections(19)["C1"][0]
+    guide_text[1] = reviewed_wording("install")["C1"][0]
     guide_text[3] = CHECK_VCF_COMMANDS.splitlines()[0]
     assert section.findtext("h2") == "Check your own VCF"
     browser_text = "You can run the check in your browser, with nothing to install."
