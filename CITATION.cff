@@ -3,6 +3,8 @@ message: "Please cite this dataset when you use the vcf-gauntlet corpus."
 type: dataset
 title: "vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour"
 version: 0.1.0
+doi: 10.5281/zenodo.25027971
+date-released: 2026-12-10
 authors:
   - family-names: Mishra
     given-names: Mrinal

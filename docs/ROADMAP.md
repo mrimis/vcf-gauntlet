@@ -1,6 +1,6 @@
-Version 0.1.0 is the first public release.
-
 # Roadmap
+
+Version 0.1.0 is the first public release.
 
 ## Corpus and catalogue
 
@@ -25,6 +25,7 @@ Version 0.1.0 is the first public release.
 - [x] Generate an offline site with a summary by defect, results by tool, defect pages and VCF downloads.
 - [x] Build a site preview for each pull request and configure deployment to GitHub Pages on pushes to main.
 - [x] Publish the website.
+- [x] Publish release 0.1.0 with a DOI.
 - [ ] Expand the catalogue to 60 defects.
 - [ ] Expand from nine configured tools to 12.
 - [ ] Schedule re-runs.

@@ -1,5 +1,7 @@
 # vcf-gauntlet
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25027971.svg)](https://doi.org/10.5281/zenodo.25027971)
+
 vcf-gauntlet is a public corpus of small Variant Call Format (VCF) files with known defects and a table of how real tools react to each one. The catalogue describes each change to a clean VCF, and the harness runs the same operations on the clean file and its variants.
 
 [20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
@@ -45,7 +47,7 @@ The samtools/hts-specs repository includes syntax tests for VCF. In December 202
 
 ## How to cite
 
-Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.1.0. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
+Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.1.0. Zenodo. https://doi.org/10.5281/zenodo.25027972. Each release has its own DOI, and https://doi.org/10.5281/zenodo.25027971 always resolves to the latest release. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
 
 ## Licences
 
