@@ -1,4 +1,4 @@
-"""Render an offline, text-only website from the catalogue, corpus and observations."""
+"""Render an offline website from the catalogue, corpus and observations."""
 
 import difflib
 from html import escape
@@ -9,6 +9,8 @@ from . import CONCEPT_DOI, __version__
 from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import Defect, bundled_catalogue
 from .manifest import BASE_PATHS, MANIFEST_PATH
+from .messages import render_messages
+from .overview import render_overview
 from .results import (
     CORE_DESCRIPTION,
     GROUP_LABELS,
@@ -140,8 +142,11 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
     body = [
         f"""<div class="intro"><h1>VCF compatibility corpus</h1>
 <p>{escape(_PITCH)}</p>
-<p class="entry-links"><a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a> <a href="use.html">Use it in your tests</a></p></div>
+<p class="entry-links"><a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a> <a href="use.html">Use it in your tests</a> <a href="messages.html">Find by message</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>
+<figure class="overview-figure"><div class="overview-box" role="region" aria-label="Scrollable results overview" tabindex="0">
+{render_overview(matrix, entries, inline=True)}</div>
+<figcaption>The tables below hold the same data.</figcaption></figure>
 <section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>"""
     ]
     rows = []
@@ -441,6 +446,11 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
             "Use the corpus",
             "Get the corpus, use it in your own tests and read the published observations.",
             render_usage_html(),
+        ),
+        "messages.html": _page(
+            "Find by message",
+            "Look up a recorded tool message and open the observations that printed it.",
+            render_messages(matrix, entries, _badge),
         ),
         "operations.html": _operations(matrix),
         "about.html": _about(),

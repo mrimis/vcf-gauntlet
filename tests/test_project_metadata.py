@@ -28,8 +28,17 @@ def test_published_counts_match_catalogue_and_observations(document):
         "observations": len(observations),
     }
     overview = (ROOT / document).read_text(encoding="utf-8").split("\n## ", 1)[0]
-    for label, count in counts.items():
-        assert re.findall(rf"\b(\d+) {label}\b", overview) == [str(count)], label
+    sections = [overview]
+    if document == "README.md":
+        count_line, alt_text = re.search(
+            r"^(\[.*? observations\]\(docs/RESULTS\.md\))\n\n!\[([^\]]+)\]\(docs/overview\.svg\)$",
+            overview,
+            re.M,
+        ).groups()
+        sections = [count_line, alt_text]
+    for section in sections:
+        for label, count in counts.items():
+            assert re.findall(rf"\b(\d+) {label}\b", section) == [str(count)], label
 
 
 def test_citation_version_matches_package():

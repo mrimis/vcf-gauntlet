@@ -214,6 +214,10 @@ def _render(html: bool) -> str:
     example("github-actions.yml", "yaml")
 
     guide.section("Read the published observations")
+    messages = guide.link("message index", _SITE + "messages.html", "messages.html")
+    guide.paragraph(
+        f"Use the {messages} to find every observation that printed a particular line."
+    )
     for filename, meaning in (
         (
             "catalogue.json",

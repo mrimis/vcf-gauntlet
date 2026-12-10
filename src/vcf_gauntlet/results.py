@@ -35,13 +35,14 @@ LEGEND = (
     ("timeout", "A step exceeded its time limit."),
     ("(w)", "A kept stderr or report line matched the operation’s warning pattern."),
 )
-GROUP_LABELS = (
-    "Non-zero exit",
-    "Same as input",
-    "Clean base",
-    "Other output",
-    "Exit zero without VCF output",
-)
+GROUP_TITLES = {
+    "nonzero": "Non-zero exit",
+    "same": "Same as input",
+    "base": "Clean base",
+    "other": "Other output",
+    "none": "Exit zero without VCF output",
+}
+GROUP_LABELS = tuple(GROUP_TITLES.values())
 GROUP_DESCRIPTION = (
     "Each row counts operations on one defect file. Non-zero exit includes nonzero exits, "
     "signals and timeouts. Other output includes as clean run, input variants, clean variants and differs."
@@ -167,10 +168,21 @@ def write_results(directory: Path, out: Path) -> None:
 Counts = tuple[int, int, int, int, int]
 
 
-def summary_rows(
+def summary_group(row: dict[str, object]) -> str:
+    """Return the outcome group shared by the summary table and the overview."""
+    if row["status"] != "exit0":
+        return "nonzero"
+    return {
+        "equals_input": "same",
+        "equals_base": "base",
+        "none": "none",
+    }.get(str(row["output"]), "other")
+
+
+def defect_files(
     matrix: Results, entries: tuple[Defect, ...]
-) -> list[tuple[Defect, Counts]]:
-    """Match the catalogue to observed files, and count each operation once per defect."""
+) -> list[tuple[Defect, str]]:
+    """Match each catalogue entry to its observed file in stable ID order."""
     by_id: dict[str, str] = {}
     for file, defect_id in matrix.files.items():
         if defect_id is None:
@@ -187,28 +199,33 @@ def summary_rows(
             f"unknown defect IDs {sorted(by_id.keys() - defined)}"
         )
 
+    return [
+        (entry, by_id[entry.id])
+        for entry in sorted(entries, key=lambda item: int(item.id[2:]))
+    ]
+
+
+def summary_rows(
+    matrix: Results, entries: tuple[Defect, ...]
+) -> list[tuple[Defect, Counts]]:
+    """Count each operation on each defect once."""
     summary: list[tuple[Defect, Counts]] = []
-    for entry in sorted(entries, key=lambda item: int(item.id[2:])):
-        observations = (
-            matrix.rows[by_id[entry.id], op] for op in matrix.operation_tools
+    for entry, file in defect_files(matrix, entries):
+        counts = Counter(
+            summary_group(matrix.rows[file, op]) for op in matrix.operation_tools
         )
-        outputs = Counter(
-            row["output"] for row in observations if row["status"] == "exit0"
+        summary.append(
+            (
+                entry,
+                (
+                    counts["nonzero"],
+                    counts["same"],
+                    counts["base"],
+                    counts["other"],
+                    counts["none"],
+                ),
+            )
         )
-        same, base, no_vcf = (
-            outputs["equals_input"],
-            outputs["equals_base"],
-            outputs["none"],
-        )
-        successful = outputs.total()
-        counts = (
-            len(matrix.operation_tools) - successful,
-            same,
-            base,
-            successful - same - base - no_vcf,
-            no_vcf,
-        )
-        summary.append((entry, counts))
     return summary
 
 

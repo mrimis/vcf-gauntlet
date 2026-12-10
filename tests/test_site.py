@@ -242,6 +242,7 @@ def test_offline_links_navigation_and_resources(website):
             "about.html",
             "base.html",
             "use.html",
+            "messages.html",
         )
     } | {website / "defects" / f"{entry.id}.html" for entry in bundled_catalogue()}
     (css,) = website.rglob("*.css")
@@ -578,6 +579,7 @@ def test_project_links_and_build_credit(website):
         "Source on GitHub": "https://github.com/mrimis/vcf-gauntlet",
         "How to cite": "about.html#citation",
         "Use it in your tests": "use.html",
+        "Find by message": "messages.html",
     }
     about = page_at(website, "about.html")
     section = about.find(".//*[@id='how-built']")
@@ -603,3 +605,52 @@ def test_concept_doi_in_citation_metadata_readme_and_site(website):
     about = page_at(website, "about.html").find(".//section[@id='citation']")
     assert f"Version {__version__}." in "".join(about.itertext())
     assert any(a.get("href") == url and a.text == url for a in about.iter("a"))
+
+
+def test_index_picture_precedes_the_summary(website):
+    page = page_at(website, "index.html")
+    main = page.find(".//main")
+    figure = main.find("figure")
+    assert list(main).index(figure) < list(main).index(
+        main.find("section[@id='defects']")
+    )
+    assert figure.findtext("figcaption") == "The tables below hold the same data."
+    container = figure.find("div")
+    assert container.get("tabindex") == "0"
+    svg = container.find("svg")
+    assert svg.get("role") == "img"
+    accessible_ids = (
+        svg.get("aria-labelledby", "") + " " + svg.get("aria-describedby", "")
+    ).split()
+    for tag in ("title", "desc"):
+        label = svg.find(tag)
+        assert label.text and label.get("id") in accessible_ids
+
+
+def test_message_page_upgrade_preserves_an_unrelated_file(website, tmp_path):
+    site = tmp_path / "old"
+    shutil.copytree(website, site)
+    index = site / "index.html"
+    link = b' <a href="messages.html">Find by message</a>'
+    assert link in index.read_bytes()
+    index.write_bytes(index.read_bytes().replace(link, b""))
+    message = site / "messages.html"
+    message.write_bytes(b"unrelated notes")
+    previous = snapshot(site)
+    assert (
+        main(
+            [
+                "site",
+                "--results",
+                str(RESULTS),
+                "--corpus",
+                str(CORPUS),
+                "--out",
+                str(site),
+            ]
+        )
+        != 0
+    )
+    assert snapshot(site) == previous
+    message.unlink()
+    assert snapshot(build(site)) == snapshot(website)

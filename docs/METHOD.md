@@ -54,6 +54,17 @@ With `--require-clean-exit0`, the run log also lists the distinct CHROM values f
 
 The machine-readable results retain the input hash, command templates and version lines alongside each observation. The environment file identifies the harness version and operations-file hash. [Observations](../results/observations.jsonl) · [Environment](../results/environment.json) · [Package list](../results/conda-packages.txt)
 
+## Reading the overview picture
+
+Each cell shows one observation. A `nonzero`, `signal` or `timeout` status belongs to **Non-zero exit**. For `exit0`, the output class determines the group.
+
+| Output class | Group in the picture |
+| --- | --- |
+| `equals_input` | Same as input |
+| `equals_base` | Clean base |
+| `equals_clean_run`, `core_input`, `core_base`, `differs` | Other output |
+| `none` | Exit zero without VCF output |
+
 ## Reproducing the results
 
 The hosted tool job runs on `ubuntu-latest`. From the root of the checkout in a Bash shell initialized for micromamba, run the following commands.
