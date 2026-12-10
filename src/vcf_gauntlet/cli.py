@@ -13,6 +13,7 @@ from .catalogue import bundled_catalogue, render_catalogue
 from .defects import INJECTORS
 from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
+from .overview import write_overview
 from .reference import build_reference, write_reference
 from .results import write_results, write_summary
 from .site import write_site
@@ -175,6 +176,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for name, help_text in (
         ("results", "render per-tool observation tables"),
         ("summary", "summarise operation outcomes for each defect"),
+        ("overview", "draw the observation matrix as an SVG picture"),
     ):
         report = commands.add_parser(name, help=help_text)
         report.add_argument(
@@ -216,6 +218,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "site":
             write_site(args.results, args.corpus, args.out)
             print(f"Wrote site to {args.out}")
+        elif args.command == "overview":
+            write_overview(args.directory, args.out)
+            print(f"Wrote overview to {args.out}")
         elif args.command == "summary":
             write_summary(args.directory, args.out)
             print(f"Wrote summary to {args.out}")

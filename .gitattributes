@@ -8,3 +8,4 @@ docs/SUMMARY.md text eol=lf
 .zenodo.json text eol=lf
 examples/** text eol=lf
 docs/USAGE.md text eol=lf
+docs/overview.svg text eol=lf

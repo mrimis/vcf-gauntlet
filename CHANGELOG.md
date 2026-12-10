@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the `overview` command and a picture of all observations in the README and on the site.
+- Added a message index linking retained stderr and report lines to their observations.
 - Added a guide and runnable pytest, shell and GitHub Actions examples for testing a tool against the released corpus.
 - Published the catalogue, observations and environment as downloadable data alongside the offline site.
 

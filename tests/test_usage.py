@@ -50,6 +50,15 @@ def test_usage_sections_sources_and_release_tag(guide):
     for text in (markdown, (site / "use.html").read_text(encoding="utf-8")):
         assert set(release_tag.findall(text)) == {LATEST_RELEASE}
         assert f"select version {LATEST_RELEASE}." in text
+    section = page.find(".//section[h2='Read the published observations']")
+    assert section.find(".//a[@href='messages.html']").text == "message index"
+    published = markdown.split("## Read the published observations\n", 1)[1].split(
+        "\n## ", 1
+    )[0]
+    assert (
+        "[message index](https://mrimis.github.io/vcf-gauntlet/messages.html)"
+        in published
+    )
     for path in (ROOT / "examples").iterdir():
         if path.is_file():
             tags = release_tag.findall(path.read_text(encoding="utf-8"))

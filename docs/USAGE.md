@@ -220,6 +220,8 @@ jobs:
 
 ## Read the published observations
 
+Use the [message index](https://mrimis.github.io/vcf-gauntlet/messages.html) to find every observation that printed a particular line.
+
 The catalogue lists defect definitions and the path for each VCF. [https://mrimis.github.io/vcf-gauntlet/data/catalogue.json](https://mrimis.github.io/vcf-gauntlet/data/catalogue.json)
 
 Each line records one operation on one corpus file. [https://mrimis.github.io/vcf-gauntlet/data/observations.jsonl](https://mrimis.github.io/vcf-gauntlet/data/observations.jsonl)

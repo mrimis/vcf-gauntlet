@@ -114,6 +114,8 @@ def _check_destination(out: Path) -> None:
                 *(f"data/{name}" for name in _RESULT_FILES),
             }
         )
+    if b'<a href="messages.html">Find by message</a>' in index_bytes:
+        owned.add("messages.html")
     previous = json.loads(manifest.read_bytes())
     if not isinstance(previous, dict) or not isinstance(previous.get("files"), list):
         raise ValueError(f"Invalid previous site manifest: {manifest}")
