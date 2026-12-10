@@ -24,8 +24,8 @@ def expected_statuses(corpus):
         if row["path"].endswith(".vcf")
     }
     assert cases[corpus / "base.vcf"] is None
-    assert len(cases) == 21
-    assert set(cases.values()) == {None, *(f"VG{i:03d}" for i in range(1, 21))}
+    assert len(cases) == 24
+    assert set(cases.values()) == {None, *(f"VG{i:03d}" for i in range(1, 24))}
     return {path: int(defect_id in REJECTED) for path, defect_id in cases.items()}
 
 
@@ -39,10 +39,17 @@ def run_example_pytest(target, cwd):
     )
 
 
-def test_example_module_passes_on_the_corpus(tmp_path):
+def test_release_example_on_the_development_corpus(tmp_path):
     result = run_example_pytest(MODULE, tmp_path)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "21 passed" in result.stdout
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "3 failed, 21 passed" in result.stdout
+    missing = {"VG021", "VG022", "VG023"}
+    failed = re.findall(
+        r"^FAILED .*::test_defect\[(VG\d+)\]", result.stdout, re.MULTILINE
+    )
+    assert set(failed) == missing
+    for defect_id in missing:
+        assert f"Missing decision for {defect_id}" in result.stdout
     assert len(MODULE.read_text(encoding="utf-8").splitlines()) < 60
 
 
@@ -97,7 +104,7 @@ def test_shell_example_matches_the_stand_in(tmp_path):
         check=True,
     )
     lines = result.stdout.splitlines()
-    assert len(lines) == 21 and result.stderr == ""
+    assert len(lines) == 24 and result.stderr == ""
     statuses = {}
     for line in lines:
         status, path = line.split("\t")

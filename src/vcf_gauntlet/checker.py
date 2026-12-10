@@ -13,7 +13,13 @@ from tempfile import TemporaryDirectory
 from .checker_reference import ReferenceChecks
 from .checker_sites import SiteRecord, Sites
 from .checker_types import Finding, Scan, plain, twin
-from .compare import declaration_id_length
+from .checker_values import (
+    check_genotypes,
+    info_number,
+    value_count_evidence,
+    wrong_value_count,
+)
+from .compare import declaration_attributes
 
 _INTEGER = re.compile(rb"[+-]?[0-9]+")
 _UPPER_BASES = frozenset("ACGTN")
@@ -87,7 +93,10 @@ class _Checker:
         self.early_rows = False
         self.has_contigs = False
         self.contigs: set[str] = set()
-        self.info: set[str] = set()
+        self.info: dict[str, bytes | None] = {}
+        self.sample_names: list[str] = []
+        self.has_genotypes = False
+        self.compared_info = False
         self.twin_counts: dict[str, int] = {}
         self.unknown_keys: dict[str, int] = {}
         self.last_chrom: str | None = None
@@ -103,7 +112,10 @@ class _Checker:
         data = raw.removesuffix(b"\n").removesuffix(b"\r")
         if not self.header:
             if data == b"#CHROM" or data.startswith(b"#CHROM\t"):
-                self.scan.samples = max(0, data.count(b"\t") - 8)
+                self.sample_names = [
+                    field.decode(errors="replace") for field in data.split(b"\t")[9:]
+                ]
+                self.scan.samples = len(self.sample_names)
                 self.header = True
                 if self.early_rows:
                     for number, early in self.db.execute(
@@ -112,15 +124,15 @@ class _Checker:
                         self._record_line(early, number, after_header=False)
                     self.db.execute("DROP TABLE early")
             elif data.startswith((b"##contig=<", b"##INFO=<")):
-                name, length = declaration_id_length(data)
-                key = name.decode(errors="replace") if name is not None else ""
+                attrs = declaration_attributes(data)
+                key = attrs.get(b"ID", b"").decode(errors="replace")
                 if data.startswith(b"##contig=<"):
                     self.has_contigs = True
-                    self.reference.contig(key, _number(length))
+                    self.reference.contig(key, _number(attrs.get(b"length")))
                     if key:
                         self.contigs.add(key)
                 elif key:
-                    self.info.add(key)
+                    self.info.setdefault(key, info_number(attrs))
             elif data and not data.startswith(b"#") and data.count(b"\t") >= 7:
                 # Keep early candidate records until their declarations are known.
                 if not self.early_rows:
@@ -166,26 +178,54 @@ class _Checker:
             findings["VG009"].count += 1
             _keep_occurrence(self.twin_counts, chrom)
 
+        alt_count = 0 if alt == "." else 1 + alt.count(",")
         if fields[7] != b".":
-            # Each undeclared key contributes this record once, even if used twice.
-            keys = dict.fromkeys(
-                field.partition(b"=")[0] for field in fields[7].split(b";") if field
+            self._check_info(fields[7], alt_count, chrom, pos, number)
+        fmt = fields[8] if len(fields) > 8 else b""
+        samples = fields[9] if len(fields) > 9 else b""
+        if len(fields) > 9 and (fmt == b"GT" or fmt.startswith(b"GT:")):
+            self.has_genotypes = True
+            check_genotypes(
+                samples, fmt, self.sample_names, alt_count, chrom, pos, number, findings
             )
-            missing = False
-            for key in keys:
-                name = key.decode(errors="replace")
-                if name and name not in self.info:
-                    missing = True
-                    _keep_occurrence(self.unknown_keys, name)
-            findings["VG011"].count += missing
 
         self.reference.record(chrom, pos, ref, alt, number)
         candidate = None
         if _check_alleles(chrom, pos, ref, alt, number, findings):
-            fmt = fields[8] if len(fields) > 8 else b""
-            samples = fields[9] if len(fields) > 9 else b""
             candidate = SiteRecord(ref, alt, number, fmt, samples)
         self.sites.visit(chrom, pos, candidate)
+
+    def _check_info(
+        self, info: bytes, alt_count: int, chrom: str, pos: int, line: int
+    ) -> None:
+        unknown: set[bytes] = set()
+        mismatch = False
+        for field in info.split(b";"):
+            key, sep, value = field.partition(b"=")
+            name = key.decode(errors="replace")
+            if name and name not in self.info:
+                # Count an undeclared key only once per record.
+                if key not in unknown:
+                    unknown.add(key)
+                    _keep_occurrence(self.unknown_keys, name)
+                continue
+            number = self.info.get(name)
+            if (
+                mismatch
+                or number is None
+                or not sep
+                or value == b"."
+                or (not alt_count and number in (b"A", b"R"))
+            ):
+                continue
+            self.compared_info = True
+            n = 1 + value.count(b",")
+            if wrong_value_count(n, number, alt_count):
+                mismatch = True
+                self.scan.findings["VG023"].add(
+                    value_count_evidence(chrom, pos, line, name, n, number, alt_count)
+                )
+        self.scan.findings["VG011"].count += bool(unknown)
 
     def finish(self) -> None:
         if not self.header:
@@ -193,6 +233,16 @@ class _Checker:
         self.sites.finish()
         self.reference.finish()
         findings = self.scan.findings
+        if not self.has_genotypes:
+            findings["VG021"].reason = findings["VG022"].reason = (
+                "no record has a GT field"
+            )
+        if not self.compared_info:
+            findings[
+                "VG023"
+            ].reason = (
+                "no INFO field with a declared number of values could be compared"
+            )
         if self.scan.records and not self.has_contigs:
             findings["VG002"].add("The header has no ##contig line.")
         if self.crlf:

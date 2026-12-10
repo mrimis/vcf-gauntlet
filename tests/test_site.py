@@ -527,7 +527,10 @@ def test_observation_links_and_recorded_text(website):
             parts = list(card)
             for label, field in (
                 ("Stderr tail", "stderr_tail"),
-                ("Report head", "report_head"),
+                (
+                    "Script report" if op == "scikit-allel-read" else "Report head",
+                    "report_head",
+                ),
             ):
                 heading = next(
                     i for i, e in enumerate(parts) if e.tag == "h4" and e.text == label

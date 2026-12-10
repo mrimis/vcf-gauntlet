@@ -17,8 +17,8 @@ CORPUS = ROOT / "corpus"
 REFERENCE = CORPUS / "reference.fa"
 COUNTS = dict(
     zip(
-        (f"VG{i:03}" for i in range(1, 21)),
-        (5, 1, 2, 1, 1, 1, 3, 70, 60, 5, 60, 2, 1, 1, 1, 2, 2, 1, 1, 1),
+        (f"VG{i:03}" for i in range(1, 24)),
+        (5, 1, 2, 1, 1, 1, 3, 70, 60, 5, 60, 2, 1, 1, 1, 2, 2, 1, 1, 1, 40, 1, 1),
         strict=True,
     )
 )
@@ -27,6 +27,17 @@ UNAVAILABLE = {
     "VG001": {"VG003", "VG005", "VG006", "VG010", "VG014", "VG015"},
     "VG002": {"VG010"},
     "VG009": {"VG005", "VG006", "VG014", "VG015"},
+}
+VALUE_EVIDENCE = {
+    "VG021": [
+        "Line 12: chr1:292, sample S2: 2-Jan.",
+        "Line 13: chr1:466, sample S1: 1-Jan.",
+        "Line 16: chr1:1204, sample S3: 1-Jan.",
+        "Line 18: chr1:1930, sample S3: 1-Jan.",
+        "Line 19: chr1:2276, sample S1: 1-Jan.",
+    ],
+    "VG022": ["Line 31: chr2:122, sample S1: 0/2. The record has 1 ALT allele."],
+    "VG023": ["Line 12: chr1:292 INFO DP has 2 values. Its ##INFO line says Number=1."],
 }
 
 
@@ -68,6 +79,8 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys, successful_repairs):
     ]
     assert [d["id"] for d in data["defects"]] == list(COUNTS)
     missing = UNAVAILABLE.get(defect, set()) if with_ref else REFERENCE_IDS
+    if defect == "VG011":
+        missing = missing | {"VG023"}
     assert {d["id"] for d in data["defects"] if d["status"] == "not_checked"} == missing
     found = {d["id"]: d["count"] for d in data["defects"] if d["status"] == "found"}
     expected = {defect: COUNTS[defect]} if defect and defect not in missing else {}
@@ -116,7 +129,9 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys, successful_repairs):
         assert bool(d["evidence"]) == bool(d["count"])
         assert bool(d["reason"]) == (d["status"] == "not_checked")
         if d["id"] in missing:
-            if not with_ref:
+            if d["id"] == "VG023":
+                why = "no INFO field with a declared number of values could be compared"
+            elif not with_ref:
                 why = "needs a reference"
             elif d["id"] == "VG003":
                 why = "the file and the reference share fewer than two contig names"
@@ -125,6 +140,12 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys, successful_repairs):
             else:
                 why = "no record could be compared with the reference"
             assert d["reason"] == why
+        if d["id"] in VALUE_EVIDENCE:
+            assert d["unit"] == ("records" if d["id"] == "VG023" else "genotypes")
+            assert d["evidence"] == (
+                VALUE_EVIDENCE[defect] if d["id"] == defect else []
+            )
+            assert not d["fixable"]
         buckets = {k: [] for k in ("nonzero", "same", "base", "other", "none")}
         for row in observed:
             if row["defect_id"] != d["id"]:

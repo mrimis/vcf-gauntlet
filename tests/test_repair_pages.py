@@ -154,8 +154,8 @@ def test_public_repair_table_summary_and_markdown_agree(website, tmp_path):
         "VG003",
         "VG004",
     ]
-    assert table_rows[-1].findtext("th") == "VG020"
-    assert table_rows[-1].findtext("td/a") == "Add the final line feed"
+    assert table_rows[-1].findtext("th") == "VG023"
+    assert table_rows[-1].findtext("td/a") == "Keep one of two equal DP values"
     out = tmp_path / "nested/REPAIRS.md"
     assert main(["repairs", "--in", str(RESULTS), "--out", str(out)]) == 0
     assert out.read_bytes() == (ROOT / "docs/REPAIRS.md").read_bytes()

@@ -9,18 +9,23 @@ _ATTRIBUTE = re.compile(rb'(?:^|,)([^,="]+)=("(?:[^"\\]|\\.)*"|[^,"]*)(?=,|$)')
 _Contig = tuple[bytes | None, bytes | None]
 
 
-def declaration_id_length(line: bytes) -> _Contig:
-    """Read ID and optional length from a structured VCF header declaration."""
+def declaration_attributes(line: bytes) -> dict[bytes, bytes]:
+    """Read the attributes of a structured VCF header declaration."""
     # The final closing bracket ends the declaration even when the input has
     # CRLF, or a quoted attribute contains commas or ">" characters.
     body, _, _ = line.partition(b"<")[2].rpartition(b">")
     attrs = {}
     for match in _ATTRIBUTE.finditer(body):
         key, value = match.groups()
-        if key in (b"ID", b"length"):
-            if value.startswith(b'"'):
-                value = re.sub(rb'\\(["\\])', rb"\1", value[1:-1])
-            attrs[key] = value
+        if value.startswith(b'"'):
+            value = re.sub(rb'\\(["\\])', rb"\1", value[1:-1])
+        attrs[key] = value
+    return attrs
+
+
+def declaration_id_length(line: bytes) -> _Contig:
+    """Read ID and optional length from a structured VCF header declaration."""
+    attrs = declaration_attributes(line)
     return attrs.get(b"ID"), attrs.get(b"length")
 
 

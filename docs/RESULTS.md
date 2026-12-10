@@ -25,6 +25,9 @@
 | VG018 | clean base | same as input | same as input | same as input |
 | VG019 | same as input | same as input | same as input | same as input |
 | VG020 | same as input | same as input | same as input | same as input |
+| VG021 | exit 255 | exit 255 | exit 255 | exit 8 |
+| VG022 | same as input | same as input | same as input | same as input |
+| VG023 | same as input | same as input | same as input | same as input |
 
 ## cyvcf2
 
@@ -51,6 +54,9 @@
 | VG018 | same as input |
 | VG019 | same as input |
 | VG020 | same as input |
+| VG021 | exit 1 |
+| VG022 | same as input |
+| VG023 | same as input |
 
 ## gatk
 
@@ -77,6 +83,9 @@
 | VG018 | ok | same as input | same as input | ok |
 | VG019 | ok | clean base | clean base | ok |
 | VG020 | ok | same as input | same as input | ok |
+| VG021 | ok | same as input | same as input | exit 2 |
+| VG022 | ok | same as input | same as input | exit 2 |
+| VG023 | ok | same as input | same as input | ok |
 
 ## htslib
 
@@ -103,6 +112,9 @@
 | VG018 | ok |
 | VG019 | ok |
 | VG020 | ok |
+| VG021 | ok |
+| VG022 | ok |
+| VG023 | ok |
 
 ## plink2
 
@@ -129,6 +141,9 @@
 | VG018 | differs |
 | VG019 | differs |
 | VG020 | as clean run |
+| VG021 | differs |
+| VG022 | exit 6 |
+| VG023 | differs |
 
 ## pysam
 
@@ -155,6 +170,9 @@
 | VG018 | same as input |
 | VG019 | same as input |
 | VG020 | same as input |
+| VG021 | exit 1 |
+| VG022 | same as input |
+| VG023 | same as input |
 
 ## scikit-allel
 
@@ -181,6 +199,9 @@
 | VG018 | ok |
 | VG019 | ok |
 | VG020 | ok |
+| VG021 | ok (w) |
+| VG022 | ok |
+| VG023 | ok |
 
 ## vcfR
 
@@ -207,6 +228,9 @@
 | VG018 | same as input |
 | VG019 | same as input |
 | VG020 | differs |
+| VG021 | same as input |
+| VG022 | same as input |
+| VG023 | same as input |
 
 ## vcf_assembly_checker
 
@@ -233,6 +257,9 @@
 | VG018 | ok |
 | VG019 | ok |
 | VG020 | ok |
+| VG021 | ok |
+| VG022 | ok |
+| VG023 | ok |
 
 ## vcf_validator
 
@@ -259,6 +286,9 @@
 | VG018 | ok |
 | VG019 | ok |
 | VG020 | ok |
+| VG021 | exit 1 |
+| VG022 | exit 1 |
+| VG023 | exit 1 |
 
 ## vcftools
 
@@ -285,6 +315,9 @@
 | VG018 | same as input |
 | VG019 | clean base |
 | VG020 | same as input |
+| VG021 | differs |
+| VG022 | same as input |
+| VG023 | same as input |
 
 ## Legend
 

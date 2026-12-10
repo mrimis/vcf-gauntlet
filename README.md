@@ -6,9 +6,9 @@ A Variant Call Format (VCF) file lists the genetic variants found in a group of 
 
 Try it in the browser, with nothing to install: [Check your VCF](https://mrimis.github.io/vcf-gauntlet/check.html). The file stays on your computer.
 
-[20 defects](docs/CATALOGUE.md) · [11 tools](https://mrimis.github.io/vcf-gauntlet/) · [17 operations per file](docs/SUMMARY.md) · [357 observations](docs/RESULTS.md)
+[23 defects](docs/CATALOGUE.md) · [11 tools](https://mrimis.github.io/vcf-gauntlet/) · [17 operations per file](docs/SUMMARY.md) · [408 observations](docs/RESULTS.md)
 
-![Results for 20 defects, 11 tools, 17 operations and 357 observations](docs/overview.svg)
+![Results for 23 defects, 11 tools, 17 operations and 408 observations](docs/overview.svg)
 
 ## Check your own VCF
 
@@ -31,7 +31,7 @@ vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz
 vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
 ```
 
-After a fix it reads its output back and compares it with the input, record by record. For 8 of the 9 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](docs/REPAIRS.md) [Usage guide](docs/USAGE.md)
+After a fix it reads its output back and compares it with the input, record by record. For 10 of the 12 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](docs/REPAIRS.md) [Usage guide](docs/USAGE.md)
 
 ## What it is for
 

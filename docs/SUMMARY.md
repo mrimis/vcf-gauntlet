@@ -24,3 +24,6 @@ Each row counts operations on one defect file. Non-zero exit includes nonzero ex
 | VG018 | Insertion with a redundant trailing base | representation | valid | 0 | 9 | 1 | 1 | 6 |
 | VG019 | Lower-case bases at one site | representation | valid | 0 | 7 | 3 | 1 | 6 |
 | VG020 | No line feed after the last record | encoding | unknown | 0 | 9 | 0 | 2 | 6 |
+| VG021 | Genotypes written as dates | values | invalid | 8 | 3 | 0 | 2 | 4 |
+| VG022 | Genotype with an allele number that the record does not have | values | invalid | 3 | 10 | 0 | 0 | 4 |
+| VG023 | INFO field with another number of values than declared | values | invalid | 1 | 10 | 0 | 1 | 5 |

@@ -32,6 +32,9 @@ _UNITS = {
     "VG018": "records",
     "VG019": "records",
     "VG020": "files",
+    "VG021": "genotypes",
+    "VG022": "genotypes",
+    "VG023": "records",
 }
 _LIMITS = (
     "Limits: the check looks for the defects of the catalogue and for nothing else. "

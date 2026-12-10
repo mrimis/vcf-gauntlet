@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
+from value_wording import VALUE_FIXES
 
 from vcf_gauntlet import __version__
 from vcf_gauntlet.check_report import check_file, render_report
@@ -120,7 +121,9 @@ def test_full_fix_report_from_command(tmp_path, capsys):
 def test_check_instructions_and_citation_placement():
     report = check_file(corpus_file("VG015"), REFERENCE)
     instructions = "\n".join(WORDING["C1"])
-    expected = dict(re.findall(r"^(VG\d+): (.+)$", instructions, re.MULTILINE))
+    expected = (
+        dict(re.findall(r"^(VG\d+): (.+)$", instructions, re.MULTILINE)) | VALUE_FIXES
+    )
     assert {d["id"]: d["fix"] for d in report["defects"]} == expected
     assert {d["id"] for d in report["defects"] if d["fixable"]} == FIXABLE
     lines = render_report(report).splitlines()
@@ -145,17 +148,17 @@ def test_check_instructions_and_citation_placement():
 @pytest.mark.parametrize(
     ("defect", "reference", "methods"),
     [
-        (None, REFERENCE, "The check found none of the 20 catalogued defects."),
+        (None, REFERENCE, "The check found none of the 23 catalogued defects."),
         (
             None,
             None,
-            "The check found none of the 13 catalogued defects that it could look for. 7 of its 20 checks did not run.",
+            "The check found none of the 16 catalogued defects that it could look for. 7 of its 23 checks did not run.",
         ),
-        ("VG015", REFERENCE, "The check found 1 of the 20 catalogued defects: VG015."),
+        ("VG015", REFERENCE, "The check found 1 of the 23 catalogued defects: VG015."),
         (
             "VG008",
             None,
-            "The check found 1 of the 20 catalogued defects: VG008. 7 of its 20 checks did not run.",
+            "The check found 1 of the 23 catalogued defects: VG008. 7 of its 23 checks did not run.",
         ),
     ],
 )
@@ -202,7 +205,7 @@ def test_done_lines_and_first_counts():
             in render_fix_report(result)
         )
     assert (
-        "The fixer repaired 11 of the 20 catalogued defects: "
+        "The fixer repaired 11 of the 23 catalogued defects: "
         + ", ".join(sorted(FIXABLE))
         + "."
     ) in result["citation"]["methods"]
@@ -345,12 +348,12 @@ def test_fix_reports_recorded_repairs(defect, expected, tmp_path, capsys):
         (
             None,
             REFERENCE,
-            "The fixer repaired no defect. The check of the output file found none of the 20 catalogued defects.",
+            "The fixer repaired no defect. The check of the output file found none of the 23 catalogued defects.",
         ),
         (
             None,
             None,
-            "The fixer repaired no defect. The check of the output file found none of the 13 catalogued defects that it could look for. 7 of its 20 checks did not run.",
+            "The fixer repaired no defect. The check of the output file found none of the 16 catalogued defects that it could look for. 7 of its 23 checks did not run.",
         ),
         (
             "VG007",
@@ -360,7 +363,7 @@ def test_fix_reports_recorded_repairs(defect, expected, tmp_path, capsys):
         (
             "VG007",
             None,
-            "The fixer repaired no defect. The output file still had 1 of the catalogued defects: VG007. 7 of its 20 checks did not run.",
+            "The fixer repaired no defect. The output file still had 1 of the catalogued defects: VG007. 7 of its 23 checks did not run.",
         ),
     ],
 )

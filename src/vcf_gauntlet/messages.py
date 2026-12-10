@@ -7,7 +7,7 @@ from html import escape
 from urllib.parse import quote
 
 from .catalogue import Defect
-from .results import Results
+from .results import Results, has_script_report
 
 
 def _message_id(tool: str, line: str) -> str:
@@ -24,7 +24,9 @@ def render_messages(
     base_lines: dict[str, set[str]] = {tool: set() for tool in matrix.versions}
     for (file, op), row in matrix.rows.items():
         tool = row["tool"]
-        lines = set(row["stderr_tail"]) | set(row["report_head"])
+        lines = set(row["stderr_tail"])
+        if not has_script_report(row):
+            lines.update(row["report_head"])
         defect_id = matrix.files[file]
         if defect_id is None:
             base_lines[tool].update(lines)
@@ -46,7 +48,8 @@ def render_messages(
         "<p>This index lists the lines that each tool printed during the corpus runs. "
         "For each run, the harness keeps only the last three stderr lines and the first "
         "three report lines. A line printed for the clean base as well does not point "
-        "to a defect.</p></div>"
+        "to a defect. A report that one of this project's own scripts writes is left out. "
+        "The page of the file shows it.</p></div>"
     ]
     tool_ids = {tool: "tool-" + quote(tool, safe="") for tool in by_tool}
     links = " ".join(

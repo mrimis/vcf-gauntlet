@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="result-overview overview-wide" role="img" aria-labelledby="overview-wide-title" aria-describedby="overview-wide-desc" width="1280" font-family="system-ui, sans-serif" fill="#162c2a" viewBox="0 0 1280 1022" height="1022">
+<svg xmlns="http://www.w3.org/2000/svg" class="result-overview overview-wide" role="img" aria-labelledby="overview-wide-title" aria-describedby="overview-wide-desc" width="1280" font-family="system-ui, sans-serif" fill="#162c2a" viewBox="0 0 1280 1100" height="1100">
   <title id="overview-wide-title">vcf-gauntlet observation overview (wide)</title>
   <desc id="overview-wide-desc">Rows show the clean VCF and each defect. Columns show operations grouped by tool. Each cell displays a letter for the observed outcome, explained in the legend.</desc>
-  <rect width="1280" fill="#ffffff" height="1022" />
+  <rect width="1280" fill="#ffffff" height="1100" />
   <text x="24" y="42" font-size="30" font-weight="bold">vcf-gauntlet</text>
-  <text x="24" y="70" font-size="16">Version 0.3.0.dev0   ·   20 defects · 11 tools · 17 operations · 357 observations</text>
+  <text x="24" y="70" font-size="16">Version 0.3.0.dev0   ·   23 defects · 11 tools · 17 operations · 408 observations</text>
   <text x="1256" y="42" font-size="15" fill="#455b57" text-anchor="end">https://mrimis.github.io/vcf-gauntlet/</text>
   <rect x="24" y="83" width="1232" height="1" fill="#b7c7bf" />
   <g font-family="ui-monospace, &quot;SFMono-Regular&quot;, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12">
@@ -1627,30 +1627,252 @@
         <text x="1235" y="947" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
+    <g data-row="VG021">
+      <title>VG021 · Genotypes written as dates</title>
+      <text x="24" y="973" font-weight="bold">VG021</text>
+      <text x="90" y="973">Genotypes written as dates</text>
+      <rect x="24" y="981" width="529" height="1" fill="#b7c7bf" />
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="bcftools-norm" data-group="nonzero">
+        <rect x="559" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="578" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="bcftools-norm-join" data-group="nonzero">
+        <rect x="600" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="619" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="bcftools-sort" data-group="nonzero">
+        <rect x="641" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="660" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="bcftools-view" data-group="nonzero">
+        <rect x="682" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="701" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="cyvcf2-roundtrip" data-group="nonzero">
+        <rect x="723" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="742" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="gatk-index" data-group="none">
+        <rect x="764" y="956" width="39" height="24" fill="#d2d8e2" />
+        <text x="783" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="gatk-select" data-group="same">
+        <rect x="805" y="956" width="39" height="24" fill="#e5f7dc" />
+        <text x="824" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="gatk-sortvcf" data-group="same">
+        <rect x="846" y="956" width="39" height="24" fill="#e5f7dc" />
+        <text x="865" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="gatk-validate" data-group="nonzero">
+        <rect x="887" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="906" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
+        <rect x="928" y="956" width="39" height="24" fill="#d2d8e2" />
+        <text x="947" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="plink2-export" data-group="other">
+        <rect x="969" y="956" width="39" height="24" fill="#ffd097" />
+        <text x="988" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="pysam-roundtrip" data-group="nonzero">
+        <rect x="1010" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="1029" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="scikit-allel-read" data-group="none">
+        <rect x="1051" y="956" width="39" height="24" fill="#d2d8e2" />
+        <text x="1070" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="vcfr-roundtrip" data-group="same">
+        <rect x="1092" y="956" width="39" height="24" fill="#e5f7dc" />
+        <text x="1111" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="ebi-assembly-checker" data-group="none">
+        <rect x="1133" y="956" width="39" height="24" fill="#d2d8e2" />
+        <text x="1152" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="ebi-vcf-validator" data-group="nonzero">
+        <rect x="1174" y="956" width="39" height="24" fill="#edab9f" />
+        <text x="1193" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG021-genotypes-as-dates.vcf" data-operation="vcftools-recode" data-group="other">
+        <rect x="1215" y="956" width="40" height="24" fill="#ffd097" />
+        <text x="1235" y="973" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
+      </g>
+    </g>
+    <g data-row="VG022">
+      <title>VG022 · Genotype with an allele number that the record does not have</title>
+      <text x="24" y="999" font-weight="bold">VG022</text>
+      <text x="90" y="999">Genotype with an allele number that the record does not have</text>
+      <rect x="24" y="1007" width="529" height="1" fill="#b7c7bf" />
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="bcftools-norm" data-group="same">
+        <rect x="559" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="578" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="bcftools-norm-join" data-group="same">
+        <rect x="600" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="619" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="bcftools-sort" data-group="same">
+        <rect x="641" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="660" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="bcftools-view" data-group="same">
+        <rect x="682" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="701" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
+        <rect x="723" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="742" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="gatk-index" data-group="none">
+        <rect x="764" y="982" width="39" height="24" fill="#d2d8e2" />
+        <text x="783" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="gatk-select" data-group="same">
+        <rect x="805" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="824" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="gatk-sortvcf" data-group="same">
+        <rect x="846" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="865" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="gatk-validate" data-group="nonzero">
+        <rect x="887" y="982" width="39" height="24" fill="#edab9f" />
+        <text x="906" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
+        <rect x="928" y="982" width="39" height="24" fill="#d2d8e2" />
+        <text x="947" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="plink2-export" data-group="nonzero">
+        <rect x="969" y="982" width="39" height="24" fill="#edab9f" />
+        <text x="988" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="pysam-roundtrip" data-group="same">
+        <rect x="1010" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="1029" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="scikit-allel-read" data-group="none">
+        <rect x="1051" y="982" width="39" height="24" fill="#d2d8e2" />
+        <text x="1070" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="vcfr-roundtrip" data-group="same">
+        <rect x="1092" y="982" width="39" height="24" fill="#e5f7dc" />
+        <text x="1111" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="ebi-assembly-checker" data-group="none">
+        <rect x="1133" y="982" width="39" height="24" fill="#d2d8e2" />
+        <text x="1152" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="ebi-vcf-validator" data-group="nonzero">
+        <rect x="1174" y="982" width="39" height="24" fill="#edab9f" />
+        <text x="1193" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG022-genotype-allele-not-listed.vcf" data-operation="vcftools-recode" data-group="same">
+        <rect x="1215" y="982" width="40" height="24" fill="#e5f7dc" />
+        <text x="1235" y="999" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+    </g>
+    <g data-row="VG023">
+      <title>VG023 · INFO field with another number of values than declared</title>
+      <text x="24" y="1025" font-weight="bold">VG023</text>
+      <text x="90" y="1025">INFO field with another number of values than declared</text>
+      <rect x="24" y="1033" width="529" height="1" fill="#b7c7bf" />
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="bcftools-norm" data-group="same">
+        <rect x="559" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="578" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="bcftools-norm-join" data-group="same">
+        <rect x="600" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="619" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="bcftools-sort" data-group="same">
+        <rect x="641" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="660" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="bcftools-view" data-group="same">
+        <rect x="682" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="701" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
+        <rect x="723" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="742" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="gatk-index" data-group="none">
+        <rect x="764" y="1008" width="39" height="24" fill="#d2d8e2" />
+        <text x="783" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="gatk-select" data-group="same">
+        <rect x="805" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="824" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="gatk-sortvcf" data-group="same">
+        <rect x="846" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="865" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="gatk-validate" data-group="none">
+        <rect x="887" y="1008" width="39" height="24" fill="#d2d8e2" />
+        <text x="906" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
+        <rect x="928" y="1008" width="39" height="24" fill="#d2d8e2" />
+        <text x="947" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="plink2-export" data-group="other">
+        <rect x="969" y="1008" width="39" height="24" fill="#ffd097" />
+        <text x="988" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="pysam-roundtrip" data-group="same">
+        <rect x="1010" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="1029" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="scikit-allel-read" data-group="none">
+        <rect x="1051" y="1008" width="39" height="24" fill="#d2d8e2" />
+        <text x="1070" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="vcfr-roundtrip" data-group="same">
+        <rect x="1092" y="1008" width="39" height="24" fill="#e5f7dc" />
+        <text x="1111" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="ebi-assembly-checker" data-group="none">
+        <rect x="1133" y="1008" width="39" height="24" fill="#d2d8e2" />
+        <text x="1152" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="ebi-vcf-validator" data-group="nonzero">
+        <rect x="1174" y="1008" width="39" height="24" fill="#edab9f" />
+        <text x="1193" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+      </g>
+      <g data-file="defects/VG023-info-value-count.vcf" data-operation="vcftools-recode" data-group="same">
+        <rect x="1215" y="1008" width="40" height="24" fill="#e5f7dc" />
+        <text x="1235" y="1025" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+      </g>
+    </g>
   </g>
   <g data-legend-group="nonzero" font-size="14">
-    <rect x="24" y="982" width="25" height="23" fill="#edab9f" />
-    <text x="36" y="998" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
-    <text x="57" y="998">Non-zero exit</text>
+    <rect x="24" y="1060" width="25" height="23" fill="#edab9f" />
+    <text x="36" y="1076" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
+    <text x="57" y="1076">Non-zero exit</text>
   </g>
   <g data-legend-group="same" font-size="14">
-    <rect x="203" y="982" width="25" height="23" fill="#e5f7dc" />
-    <text x="215" y="998" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
-    <text x="236" y="998">Same as input</text>
+    <rect x="203" y="1060" width="25" height="23" fill="#e5f7dc" />
+    <text x="215" y="1076" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
+    <text x="236" y="1076">Same as input</text>
   </g>
   <g data-legend-group="base" font-size="14">
-    <rect x="382" y="982" width="25" height="23" fill="#96bdfd" />
-    <text x="394" y="998" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
-    <text x="415" y="998">Clean base</text>
+    <rect x="382" y="1060" width="25" height="23" fill="#96bdfd" />
+    <text x="394" y="1076" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
+    <text x="415" y="1076">Clean base</text>
   </g>
   <g data-legend-group="other" font-size="14">
-    <rect x="534" y="982" width="25" height="23" fill="#ffd097" />
-    <text x="546" y="998" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
-    <text x="567" y="998">Other output</text>
+    <rect x="534" y="1060" width="25" height="23" fill="#ffd097" />
+    <text x="546" y="1076" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
+    <text x="567" y="1076">Other output</text>
   </g>
   <g data-legend-group="none" font-size="14">
-    <rect x="704" y="982" width="25" height="23" fill="#d2d8e2" />
-    <text x="716" y="998" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
-    <text x="737" y="998">Exit zero without VCF output</text>
+    <rect x="704" y="1060" width="25" height="23" fill="#d2d8e2" />
+    <text x="716" y="1076" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
+    <text x="737" y="1076">Exit zero without VCF output</text>
   </g>
 </svg>

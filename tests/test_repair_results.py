@@ -79,14 +79,14 @@ def test_published_repairs_match_configuration_and_corpus():
     ]
     matched = {r["defect_id"] for r in rows if r["defect_id"] and r["equals_base"]}
     assert matched == {d["id"] for d in catalogue if d["repairable"] == "yes"}
-    assert all(row["defect_id"] != "VG011" for row in rows)
+    assert all(row["defect_id"] not in {"VG011", "VG022"} for row in rows)
 
 
 def test_reviewed_repair_results():
     rows = json_lines("repairs.jsonl")
     on_base = [r for r in rows if r["defect_id"] is None]
     on_defects = [r for r in rows if r["defect_id"] is not None]
-    assert len(on_base) == 18 and len(on_defects) == 24
+    assert len(on_base) == 20 and len(on_defects) == 26
     assert all(r["status"] == "exit0" and r["exit_code"] == 0 for r in rows)
     assert all(r["equals_base"] for r in on_defects)
     assert {r["repair"] for r in on_base if not r["equals_base"]} == {
@@ -108,6 +108,8 @@ def test_reviewed_repair_results():
         "vcftools-recode",
         "awk-uppercase-alleles",
         "awk-final-newline",
+        "awk-dates-to-genotypes",
+        "awk-keep-one-dp-value",
     }
     assert {
         (r["repair"], r["defect_id"])
@@ -122,6 +124,8 @@ def test_reviewed_repair_results():
         ("vcftools-recode", "VG019"),
         ("awk-uppercase-alleles", "VG019"),
         ("awk-final-newline", "VG020"),
+        ("awk-dates-to-genotypes", "VG021"),
+        ("awk-keep-one-dp-value", "VG023"),
     }
 
 
@@ -153,10 +157,12 @@ def test_recorded_repair_and_observation_versions():
         "vcftools-recode",
     }
     with (RESULTS / "observations.jsonl").open("rb") as stream:
+        release_defects = {None, *(f"VG{i:03}" for i in range(1, 21))}
         release_rows = b"".join(
             line
             for line in stream
-            if json.loads(line)["operation"] in release_operations
+            if (row := json.loads(line))["operation"] in release_operations
+            and row["defect_id"] in release_defects
         )
     assert hashlib.sha256(release_rows).hexdigest() == (
         "7a5d4d56b9be2d071a874ed600bbf08ce05271f29d53bfc0694e1976d27e358d"
@@ -166,16 +172,21 @@ def test_recorded_repair_and_observation_versions():
     }
 
 
-def test_reader_rows_cover_the_corpus():
+def test_every_operation_covers_the_corpus():
     manifest = json.loads((ROOT / "corpus/manifest.json").read_bytes())
     expected = sorted(
         (entry["path"], entry["defect_id"])
         for entry in manifest["files"]
         if entry["path"].endswith(".vcf")
     )
-    assert len(expected) == 21
+    assert len(expected) == 24
     rows = json_lines("observations.jsonl")
-    for operation in ("scikit-allel-read", "vcfr-roundtrip"):
+    operations = tomllib.loads(
+        (ROOT / "tools/operations.toml").read_text(encoding="utf-8")
+    )
+    names = {op["id"] for op in operations["operation"]}
+    assert {row["operation"] for row in rows} == names
+    for operation in names:
         actual = [
             (row["file"], row["defect_id"])
             for row in rows

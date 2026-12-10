@@ -8,13 +8,13 @@ def render_check_page(has_runtime: bool) -> str:
         else "This copy of the site was built without the Python runtime, so the page cannot run here. Use https://mrimis.github.io/vcf-gauntlet/check.html or the command line."
     )
     return f"""<div class="intro"><h1>Check your VCF in the browser</h1>
-<p>Choose a VCF and press Check. The page looks for the 20 catalogued defects and prints the same report as the command line. The fixer then repairs what it can repair without changing a position, an allele or a genotype.</p></div>
+<p>Choose a VCF and press Check. The page looks for the 23 catalogued defects and prints the same report as the command line. The fixer then repairs what it can repair without changing a position, an allele or a genotype.</p></div>
 <div class="check-files">
 <label for="vcf-file">VCF file (.vcf, .vcf.gz or .vcf.bgz)</label>
 <input id="vcf-file" type="file" accept=".vcf,.gz,.bgz" disabled>
 <label for="reference-files">Reference FASTA and its .fai index (optional, choose both files)</label>
 <input id="reference-files" type="file" multiple aria-describedby="reference-hint" disabled>
-<p id="reference-hint">Seven of the 20 checks need the reference. The index is the file that samtools faidx writes.</p>
+<p id="reference-hint">Seven of the 23 checks need the reference. The index is the file that samtools faidx writes.</p>
 </div>
 <div class="check-actions"><button type="button" id="check-button" disabled>Check</button>
 <button type="button" id="fix-button" disabled>Fix what can be fixed</button>

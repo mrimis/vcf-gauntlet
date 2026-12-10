@@ -63,3 +63,23 @@ scikit-allel reads a VCF into arrays. The operation calls read_vcf with all fiel
 ## 2026-12-10 · Narrow the cells of the phone-size picture
 
 With 17 operations the phone-size picture no longer fits cells of 15 units. The cell width is now the largest whole number from 15 down to 12 that fits, and the column labels shrink with it. The reviewer looked at the result at a width of 390 px.
+
+## 2026-12-10 · Write the spreadsheet defect the way Excel shows a date
+
+A spreadsheet can read a genotype such as 1/2 as a month and a day. Microsoft's help page gives the example that 12/2 changes to 2-Dec (https://support.microsoft.com/en-US/Excel/stop-automatically-changing-numbers-to-dates). VG021 uses that form: the day, a hyphen and the month name. Other programs write dates in other forms. The checker looks for this form only.
+
+## 2026-12-10 · Leave a record with a dot in ALT out of the allele-number check
+
+The hts-specs test suite lists a file under passed in which a record with a dot in ALT has the genotype 0|1 (https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/test/vcf/4.2/passed/passed_body_alt.vcf). So VG022 does not count such a record.
+
+## 2026-12-10 · Count INFO values for the types Integer and Float only
+
+The hts-specs test suite lists a file under passed in which a String field declared with Number=1 holds a comma inside its text (https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/test/vcf/4.2/passed/passed_body_info.vcf). So VG023 reads only fields of the types Integer and Float. It skips a Number of G and a Number that is a dot.
+
+## 2026-12-10 · Screen the sample columns as whole text
+
+VG021 and VG022 need the genotype of every sample. Splitting every record into samples would slow the checker on files with many samples. So the checker first screens the sample columns of a record as one text and splits only a record that the screen flags. On 2026-12-10 the reviewer measured the screen on a file with 50,000 records and 500 samples: the check took 0.8 seconds before, and the screen added 0.2 seconds.
+
+## 2026-12-10 · Keep script reports out of the message index and machine paths out of the results
+
+The operation scikit-allel-read runs a script of this project, and the script writes the report. So the message index leaves that report out, and the page of a file shows it as a script report. scikit-allel prints its warnings with the path of its installation and with a NUL character after the contig name. The operation keeps only the warning lines and removes the path and the NUL character, so that a recorded line is the same on every machine.
