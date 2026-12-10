@@ -6,6 +6,10 @@ vcf-gauntlet is a public corpus of small Variant Call Format (VCF) files with kn
 
 [20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
 
+## Use it in your own tests
+
+Run your tool on the clean base and give each defect ID an expected outcome. Copy the pytest example into your test suite or run the files from a shell. The guide includes a GitHub Actions workflow that builds and verifies the pinned release. [Usage guide](docs/USAGE.md) · [Use the corpus on the site](https://mrimis.github.io/vcf-gauntlet/use.html)
+
 ## How to get and verify the corpus
 
 The checkout includes the plain-text VCFs, reference, support files and a manifest of SHA-256 digests. Run these commands with Git and Python 3.11 or newer.

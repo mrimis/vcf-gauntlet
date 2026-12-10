@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+import tomllib
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -105,6 +106,85 @@ def test_two_sites_and_all_corpus_downloads_are_byte_identical(website, tmp_path
     assert snapshot(website / "corpus") == snapshot(CORPUS)
 
 
+def test_published_data_matches_source_results_toml_and_manifest(website):
+    data = website / "data"
+    assert {p.name for p in data.iterdir()} == {
+        "catalogue.json",
+        "observations.jsonl",
+        "environment.json",
+    }
+    for name in ("observations.jsonl", "environment.json"):
+        assert (data / name).read_bytes() == (RESULTS / name).read_bytes()
+    raw = (data / "catalogue.json").read_bytes()
+    records = json.loads(raw)
+    assert raw == (json.dumps(records, indent=2, ensure_ascii=False) + "\n").encode(
+        "utf-8"
+    )
+    keys = [
+        "id",
+        "slug",
+        "title",
+        "category",
+        "summary",
+        "spec_validity",
+        "needs_reference",
+        "repairable",
+        "added_in",
+        "sources",
+        "spec_note",
+        "path",
+    ]
+    entries = {}
+    for toml in (ROOT / "catalogue" / "defects").glob("*.toml"):
+        original = tomllib.loads(toml.read_text(encoding="utf-8"))
+        original.setdefault("spec_note", None)
+        entries[original["id"]] = original
+    manifest = json.loads((CORPUS / "manifest.json").read_bytes())
+    paths = {
+        row["defect_id"]: row["path"]
+        for row in manifest["files"]
+        if row["defect_id"] is not None
+    }
+    assert set(paths) == set(entries)
+    assert [record["id"] for record in records] == sorted(
+        entries, key=lambda id_: int(id_[2:])
+    )
+    for record in records:
+        defect_id = record["id"]
+        assert list(record) == keys
+        assert record == {**entries[defect_id], "path": paths[defect_id]}
+        assert (website / "corpus" / record["path"]).is_file()
+
+
+def test_older_site_can_upgrade_without_replacing_unrelated_data(website, tmp_path):
+    old = tmp_path / "site"
+    shutil.copytree(website, old)
+    (old / "use.html").unlink()
+    index = old / "index.html"
+    index.write_bytes(index.read_bytes().replace(b'<a href="use.html">Use</a>', b""))
+    shutil.rmtree(old / "data")
+    (old / "data").mkdir()
+    (old / "data/observations.jsonl").write_text("unrelated file", encoding="utf-8")
+    original = snapshot(old)
+    assert (
+        main(
+            [
+                "site",
+                "--results",
+                str(RESULTS),
+                "--corpus",
+                str(CORPUS),
+                "--out",
+                str(old),
+            ]
+        )
+        != 0
+    )
+    assert snapshot(old) == original
+    shutil.rmtree(old / "data")
+    assert snapshot(build(old)) == snapshot(website)
+
+
 def test_site_never_publishes_over_its_inputs(tmp_path):
     results = tmp_path / "results"
     corpus = tmp_path / "corpus"
@@ -156,7 +236,13 @@ def test_offline_links_navigation_and_resources(website):
     }
     assert set(pages) == {
         website / n
-        for n in ("index.html", "operations.html", "about.html", "base.html")
+        for n in (
+            "index.html",
+            "operations.html",
+            "about.html",
+            "base.html",
+            "use.html",
+        )
     } | {website / "defects" / f"{entry.id}.html" for entry in bundled_catalogue()}
     (css,) = website.rglob("*.css")
     css_text = css.read_text(encoding="utf-8")
@@ -215,7 +301,14 @@ def test_offline_links_navigation_and_resources(website):
                     link.fragment,
                 )
             )
-        assert len(menu) == 4
+        assert [name for name, _, _ in menu] == [
+            "Overview",
+            "Results",
+            "Use",
+            "Operations",
+            "About",
+        ]
+        assert menu[2][1:] == (website / "use.html", "")
         menus.add(tuple(menu))
         assert root.find(".//a").get("href") == "#" + root.find(".//main").attrib["id"]
         for node in root.iter():
@@ -335,6 +428,9 @@ def test_observed_markup_is_plain_text(tmp_path):
         "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n"
     )
     out = build(tmp_path / "site", directory)
+    assert (out / "data/observations.jsonl").read_bytes() == (
+        directory / "observations.jsonl"
+    ).read_bytes()
     html = (out / "defects" / f"{row['defect_id']}.html").read_text(encoding="utf-8")
     page = Page(html).root
     assert page.find(".//script") is None
@@ -481,6 +577,7 @@ def test_project_links_and_build_credit(website):
     assert {a.text: a.get("href") for a in intro.iter("a")} == {
         "Source on GitHub": "https://github.com/mrimis/vcf-gauntlet",
         "How to cite": "about.html#citation",
+        "Use it in your tests": "use.html",
     }
     about = page_at(website, "about.html")
     section = about.find(".//*[@id='how-built']")

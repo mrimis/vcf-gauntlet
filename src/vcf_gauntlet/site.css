@@ -121,6 +121,15 @@ tbody tr:hover { background: var(--inset); }
 [data-tone="warned"] { background: var(--warning); }
 .legend { max-width: 70ch; }
 .legend div { display: grid; grid-template-columns: 10rem 1fr; gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.field-list { max-width: 62rem; }
+.field-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: .25rem 1.25rem;
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--line);
+}
+.field-list dt { font-weight: 600; }
 .facts { max-width: 62rem; gap: .8rem; }
 .facts div { padding-left: .75rem; border-left: 2px solid var(--line); }
 .facts dd { margin-top: .2rem; }
@@ -143,6 +152,7 @@ pre { margin: .4rem 0; padding: .72rem .9rem; border: 1px solid var(--line); bor
   .counts div:nth-child(3) { padding-left: 0; border: none; }
   .diff { grid-template-columns: 1fr; }
   .legend div { grid-template-columns: minmax(7.5rem, 35%) 1fr; }
+  .field-list > div { grid-template-columns: minmax(0, 1fr); }
   section { margin-top: 2.25rem; }
 }
 

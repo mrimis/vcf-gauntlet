@@ -1,0 +1,107 @@
+import json
+import re
+from pathlib import Path
+
+import pytest
+from test_site import build, page_at
+
+from vcf_gauntlet import LATEST_RELEASE
+from vcf_gauntlet.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = (
+    "test_with_vcf_gauntlet.py",
+    "toy_tool.py",
+    "run_all.sh",
+    "github-actions.yml",
+)
+SECTIONS = [
+    "Get the corpus",
+    "Check what you got",
+    "Test your tool with pytest",
+    "Test your tool from a shell",
+    "Run it in GitHub Actions",
+    "Read the published observations",
+    "Pin a release and cite it",
+]
+
+
+@pytest.fixture(scope="module")
+def guide(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("guide")
+    out = directory / "docs" / "USAGE.md"
+    assert main(["usage", "--out", str(out)]) == 0
+    assert out.read_bytes() == (ROOT / "docs" / "USAGE.md").read_bytes()
+    site = build(directory / "site")
+    return out.read_text(encoding="utf-8"), site, page_at(site, "use.html")
+
+
+def test_usage_sections_sources_and_release_tag(guide):
+    markdown, site, page = guide
+    assert re.findall(r"^## (.+)$", markdown, re.M) == SECTIONS
+    assert ["".join(h.itertext()) for h in page.findall(".//main//h2")] == SECTIONS
+    md_blocks = re.findall(r"^```[^\n]*\n(.*?)^```$", markdown, re.M | re.S)
+    html_blocks = ["".join(c.itertext()) for c in page.findall(".//pre/code")]
+    for name in EXAMPLES:
+        source = (ROOT / "examples" / name).read_bytes().decode("utf-8")
+        assert source in md_blocks, name
+        assert source in html_blocks, name
+    release_tag = re.compile(r"\bv\d+\.\d+\.\d+(?:[-+][\w.-]+)?")
+    for text in (markdown, (site / "use.html").read_text(encoding="utf-8")):
+        assert set(release_tag.findall(text)) == {LATEST_RELEASE}
+        assert f"select version {LATEST_RELEASE}." in text
+    for path in (ROOT / "examples").iterdir():
+        if path.is_file():
+            tags = release_tag.findall(path.read_text(encoding="utf-8"))
+            assert all(tag == LATEST_RELEASE for tag in tags), path.name
+    repo_spec = (
+        f"vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@{LATEST_RELEASE}"
+    )
+    assert repo_spec in (ROOT / "examples/github-actions.yml").read_text(
+        encoding="utf-8"
+    )
+    assert repo_spec in markdown
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    citation = readme.split("## How to cite\n\n", 1)[1].split("\n\n", 1)[0]
+    assert citation in markdown
+
+
+def field_paths(value, prefix=""):
+    """Collect named fields, including fields that occur only in later array elements."""
+    paths = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            path = f"{prefix}.{key}" if prefix else key
+            paths.add(path)
+            paths.update(field_paths(item, path))
+    elif isinstance(value, list):
+        for item in value:
+            paths.update(field_paths(item, prefix + "[]"))
+    return paths
+
+
+def test_documented_fields_match_published_data(guide):
+    markdown, site, page = guide
+    manifest = json.loads((site / "corpus/manifest.json").read_bytes())
+    catalogue = json.loads((site / "data/catalogue.json").read_bytes())
+    observations = [
+        json.loads(line)
+        for line in (site / "data/observations.jsonl").read_bytes().splitlines()
+    ]
+    for name, items in (
+        ("Manifest", [manifest]),
+        ("Catalogue", catalogue),
+        ("Observation", observations),
+    ):
+        actual = set().union(*(field_paths(item) for item in items))
+        (field_list,) = page.findall(f".//dl[@id='{name.lower()}-fields']")
+        definitions = []
+        for group in field_list:
+            assert group.tag == "div"
+            term, meaning = group
+            assert term.tag == "dt" and meaning.tag == "dd"
+            definitions.append(("".join(term.itertext()), "".join(meaning.itertext())))
+        section = markdown.split(f"### {name} fields\n", 1)[1].split("\n#", 1)[0]
+        md_rows = re.findall(r"^\| `([^`]+)` \| (.+) \|$", section, re.M)
+        assert definitions == md_rows
+        assert sorted(key for key, _ in definitions) == sorted(actual), name

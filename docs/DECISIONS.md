@@ -31,3 +31,7 @@ Readers can compare each version line and diagnostic on the site directly with i
 ## 2026-12-09 · Describe the dataset in both citation files
 
 Zenodo's GitHub release importer reads the title, authors, abstract, keywords, license and message from `CITATION.cff`. Its CFF schema omits the record type, and the default release metadata uses the software type. When a repository supplies `.zenodo.json`, Zenodo uses it in preference to `CITATION.cff`. We set `upload_type` to `dataset` in `.zenodo.json` and test that the two files agree on the facts they share. [Zenodo CFF schema](https://github.com/zenodo/zenodo-rdm/blob/7f80f79f2698d26c7399891edf90b93142b1a6b3/site/zenodo_rdm/vcs/schemas.py#L66-L81) · [Zenodo metadata selection](https://github.com/zenodo/zenodo-rdm/blob/7f80f79f2698d26c7399891edf90b93142b1a6b3/site/zenodo_rdm/vcs/release.py#L144-L152) · [InvenioRDM default release metadata](https://github.com/inveniosoftware/invenio-rdm-records/blob/b7e90dff1fcb544d78d02f486e5c311d5f51bf57/invenio_rdm_records/services/vcs/metadata.py#L75-L86)
+
+## 2026-12-09 · Pin adoption examples to a released tag
+
+A reader can reproduce the examples with the latest published release even when the development branch contains newer commands or data. The package records that tag in `LATEST_RELEASE`. The guide and example workflow use it for installation, and the adoption job on Ubuntu installs the tag from GitHub to exercise the same commands as a reader. [Example workflow](../examples/github-actions.yml) · [Hosted check](../.github/workflows/ci.yml)

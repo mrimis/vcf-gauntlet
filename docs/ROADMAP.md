@@ -22,6 +22,7 @@ Version 0.1.0 is the first public release.
 
 ## Coverage and access
 
+- [x] Publish the “Use the corpus” guide with runnable adoption examples and machine-readable data.
 - [x] Generate an offline site with a summary by defect, results by tool, defect pages and VCF downloads.
 - [x] Build a site preview for each pull request and configure deployment to GitHub Pages on pushes to main.
 - [x] Publish the website.

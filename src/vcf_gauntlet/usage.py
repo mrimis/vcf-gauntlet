@@ -1,0 +1,267 @@
+"""Generate both editions of the adoption guide from the same text and examples."""
+
+from html import escape
+from pathlib import Path
+
+from . import CONCEPT_DOI, LATEST_RELEASE
+
+_SITE = "https://mrimis.github.io/vcf-gauntlet/"
+_REPO = "https://github.com/mrimis/vcf-gauntlet"
+
+MANIFEST_FIELDS = {
+    "generator_version": "Version of the generator that built the corpus.",
+    "seed": "Seed used to generate this copy.",
+    "files": "List of generated payloads, one entry per file.",
+    "files[].path": "Path to the payload relative to the corpus folder.",
+    "files[].sha256": "SHA-256 digest of the complete file bytes.",
+    "files[].size": "Size of the file in bytes.",
+    "files[].defect_id": "Catalogue ID for a defect file, or null for a base or support file.",
+}
+
+CATALOGUE_FIELDS = {
+    "id": "Permanent identifier for the condition.",
+    "slug": "Short name used with the ID in the filename.",
+    "title": "Name of the defect as shown in the catalogue.",
+    "category": "Group of compatibility conditions to which the defect belongs.",
+    "summary": "Rule used to change the clean base.",
+    "spec_validity": "Whether the VCF on its own is valid, invalid or of unknown validity under VCF 4.2.",
+    "needs_reference": "Whether evaluating the condition requires the paired reference.",
+    "repairable": "Whether the clean base can be recovered exactly from the defect file and reference, recorded as yes, no or unknown.",
+    "added_in": "Release series in which the entry was added.",
+    "sources": "URLs supporting the entry’s statements about the specification.",
+    "spec_note": "Optional explanation of the validity assessment.",
+    "path": "Path to the defect VCF relative to the corpus folder.",
+}
+
+OBSERVATION_FIELDS = {
+    "operation": "ID of the operation that ran.",
+    "tool": "Name of the tool configured for the operation.",
+    "tool_version": "Version line selected from the version command’s combined stdout and stderr.",
+    "file": "Path of the input VCF relative to the corpus folder.",
+    "defect_id": "Catalogue ID for the input, or null for the clean base.",
+    "input_sha256": "SHA-256 digest of the input VCF bytes.",
+    "steps": "Configured command steps in execution order, with placeholders as written.",
+    "steps[].args": "List of arguments for one command, starting with the executable.",
+    "steps[].stdout": "Optional destination for that step’s standard output.",
+    "status": "How the operation ended, recorded as exit0, nonzero, signal or timeout.",
+    "exit_code": "Exit code of the last step run, a negative signal number for a signal, or null for a timeout.",
+    "failed_step": "Number of the first unsuccessful step, counting from one, or null when all steps succeeded.",
+    "output": "Comparison of a produced VCF with the input, clean base or clean run, or none for an operation without a VCF result.",
+    "output_detail": "Details of the VCF comparison, or null when no comparison applies.",
+    "output_detail.record_count": "Number of records in the output VCF.",
+    "output_detail.records_vs_input": "Comparison of the ordered output records with the input records.",
+    "output_detail.records_vs_base": "Comparison of the ordered output records with the clean base records.",
+    "output_detail.records_vs_clean_run": "Comparison with records from this operation on the clean base, or null if unavailable.",
+    "output_detail.contigs_vs_input": "Whether the ordered contig IDs and lengths match the input.",
+    "output_detail.contigs_vs_base": "Whether the ordered contig IDs and lengths match the clean base.",
+    "output_detail.contigs_vs_clean_run": "Whether the ordered contig IDs and lengths match the clean run, or null if unavailable.",
+    "output_detail.comparison_sha256": "SHA-256 digest of the output’s ordered contig IDs, lengths and raw record lines.",
+    "warned": "Whether any retained stderr or report line matched the operation’s warning pattern.",
+    "stderr_tail": "Last three retained stderr lines, or fewer if fewer were retained.",
+    "report_head": "First three retained report lines, or fewer if fewer were retained.",
+}
+
+
+class _Guide:
+    """Write section headings, paragraphs, listings and field definitions."""
+
+    def __init__(self, html: bool) -> None:
+        self.html = html
+        self.blocks: list[str] = [
+            "<h1>Use the corpus</h1>" if html else "# Use the corpus"
+        ]
+        self.in_section = False
+
+    def section(self, title: str) -> None:
+        if self.html:
+            if self.in_section:
+                self.blocks.append("</section>")
+            self.blocks.append(f"<section><h2>{escape(title)}</h2>")
+            self.in_section = True
+        else:
+            self.blocks.append(f"## {title}")
+
+    def link(self, label: str, address: str, local: str | None = None) -> str:
+        if self.html:
+            return f'<a href="{escape(local or address)}">{escape(label)}</a>'
+        return f"[{label}]({address})"
+
+    def paragraph(self, text: str) -> None:
+        # Prose is authored here. Inline links are formatted by link().
+        self.blocks.append(f"<p>{text}</p>" if self.html else text)
+
+    def listing(self, text: str, language: str) -> None:
+        # Keep the LF at the end of the example inside the code block.
+        if self.html:
+            self.blocks.append(f"<pre><code>{escape(text)}</code></pre>")
+        else:
+            self.blocks.append(f"```{language}\n{text}```")
+
+    def fields(self, title: str, list_id: str, fields: dict[str, str]) -> None:
+        if self.html:
+            definitions = "".join(
+                f"<div><dt><code>{escape(key)}</code></dt><dd>{escape(meaning)}</dd></div>"
+                for key, meaning in fields.items()
+            )
+            self.blocks.append(
+                f'<h3>{escape(title)}</h3><dl class="field-list" id="{escape(list_id)}">{definitions}</dl>'
+            )
+        else:
+            self.blocks.append(f"### {title}")
+            self.blocks.append(
+                "\n".join(
+                    [
+                        "| Field | Meaning |",
+                        "| --- | --- |",
+                        *(
+                            f"| `{key}` | {meaning} |"
+                            for key, meaning in fields.items()
+                        ),
+                    ]
+                )
+            )
+
+    def finish(self) -> str:
+        if self.html and self.in_section:
+            self.blocks.append("</section>")
+        return "\n\n".join(self.blocks) + "\n"
+
+
+def _render(html: bool) -> str:
+    guide = _Guide(html)
+    examples = Path(__file__).with_name("_examples")
+    if not examples.is_dir():
+        examples = Path(__file__).resolve().parents[2] / "examples"
+
+    def example(filename: str, language: str) -> None:
+        guide.listing((examples / filename).read_bytes().decode("utf-8"), language)
+
+    def inline(value: str) -> str:
+        return f"<code>{escape(value)}</code>" if html else f"`{value}`"
+
+    guide.section("Get the corpus")
+    guide.paragraph(
+        "To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine."
+    )
+    guide.listing(
+        f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
+        "vcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n",
+        "sh",
+    )
+    guide.paragraph(
+        "To get a checkout with the generated files already in its corpus folder, clone the release tag."
+    )
+    guide.listing(
+        f"git clone --branch {LATEST_RELEASE} --depth 1 {_REPO}.git\n"
+        "cd vcf-gauntlet\npython -m pip install -e .\n",
+        "sh",
+    )
+    base = guide.link(
+        "Download the clean VCF", _SITE + "corpus/base.vcf", "corpus/base.vcf"
+    )
+    defects = guide.link(
+        "choose a defect", _SITE + "index.html#summary", "index.html#summary"
+    )
+    archive = guide.link("release archive on Zenodo", f"https://doi.org/{CONCEPT_DOI}")
+    guide.paragraph(
+        f"{base}, or {defects} and use the download link on its page. For the whole checkout, follow the concept DOI to the {archive} and select version {LATEST_RELEASE}."
+    )
+
+    guide.section("Check what you got")
+    guide.paragraph(
+        f"The {inline('verify')} command builds a temporary copy and compares it with your corpus."
+    )
+    guide.listing("vcf-gauntlet verify corpus\n", "sh")
+    manifest = guide.link(
+        "manifest.json", _SITE + "corpus/manifest.json", "corpus/manifest.json"
+    )
+    guide.paragraph(
+        f"To check a download without Python, compare its SHA-256 digest with {inline('sha256')} for the same path in {manifest}. For example, on a system with {inline('sha256sum')}, check the clean base with this command."
+    )
+    guide.listing("sha256sum corpus/base.vcf\n", "sh")
+
+    guide.section("Test your tool with pytest")
+    guide.paragraph(
+        f"Save the module as {inline('test_with_vcf_gauntlet.py')} in your project. Set {inline('COMMAND')} to run your tool. The test passes the VCF path as its last argument. An exit code of zero means {inline('accept')}, and a nonzero exit code means {inline('reject')}. Set {inline('DECISIONS')} to the outcome you expect for each defect ID."
+    )
+    example("test_with_vcf_gauntlet.py", "python")
+    guide.paragraph(
+        f"For a first run, save this stand-in as {inline('toy_tool.py')} beside the test module."
+    )
+    example("toy_tool.py", "python")
+    guide.paragraph(
+        f"Run pytest from the folder containing both files. The test reads {inline('corpus/')} in that directory by default. Set {inline('VCF_GAUNTLET_CORPUS')} to use another location."
+    )
+    guide.listing(
+        "python -m pip install pytest\npython -m pytest -v test_with_vcf_gauntlet.py\n",
+        "sh",
+    )
+
+    guide.section("Test your tool from a shell")
+    guide.paragraph(
+        f"Save the script as {inline('run_all.sh')}. It prints one tab-separated line per VCF with the exit status and input path."
+    )
+    example("run_all.sh", "sh")
+    guide.paragraph(
+        "Run it with the stand-in below, then replace the command and its arguments with your own. The script supplies the input path as the last argument."
+    )
+    guide.listing("sh run_all.sh corpus python toy_tool.py\n", "sh")
+
+    guide.section("Run it in GitHub Actions")
+    guide.paragraph(
+        f"Save this workflow as {inline('.github/workflows/vcf-gauntlet.yml')} in your repository. Commit your test module at the repository root along with the program named in {inline('COMMAND')}. To try the example unchanged, commit the stand-in script beside it."
+    )
+    example("github-actions.yml", "yaml")
+
+    guide.section("Read the published observations")
+    for filename, meaning in (
+        (
+            "catalogue.json",
+            "The catalogue lists defect definitions and the path for each VCF.",
+        ),
+        ("observations.jsonl", "Each line records one operation on one corpus file."),
+        (
+            "environment.json",
+            "The environment records the harness version, operations file digest and tool version lines.",
+        ),
+    ):
+        local = f"data/{filename}"
+        address = _SITE + local
+        guide.paragraph(f"{meaning} {guide.link(address, address, local)}")
+    guide.paragraph(
+        "Use a defect ID to connect a catalogue entry to its manifest item and observations. The clean base has a null defect ID in both the manifest and observations."
+    )
+    guide.fields("Manifest fields", "manifest-fields", MANIFEST_FIELDS)
+    guide.fields("Catalogue fields", "catalogue-fields", CATALOGUE_FIELDS)
+    guide.fields("Observation fields", "observation-fields", OBSERVATION_FIELDS)
+    guide.paragraph(
+        f"The record comparison values are {inline('identical')}, {inline('equivalent')}, {inline('core')} and {inline('different')}. If a successful step produced no file at the expected output path, {inline('missing_output')} is true in {inline('output_detail')} and the output class is {inline('differs')}."
+    )
+
+    guide.section("Pin a release and cite it")
+    guide.paragraph(
+        f"Pin {LATEST_RELEASE} in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good."
+    )
+    title = "vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour"
+    title = f"<cite>{title}</cite>" if html else f"*{title}*"
+    version_url = "https://doi.org/10.5281/zenodo.25027972"
+    concept_url = f"https://doi.org/{CONCEPT_DOI}"
+    version = guide.link(version_url, version_url) if html else version_url
+    concept = guide.link(concept_url, concept_url) if html else concept_url
+    guide.paragraph(
+        f"Mrinal Mishra. {title}. Dataset, version {LATEST_RELEASE.removeprefix('v')}. Zenodo. {version}. "
+        f"Each release has its own DOI, and {concept} always resolves to the latest release. "
+        f"{guide.link('Repository', _REPO)} · {guide.link('Citation metadata', _REPO + '/blob/main/CITATION.cff')}"
+    )
+    return guide.finish()
+
+
+def render_usage_html() -> str:
+    """Return the body of the offline adoption page."""
+    return _render(html=True)
+
+
+def write_usage(out: Path) -> None:
+    """Write the Markdown adoption guide to the requested path."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_render(html=False), encoding="utf-8", newline="\n")
