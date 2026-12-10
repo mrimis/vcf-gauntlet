@@ -32,6 +32,7 @@ Version 0.1.0 is the first public release.
 - [x] Publish the website.
 - [x] Publish release 0.1.0 with a DOI.
 - [x] Check a user's own VCF for the catalogued defects.
+- [x] Repair a user's own VCF where a repair changes no position, allele or genotype.
 - [ ] Expand the catalogue to 60 defects.
 - [ ] Expand from nine configured tools to 12.
 - [ ] Schedule re-runs.

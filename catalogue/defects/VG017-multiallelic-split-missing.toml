@@ -4,6 +4,7 @@ title = "Multi-allelic sites split, other alleles written as missing"
 category = "representation"
 summary = "Each multi-allelic site is written as one record per ALT allele, in ALT order, at the same POS. In each record the allele index of that ALT becomes 1, index 0 stays 0 and every other ALT index becomes a dot. The order of the two alleles in a genotype is kept."
 check = "Two or more records share CHROM, POS and REF and differ in ALT, and at least one of their genotypes has one missing allele beside a called one, such as 0/. or ./1."
+fix = "The fixer leaves this defect alone. A repair would join records and change genotypes."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.4.1 permits several records with the same POS. Section 1.4.2 writes a missing allele as a dot."
 needs_reference = false

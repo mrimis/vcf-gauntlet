@@ -4,6 +4,7 @@ title = "Insertion with a redundant trailing base"
 category = "representation"
 summary = "At the first insertion on chr2, the reference base that follows the anchor is appended to both REF and ALT. The edited sequence is the same as in the clean base."
 check = "REF and all ALT alleles end with the same base, and that base can be removed while every allele keeps at least one base. Records at POS 1 are skipped."
+fix = "The fixer leaves this defect alone. A repair would change alleles."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.4.1 requires the base before an insertion or deletion. It states no rule against further shared bases."
 needs_reference = false

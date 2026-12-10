@@ -4,6 +4,7 @@ title = "Two neighbouring records out of order"
 category = "ordering"
 summary = "The first two records on chr2 are exchanged, so positions no longer rise within that contig."
 check = "A record has a smaller POS than the record before it on the same contig."
+fix = "The fixer sorts the records of each contig by POS. Records with the same POS keep their order."
 spec_validity = "invalid"
 spec_note = "VCF 4.2 section 1.4.1 says positions are sorted in increasing order within each CHROM. The hts-specs test suite lists a non-sorted file under failed."
 needs_reference = false

@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .catalogue import Defect
+from .catalogue import FIXABLE_IDS, Defect
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .results import Results
 
@@ -71,7 +71,7 @@ def data_downloads(
         if defect_id is not None
     }
     records = [
-        {**asdict(entry), "path": paths[entry.id]}
+        {**asdict(entry), "fixable": entry.id in FIXABLE_IDS, "path": paths[entry.id]}
         for entry in sorted(entries, key=lambda item: int(item.id[2:]))
     ]
     encoded = json.dumps(records, indent=2, ensure_ascii=False) + "\n"

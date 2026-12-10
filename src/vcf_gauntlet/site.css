@@ -109,8 +109,8 @@ dd { margin: 0; }
 }
 .overview-figure figcaption { margin-top: .55rem; color: var(--subtle); }
 .tool-jumps { max-width: none; display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
-#what ul { max-width: 70ch; padding-inline-start: 1.4rem; }
-#what li + li { margin-top: .6rem; }
+#what ul, #fix-what-can-be-fixed ul { max-width: 70ch; padding-inline-start: 1.4rem; }
+#what li + li, #fix-what-can-be-fixed li + li { margin-top: .6rem; }
 .example-list, .use-list { display: grid; gap: 1rem; }
 .example-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
 .use-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }

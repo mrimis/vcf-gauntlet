@@ -2,19 +2,19 @@
 
 from html import escape
 
-from .catalogue import Defect
+from .catalogue import FIXABLE_IDS, Defect
 from .overview import GROUP_SWATCHES, render_overview
 from .results import GROUP_COUNT_LABELS, GROUP_TITLES, Counts, Results
-from .usage import CHECK_VCF_COMMANDS, GET_CORPUS_COMMANDS
+from .usage import CHECK_VCF_COMMANDS, FIX_VCF_COMMANDS, GET_CORPUS_COMMANDS
 
 TITLE = "Small VCF files with known defects, and what real tools do with them"
-DESCRIPTION = "Small VCF test files with one known defect each, a record of what widely used tools did with them, and a checker for your own VCF."
+DESCRIPTION = "Small VCF test files with one known defect each, a record of what widely used tools did with them, and a checker and a fixer for your own VCF."
 LEAD = (
     "A VCF file lists the genetic variants found in a group of samples. "
     "On its way from the sequencer to a result, the file passes through many programs. "
     "vcf-gauntlet is a set of small test files, each with one known defect, together "
     "with a record of what widely used tools did with each one. "
-    "Its checker looks for the same defects in your own VCF."
+    "Its checker looks for the same defects in your own VCF, and its fixer repairs the ones that it safely can."
 )
 
 _EXAMPLES = {
@@ -87,12 +87,15 @@ def render_introduction(
     summary: list[tuple[Defect, Counts]],
     base_counts: dict[str, int],
     report: str,
+    fix_report: str,
 ) -> str:
     names = [escape(name) for name in sorted(matrix.versions)]
     tool_names = (
         f"{', '.join(names[:-1])} and {names[-1]}" if len(names) > 1 else names[0]
     )
     excerpt = report.split("\nNOT FOUND (", 1)[0]
+    fix_excerpt = fix_report.split("\nCite: ", 1)[0] + "\n"
+    fixable = sum(entry.id in FIXABLE_IDS for entry, _ in summary)
     return f"""<section id="check"><h2>Check your own VCF</h2>
 <p>Give the checker your VCF file. It looks for the {len(summary)} defects of the catalogue. For each one that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect.</p>
 <pre><code>{escape(CHECK_VCF_COMMANDS)}</code></pre>
@@ -101,6 +104,13 @@ def render_introduction(
 <pre><code>{escape(excerpt)}</code></pre>
 <p>The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results belong to the test files of the corpus. They are not a forecast for your file.</p>
 <p><a href="use.html#check-your-own-vcf">The whole report and all options</a></p></section>
+<section id="fix"><h2>Fix what can be fixed</h2>
+<p>The fixer writes a repaired copy of your file. Your own file stays as it is. It repairs {fixable} of the {len(summary)} defects: the ones that it can repair without changing a position, an allele or a genotype. It names the others and leaves them alone.</p>
+<pre><code>{escape(FIX_VCF_COMMANDS)}</code></pre>
+<p>Here is the real report for the test file VG009 with the reference of the corpus.</p>
+<pre><code>{escape(fix_excerpt)}</code></pre>
+<p>After a fix the fixer reads its output back and compares it with the input, record by record. If the two differ in more than the fixes, it writes nothing.</p>
+<p><a href="use.html#fix-what-can-be-fixed">What the fixer does for each defect</a></p></section>
 <section id="problem"><h2>The problem</h2>
 <p>Two VCF files can both look fine and still differ in small ways. One names a chromosome 1 and the other names it chr1. One counts positions from zero. One was saved by a Windows program.</p>
 <p>When such a file reaches the next program, the program may stop with an error. It may repair the file. Or it may finish and pass the problem on.</p>
@@ -113,7 +123,7 @@ def render_introduction(
 <p>Each result describes one command on one file with one version of a tool. It is an observation and not a verdict on the tool.</p></section>
 {_examples(matrix, summary)}
 <section id="uses"><h2>What you can do with it</h2><div class="use-list">
-<article><h3>You have a VCF file</h3><p>Run the checker on it. It names the known defects in your file and shows what the recorded commands did with the test file that has the same defect.</p><a href="#check">Check your own VCF</a></article>
+<article><h3>You have a VCF file</h3><p>Run the checker on it. It names the known defects in your file and shows what the recorded commands did with the test file that has the same defect. Then run the fixer. It repairs what it safely can.</p><a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a></article>
 <article><h3>You got an error message</h3><p>Open the message index and search the page for a few words of your message. Each entry links to the files and commands that printed it.</p><a href="messages.html">Find by message</a></article>
 <article><h3>You want to understand one defect</h3><p>Pick a defect in the summary below. Its page shows the changed lines next to the clean ones and what every command did with the file.</p><a href="#defects">Defect summary</a></article>
 <article><h3>You pass files to other people</h3><p>Read the list of defects as a checklist before a file goes to a collaborator, a core facility or an analysis service.</p><a href="#defects">Defect summary</a></article>
@@ -121,7 +131,7 @@ def render_introduction(
 </div></section>
 <section id="program"><h2>Is this a program?</h2>
 <p>Partly. vcf-gauntlet is a set of files and a record of results, and it comes with one small program.</p>
-<p>The program does two things. It checks your own VCF for the defects of the catalogue. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git.</p>
+<p>The program does three things. It checks your own VCF for the defects of the catalogue. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git.</p>
 <pre><code>{escape(GET_CORPUS_COMMANDS)}</code></pre>
 <p>The program looks at the format of a file. It does not judge variants or samples.</p></section>"""
 

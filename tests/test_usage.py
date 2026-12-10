@@ -18,6 +18,7 @@ EXAMPLES = (
 )
 SECTIONS = [
     "Check your own VCF",
+    "Fix what can be fixed",
     "Get the corpus",
     "Check what you got",
     "Test your tool with pytest",

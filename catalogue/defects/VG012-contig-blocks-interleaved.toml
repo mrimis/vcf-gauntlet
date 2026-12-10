@@ -4,6 +4,7 @@ title = "One contig split into two blocks"
 category = "ordering"
 summary = "The last record on chr1 is moved to directly after the first record on chr2. Positions still rise within each contig, but the chr1 records no longer form one block."
 check = "A contig has records, another contig follows, and then the first contig has records again."
+fix = "The fixer puts all records of a contig into one block and sorts them by POS. The blocks follow the order in which the contigs first appear."
 spec_validity = "invalid"
 spec_note = "VCF 4.2 section 1.4.1 says all entries for a CHROM should form a contiguous block. The hts-specs test suite lists a non-contiguous file under failed."
 needs_reference = false

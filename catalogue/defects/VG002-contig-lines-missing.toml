@@ -4,6 +4,7 @@ title = "No ##contig lines in the header"
 category = "header"
 summary = "The five ##contig header lines are removed. The records are unchanged."
 check = "The file has records and no ##contig line."
+fix = "With a reference. The fixer writes one ##contig line for every contig of the reference, with its length. It does so only when the records of the file agree with the reference."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.2.7 recommends contig lines but does not require them."
 needs_reference = false

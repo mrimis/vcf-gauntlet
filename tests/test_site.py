@@ -17,6 +17,20 @@ from vcf_gauntlet.cli import main
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "corpus"
 RESULTS = ROOT / "results"
+# The eleven fixes defined in the published task.
+FIXABLE = {
+    "VG001",
+    "VG002",
+    "VG003",
+    "VG004",
+    "VG008",
+    "VG009",
+    "VG010",
+    "VG012",
+    "VG013",
+    "VG019",
+    "VG020",
+}
 
 
 class Page(HTMLParser):
@@ -127,12 +141,14 @@ def test_published_data_matches_source_results_toml_and_manifest(website):
         "category",
         "summary",
         "check",
+        "fix",
         "spec_validity",
         "needs_reference",
         "repairable",
         "added_in",
         "sources",
         "spec_note",
+        "fixable",
         "path",
     ]
     entries = {}
@@ -153,7 +169,12 @@ def test_published_data_matches_source_results_toml_and_manifest(website):
     for record in records:
         defect_id = record["id"]
         assert list(record) == keys
-        assert record == {**entries[defect_id], "path": paths[defect_id]}
+        assert isinstance(record["fixable"], bool)
+        assert record == {
+            **entries[defect_id],
+            "fixable": defect_id in FIXABLE,
+            "path": paths[defect_id],
+        }
         assert (website / "corpus" / record["path"]).is_file()
 
 
@@ -279,7 +300,7 @@ def test_offline_links_navigation_and_resources(website):
         if path.name == "index.html":
             assert description == (
                 "Small VCF test files with one known defect each, a record of what widely used "
-                "tools did with them, and a checker for your own VCF."
+                "tools did with them, and a checker and a fixer for your own VCF."
             )
         elif path.parent.name == "defects":
             assert description == next(
@@ -581,6 +602,7 @@ def test_project_links_and_build_credit(website):
     intro = index.find(".//div[@class='intro']")
     assert [(a.text, a.get("href")) for a in intro.iter("a")] == [
         ("Check your own VCF", "#check"),
+        ("Fix what can be fixed", "#fix"),
         ("Skip to the results", "#defects"),
         ("Words used on this site", "#words"),
         ("Source on GitHub", "https://github.com/mrimis/vcf-gauntlet"),

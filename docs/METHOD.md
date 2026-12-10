@@ -11,6 +11,7 @@ Each TOML file in `catalogue/defects/` uses these fields. The schema tests inclu
 | `id`, `slug` | Permanent identifier beginning at `VG001` and a unique lowercase slug. |
 | `title`, `category`, `summary` | Short name, kind of compatibility issue and description of the change. |
 | `check` | Required text describing what the checker looks for in a VCF. |
+| `fix` | Required text describing what the fixer does with this defect. |
 | `spec_validity` | `"valid"`, `"invalid"` or `"unknown"` describes the file on its own under the VCF 4.2 text, without the paired reference. |
 | `spec_note` | Optional explanation of the entry's spec validity and the relevant source. |
 | `needs_reference` | TOML boolean indicating whether evaluating the defect requires a reference. |
@@ -85,3 +86,7 @@ The observation command checks the clean base exit codes and compares the fresh 
 ## The checker
 
 The checker reads one VCF and looks for the defects of the catalogue. Each defect page states what its check looks for. A finding says that the file shows the same kind of defect as a test file of the corpus. The tool results in a report are the recorded results for that test file. They are not a forecast for the checked file. A file without a finding can still have problems that the catalogue does not hold. At a single-base variant whose two alleles are complements of each other, a strand flip and an exchange look the same, and the checker counts the record for VG005.
+
+## The fixer
+
+The fixer applies a fix only for a defect that the checker found, so a file without a finding comes out with the same lines. It checks the file, applies the fixes and checks the result, at most three times, because one fix can uncover another defect. It changes line ends, the case of bases, contig names, ##contig lines and the order of records, and it drops a record line that is an exact copy of an earlier line at the same site. It changes no position, no allele and no genotype. It changes contig names in the ##contig lines and in the CHROM column and nowhere else, and it changes no name in a file with breakend alleles. It takes contig lengths from a reference only when a check compared at least one record with that reference and found none of VG005, VG006, VG014 and VG015. After each rewrite the fixer reads its output back and compares it with its input: the number of records, and a sum of the SHA-256 values of the record lines, which does not depend on their order. With the reference of the corpus, the fixer gives back the clean base byte for byte from 11 of the 20 defect files. Without a reference it does so from 7.

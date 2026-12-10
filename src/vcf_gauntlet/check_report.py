@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import TypedDict
 
-from . import __version__
-from .catalogue import bundled_catalogue
+from . import CITATION_AUTHOR, CITATION_TITLE, CITATION_URL, __version__
+from .catalogue import FIXABLE_IDS, bundled_catalogue
 from .checker import scan
 from .results import GROUP_COUNT_LABELS, GROUP_TITLES, load_results, summary_group
 
@@ -50,6 +50,13 @@ class DefectReport(TypedDict):
     evidence: list[str]
     url: str
     recorded: dict[str, list[str]]
+    fixable: bool
+    fix: str
+
+
+class Citation(TypedDict):
+    cite: str
+    methods: str
 
 
 class Report(TypedDict):
@@ -63,10 +70,34 @@ class Report(TypedDict):
     found: int
     defects: list[DefectReport]
     recorded_with: list[str]
+    citation: Citation
 
 
-def check_file(path: Path, reference: Path | None = None) -> Report:
-    checked = scan(path, reference)
+def none_found_text(total: int, skipped: int) -> str:
+    if skipped:
+        return (
+            f"none of the {total - skipped} catalogued defects that it could look for."
+        )
+    return f"none of the {total} catalogued defects."
+
+
+def citation(sentences: list[str], total: int, skipped: int) -> Citation:
+    if skipped:
+        sentences = [*sentences, f"{skipped} of its {total} checks did not run."]
+    return Citation(
+        cite=f"{CITATION_AUTHOR}. {CITATION_TITLE}. Version {__version__}. Zenodo. {CITATION_URL}",
+        methods=" ".join(sentences),
+    )
+
+
+def check_file(
+    path: Path,
+    reference: Path | None = None,
+    *,
+    scratch: Path | None = None,
+    decompressed: bool = False,
+) -> Report:
+    checked = scan(path, reference, scratch=scratch, decompressed=decompressed)
     module = Path(__file__).resolve()
     directory = module.with_name("_results")
     if not directory.is_dir():
@@ -105,8 +136,19 @@ def check_file(path: Path, reference: Path | None = None) -> Report:
                 evidence=finding.evidence,
                 url=f"https://mrimis.github.io/vcf-gauntlet/defects/{entry.id}.html",
                 recorded=recorded[entry.id],
+                fixable=entry.id in FIXABLE_IDS,
+                fix=entry.fix,
             )
         )
+    found = [d["id"] for d in defects if d["status"] == "found"]
+    total = len(defects)
+    skipped = sum(d["status"] == "not_checked" for d in defects)
+    methods = [
+        f"The VCF file was checked with vcf-gauntlet {__version__} ({CITATION_URL}).",
+        f"The check found {len(found)} of the {total} catalogued defects: {', '.join(found)}."
+        if found
+        else "The check found " + none_found_text(total, skipped),
+    ]
     return Report(
         tool="vcf-gauntlet",
         version=__version__,
@@ -115,10 +157,26 @@ def check_file(path: Path, reference: Path | None = None) -> Report:
         records=checked.records,
         samples=checked.samples,
         unreadable_lines=checked.unreadable_lines,
-        found=sum(d["status"] == "found" for d in defects),
+        found=len(found),
         defects=defects,
         recorded_with=list(versions.values()),
+        citation=citation(methods, total, skipped),
     )
+
+
+def reference_line(report: Report) -> str:
+    reference = report["reference"]
+    if reference is None:
+        skipped = sum(d["status"] == "not_checked" for d in report["defects"])
+        reference = f"none given. {skipped} checks need one."
+    return f"Reference: {reference}"
+
+
+def result_text(report: Report) -> str:
+    if report["found"]:
+        return f"{report['found']} of {len(report['defects'])} known defects found"
+    checked = sum(d["status"] != "not_checked" for d in report["defects"])
+    return f"none of the {checked} defects that were checked was found"
 
 
 def render_report(report: Report) -> str:
@@ -126,25 +184,16 @@ def render_report(report: Report) -> str:
         key: [d for d in report["defects"] if d["status"] == key]
         for key in ("found", "not_found", "not_checked")
     }
-    ref = report["reference"]
-    if ref is None:
-        ref = f"none given. {len(groups['not_checked'])} checks need one."
     lines = [
         f"vcf-gauntlet check, version {report['version']}",
         f"File: {report['file']} ({report['records']} records, {report['samples']} samples)",
-        f"Reference: {ref}",
+        reference_line(report),
     ]
     if n := report["unreadable_lines"]:
         lines.append(f"Unreadable lines: {n}")
-    lines.append("")
+    lines.extend(["", f"RESULT: {result_text(report)}.", ""])
     if groups["found"]:
-        lines.extend(
-            [
-                f"RESULT: {report['found']} of {len(report['defects'])} known defects found.",
-                "",
-                "FOUND",
-            ]
-        )
+        lines.append("FOUND")
         for d in groups["found"]:
             recorded = d["recorded"]
             commands = sum(map(len, recorded.values()))
@@ -162,21 +211,22 @@ def render_report(report: Report) -> str:
                 ops = recorded[key]
                 names = f" ({', '.join(ops)})" if ops else ""
                 lines.append(f"    {label}: {len(ops)}{names}")
-            lines.extend([f"  More: {d['url']}", ""])
-    else:
-        lines.extend(
-            [
-                f"RESULT: none of the {len(groups['not_found'])} defects that were checked was found.",
-                "",
-            ]
-        )
+            lines.extend([f"  Fix: {d['fix']}", f"  More: {d['url']}", ""])
     for key, heading in (("not_found", "NOT FOUND"), ("not_checked", "NOT CHECKED")):
         if groups[key]:
             lines.append(f"{heading} ({len(groups[key])})")
             for d in groups[key]:
                 reason = f": {d['reason']}" if d["reason"] else ""
                 lines.append(f"  {d['id']}  {d['title']}{reason}")
-    lines.extend(["", "Recorded with: " + ", ".join(report["recorded_with"]), _LIMITS])
+    lines.extend(
+        [
+            "",
+            "Recorded with: " + ", ".join(report["recorded_with"]),
+            "Cite: " + report["citation"]["cite"],
+            "For a methods section: " + report["citation"]["methods"],
+            _LIMITS,
+        ]
+    )
     return "\n".join(lines) + "\n"
 
 

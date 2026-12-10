@@ -1,14 +1,16 @@
 """Reference-dependent VCF checks using indexed, bounded FASTA reads."""
 
+import io
 import json
 import os
 from collections import Counter
+from collections.abc import Iterator
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import TracebackType
-from typing import BinaryIO, TextIO
+from typing import BinaryIO
 
 from .checker_types import Finding, plain, twin
 
@@ -31,35 +33,41 @@ class _IndexEntry:
         return self.offset + line * self.line_bytes + column
 
 
+def index_rows(index: Path) -> Iterator[tuple[str, _IndexEntry]]:
+    """Read the FAI in file order, including LF, CRLF and CR-only indexes."""
+    with (
+        index.open("rb") as index_bytes,
+        io.TextIOWrapper(index_bytes, encoding="utf-8") as handle,
+    ):
+        for rank, line in enumerate(handle):
+            name, n, offset, bases, width, *_ = line.rstrip("\r\n").split("\t")
+            yield name, _IndexEntry(rank, int(n), int(offset), int(bases), int(width))
+
+
 class _Fasta:
     def __init__(self, stream: BinaryIO, index: Path) -> None:
         self.stream = stream
         self.entries: dict[str, _IndexEntry] = {}
         try:
             size = os.fstat(stream.fileno()).st_size
-            with index.open(encoding="utf-8") as handle:
-                for line in handle:
-                    name, n, offset, bases, width, *_ = line.rstrip("\r\n").split("\t")
-                    entry = _IndexEntry(
-                        len(self.entries), int(n), int(offset), int(bases), int(width)
-                    )
-                    if (
-                        not name
-                        or name in self.entries
-                        or entry.length < 0
-                        or not 0 <= entry.offset <= size
-                        or entry.line_bases < 0
-                        or entry.line_bytes < entry.line_bases
-                        or (
-                            entry.length
-                            and (
-                                not entry.line_bases
-                                or entry.address(entry.length - 1) >= size
-                            )
+            for name, entry in index_rows(index):
+                if (
+                    not name
+                    or name in self.entries
+                    or entry.length < 0
+                    or not 0 <= entry.offset <= size
+                    or entry.line_bases < 0
+                    or entry.line_bytes < entry.line_bases
+                    or (
+                        entry.length
+                        and (
+                            not entry.line_bases
+                            or entry.address(entry.length - 1) >= size
                         )
-                    ):
-                        raise ValueError
-                    self.entries[name] = entry
+                    )
+                ):
+                    raise ValueError
+                self.entries[name] = entry
             if not self.entries:
                 raise ValueError
         except (ValueError, OSError) as exc:
@@ -134,12 +142,19 @@ class _Comparison:
 
 
 class ReferenceChecks:
-    def __init__(self, path: Path | None, findings: dict[str, Finding]) -> None:
+    def __init__(
+        self,
+        path: Path | None,
+        findings: dict[str, Finding],
+        *,
+        scratch: Path | None = None,
+    ) -> None:
+        self.scratch = scratch
         self.path = path
         self.findings = findings
         self.resources = ExitStack()
         self.fasta: _Fasta | None = None
-        self.candidates: TextIO | None = None
+        self.candidates: BinaryIO | None = None
         self.comparisons: dict[str, _Comparison] = {}
         self.header_order = _Order()
         self.record_order = _Order()
@@ -233,14 +248,15 @@ class ReferenceChecks:
             # A later block can turn this contig into VG015. Spool candidate fields
             # in file order until all contigs are classified, keeping RAM bounded.
             if self.candidates is None:
-                directory = Path(self.resources.enter_context(TemporaryDirectory()))
+                directory = Path(
+                    self.resources.enter_context(TemporaryDirectory(dir=self.scratch))
+                )
                 self.candidates = self.resources.enter_context(
-                    (directory / "candidates.jsonl").open(
-                        "w+", encoding="utf-8", newline="\n"
-                    )
+                    (directory / "candidates.jsonl").open("w+b")
                 )
             self.candidates.write(
-                json.dumps((defect, line, chrom, pos, ref, alt, actual)) + "\n"
+                json.dumps((defect, line, chrom, pos, ref, alt, actual)).encode("ascii")
+                + b"\n"
             )
 
     def finish(self) -> None:

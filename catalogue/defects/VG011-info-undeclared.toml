@@ -4,6 +4,7 @@ title = "INFO key used but not declared"
 category = "header"
 summary = "The ##INFO line that declares DP is removed. Every record still carries DP. The removed description cannot be rebuilt from the file or the reference."
 check = "A record uses an INFO key that no ##INFO line declares."
+fix = "The fixer leaves this defect alone. It cannot know the type and number of an undeclared key."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.2 strongly encourages INFO declarations but calls them optional."
 needs_reference = false

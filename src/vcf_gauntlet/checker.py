@@ -7,6 +7,7 @@ import zlib
 from collections.abc import Generator
 from contextlib import ExitStack, closing
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .checker_reference import ReferenceChecks
 from .checker_sites import SiteRecord, Sites
@@ -211,13 +212,15 @@ class _Checker:
             findings["VG020"].add("The last line does not end with a line feed.")
 
 
-def _vcf_lines(path: Path) -> Generator[bytes, None, None]:
+def vcf_lines(
+    path: Path, *, decompressed: bool = False
+) -> Generator[bytes, None, None]:
     try:
         with ExitStack() as stack:
             raw = stack.enter_context(path.open("rb"))
             stream = (
                 stack.enter_context(gzip.GzipFile(fileobj=raw, mode="rb"))
-                if raw.peek(2)[:2] == b"\x1f\x8b"
+                if not decompressed and raw.peek(2)[:2] == b"\x1f\x8b"
                 else raw
             )
             # readline with a limit can span gzip members, while peek may stop at one.
@@ -233,15 +236,28 @@ def _vcf_lines(path: Path) -> Generator[bytes, None, None]:
         raise ValueError("The VCF file could not be read.") from error
 
 
-def scan(path: Path, reference: Path | None = None) -> Scan:
+def scan(
+    path: Path,
+    reference: Path | None = None,
+    *,
+    scratch: Path | None = None,
+    decompressed: bool = False,
+) -> Scan:
     """Scan one file and return findings after the full input is readable."""
     result = Scan()
     try:
-        with (
-            closing(_vcf_lines(path)) as lines,
-            ReferenceChecks(reference, result.findings) as checks,
-            closing(sqlite3.connect("")) as db,
-        ):
+        with ExitStack() as stack:
+            lines = stack.enter_context(
+                closing(vcf_lines(path, decompressed=decompressed))
+            )
+            checks = stack.enter_context(
+                ReferenceChecks(reference, result.findings, scratch=scratch)
+            )
+            database: str | Path = ""
+            if scratch is not None:
+                directory = stack.enter_context(TemporaryDirectory(dir=scratch))
+                database = Path(directory) / "check.sqlite"
+            db = stack.enter_context(closing(sqlite3.connect(database)))
             # Temporary SQLite tables can spill to disk for contig runs and large sites.
             db.execute("PRAGMA temp_store = FILE")
             checker = _Checker(result, checks, db)

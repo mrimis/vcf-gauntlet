@@ -13,6 +13,7 @@ title = "Catalogue schema example"
 category = "header"
 summary = "A temporary entry used by the schema tests."
 check = "The input has the example condition."
+fix = "The fixer changes the example condition."
 spec_validity = "unknown"
 needs_reference = true
 repairable = "yes"
@@ -38,6 +39,7 @@ def test_empty_and_valid_catalogue(tmp_path: Path, category: str) -> None:
     assert entry.needs_reference is True
     assert entry.sources == ("https://example.org/source",)
     assert entry.check == "The input has the example condition."
+    assert entry.fix == "The fixer changes the example condition."
     assert entry.spec_note is None
 
 
@@ -63,6 +65,8 @@ def test_catalogue_requires_every_field(tmp_path: Path, key: str) -> None:
         ("summary", '"  "'),
         ("check", '" "'),
         ("check", "42"),
+        ("fix", '" "'),
+        ("fix", "42"),
         ("spec_validity", '"probably"'),
         ("needs_reference", '"true"'),
         ("repairable", "true"),
