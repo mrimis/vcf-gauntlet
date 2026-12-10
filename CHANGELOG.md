@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rewrote the front page and README for researchers, with three recorded examples and a glossary on the site.
+- Added a compact overview for phones and tablets, full titles in the wide picture, and jumps to each tool in the message index.
 - Added the `overview` command and a picture of all observations in the README and on the site.
 - Added a message index linking retained stderr and report lines to their observations.
 - Added a guide and runnable pytest, shell and GitHub Actions examples for testing a tool against the released corpus.

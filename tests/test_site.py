@@ -276,7 +276,10 @@ def test_offline_links_navigation_and_resources(website):
         )
         assert head.find("meta[@property='og:type']").get("content")
         if path.name == "index.html":
-            assert description == root.findtext(".//div[@class='intro']/p")
+            assert description == (
+                "Small VCF test files with one known defect each, and a record of "
+                "what widely used tools did with them."
+            )
         elif path.parent.name == "defects":
             assert description == next(
                 e.summary for e in bundled_catalogue() if e.id == path.stem
@@ -575,12 +578,12 @@ def test_base_header_downloads_and_counts(website):
 def test_project_links_and_build_credit(website):
     index = page_at(website, "index.html")
     intro = index.find(".//div[@class='intro']")
-    assert {a.text: a.get("href") for a in intro.iter("a")} == {
-        "Source on GitHub": "https://github.com/mrimis/vcf-gauntlet",
-        "How to cite": "about.html#citation",
-        "Use it in your tests": "use.html",
-        "Find by message": "messages.html",
-    }
+    assert [(a.text, a.get("href")) for a in intro.iter("a")] == [
+        ("Skip to the results", "#defects"),
+        ("Words used on this site", "#words"),
+        ("Source on GitHub", "https://github.com/mrimis/vcf-gauntlet"),
+        ("How to cite", "about.html#citation"),
+    ]
     about = page_at(website, "about.html")
     section = about.find(".//*[@id='how-built']")
     assert section.findtext("h2") == "How it was built"
@@ -610,28 +613,50 @@ def test_concept_doi_in_citation_metadata_readme_and_site(website):
 def test_index_picture_precedes_the_summary(website):
     page = page_at(website, "index.html")
     main = page.find(".//main")
-    figure = main.find("figure")
-    assert list(main).index(figure) < list(main).index(
+    reading = main.find("section[@id='reading']")
+    figure = reading.find("figure")
+    assert list(main).index(reading) < list(main).index(
         main.find("section[@id='defects']")
     )
     assert figure.findtext("figcaption") == "The tables below hold the same data."
     container = figure.find("div")
-    assert container.get("tabindex") == "0"
-    svg = container.find("svg")
-    assert svg.get("role") == "img"
-    accessible_ids = (
-        svg.get("aria-labelledby", "") + " " + svg.get("aria-describedby", "")
-    ).split()
-    for tag in ("title", "desc"):
-        label = svg.find(tag)
-        assert label.text and label.get("id") in accessible_ids
+    assert container.get("tabindex") is None and container.get("role") is None
+    svgs = container.findall("svg")
+    assert len(svgs) == 2
+    editions = set()
+    for svg in svgs:
+        classes = svg.get("class").split()
+        assert "result-overview" in classes
+        (edition,) = set(classes) & {"overview-compact", "overview-wide"}
+        editions.add(edition)
+        assert svg.get("role") == "img"
+        for attr, tag in (("aria-labelledby", "title"), ("aria-describedby", "desc")):
+            label = svg.find(tag)
+            assert label.text and label.get("id") == svg.get(attr)
+    assert editions == {"overview-compact", "overview-wide"}
+    css = (website / "style.css").read_text(encoding="utf-8")
+    media_rule = re.search(
+        r"@media\s*\(\s*min-width\s*:\s*74rem\s*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}", css
+    )
+    assert media_rule
+    narrow, wide = css[: media_rule.start()], media_rule[1]
+
+    def display(styles, selector):
+        return re.search(
+            rf"\.{selector}\s*\{{[^{{}}]*\bdisplay:\s*(\w+)", styles
+        ).group(1)
+
+    assert display(narrow, "result-overview") == "block"
+    assert display(narrow, "overview-wide") == "none"
+    assert display(wide, "overview-compact") == "none"
+    assert display(wide, "overview-wide") == "block"
 
 
 def test_message_page_upgrade_preserves_an_unrelated_file(website, tmp_path):
     site = tmp_path / "old"
     shutil.copytree(website, site)
     index = site / "index.html"
-    link = b' <a href="messages.html">Find by message</a>'
+    link = b'<a href="messages.html">Find by message</a>'
     assert link in index.read_bytes()
     index.write_bytes(index.read_bytes().replace(link, b""))
     message = site / "messages.html"

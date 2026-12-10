@@ -5,12 +5,11 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from . import CONCEPT_DOI, __version__
+from . import CONCEPT_DOI, __version__, front_page
 from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import Defect, bundled_catalogue
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .messages import render_messages
-from .overview import render_overview
 from .results import (
     CORE_DESCRIPTION,
     GROUP_LABELS,
@@ -24,13 +23,17 @@ from .results import (
 from .usage import render_usage_html
 
 _REPOSITORY = "https://github.com/mrimis/vcf-gauntlet"
-_PITCH = (
-    "This public corpus pairs small VCF files with known defects and a clean answer key. "
-    "The tables record how real tools respond to each file."
-)
 
 
-def _page(title: str, description: str, body: str, *, nested: bool = False) -> str:
+def _page(
+    title: str,
+    description: str,
+    body: str,
+    *,
+    nested: bool = False,
+    project_suffix: bool = True,
+) -> str:
+    document_title = f"{title} · vcf-gauntlet" if project_suffix else title
     root = "../" if nested else ""
     links = (
         ("Overview", "index.html"),
@@ -46,9 +49,9 @@ def _page(title: str, description: str, body: str, *, nested: bool = False) -> s
 <meta charset="utf-8">
 {GENERATOR}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)} · vcf-gauntlet</title>
+<title>{escape(document_title)}</title>
 <meta name="description" content="{escape(description)}">
-<meta property="og:title" content="{escape(title)} · vcf-gauntlet">
+<meta property="og:title" content="{escape(document_title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="{root}style.css">
@@ -128,7 +131,10 @@ def _legend() -> str:
     return f'<section id="legend"><h2>Legend</h2><p>{escape(CORE_DESCRIPTION)}</p><dl class="legend">{definitions}</dl></section>'
 
 
-def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
+def _index(
+    matrix: Results, entries: tuple[Defect, ...], base_counts: dict[str, int]
+) -> str:
+    summary = summary_rows(matrix, entries)
     counts = (
         ("defects", len(entries)),
         ("tools", len(matrix.versions)),
@@ -140,17 +146,16 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
         for name, n in counts
     )
     body = [
-        f"""<div class="intro"><h1>VCF compatibility corpus</h1>
-<p>{escape(_PITCH)}</p>
-<p class="entry-links"><a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a> <a href="use.html">Use it in your tests</a> <a href="messages.html">Find by message</a></p></div>
-<dl id="counts" class="counts">{stats}</dl>
-<figure class="overview-figure"><div class="overview-box" role="region" aria-label="Scrollable results overview" tabindex="0">
-{render_overview(matrix, entries, inline=True)}</div>
-<figcaption>The tables below hold the same data.</figcaption></figure>
-<section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>"""
+        f"""<div class="intro"><h1>{front_page.TITLE}</h1>
+<p>{front_page.LEAD}</p>
+<p class="entry-links"><a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
+<dl id="counts" class="counts">{stats}</dl>""",
+        front_page.render_introduction(matrix, summary, base_counts, _REPOSITORY),
+        front_page.render_reading(matrix, entries),
+        '<section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>',
     ]
     rows = []
-    for entry, totals in summary_rows(matrix, entries):
+    for entry, totals in summary:
         rows.append(
             _row(
                 _defect_link(entry),
@@ -223,7 +228,10 @@ def _index(matrix: Results, entries: tuple[Defect, ...]) -> str:
             "Tool versions",
         )
     )
-    return _page("VCF compatibility corpus", _PITCH, "".join(body) + "</section>")
+    body.extend(("</section>", front_page.render_words()))
+    return _page(
+        front_page.TITLE, front_page.DESCRIPTION, "".join(body), project_suffix=False
+    )
 
 
 def _argument(value: str) -> str:
@@ -377,18 +385,21 @@ def _observations(filename: str, matrix: Results) -> str:
     return "".join(body) + "</section>"
 
 
-def _base(data: bytes, matrix: Results) -> str:
+def _base_details(data: bytes) -> tuple[list[str], dict[str, int]]:
     lines = data.decode("utf-8").splitlines()
     headers = [line for line in lines if line.startswith("#")]
     columns = next(line for line in headers if line.startswith("#CHROM\t")).split("\t")
-    counts = (
-        ("records", len(lines) - len(headers)),
-        ("samples", len(columns[9:])),
-        ("contigs", sum(line.startswith("##contig=<") for line in headers)),
-    )
+    return headers, {
+        "records": len(lines) - len(headers),
+        "samples": len(columns[9:]),
+        "contigs": sum(line.startswith("##contig=<") for line in headers),
+    }
+
+
+def _base(headers: list[str], counts: dict[str, int], matrix: Results) -> str:
     metrics = "".join(
         f'<div><dt>{name.capitalize()}</dt><dd data-count="{name}">{count}</dd></div>'
-        for name, count in counts
+        for name, count in counts.items()
     )
     files = "".join(
         f'<li><a download href="corpus/{name}">{name}</a></li>'
@@ -439,9 +450,10 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
     payloads = corpus_downloads(corpus, entries, matrix)
     payloads.update(data_downloads(results, entries, matrix))
     base = payloads["corpus/base.vcf"]
+    headers, base_counts = _base_details(base)
     pages = {
-        "base.html": _base(base, matrix),
-        "index.html": _index(matrix, entries),
+        "base.html": _base(headers, base_counts, matrix),
+        "index.html": _index(matrix, entries, base_counts),
         "use.html": _page(
             "Use the corpus",
             "Get the corpus, use it in your own tests and read the published observations.",

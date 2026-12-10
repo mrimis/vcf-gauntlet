@@ -95,9 +95,35 @@ section { margin-top: 3rem; padding-top: 1.3rem; border-top: 2px solid var(--rul
 .counts dd { color: var(--link); font-size: clamp(1.65rem, 3vw, 2.7rem); font-weight: 660; font-variant-numeric: tabular-nums; letter-spacing: -.055em; }
 dd { margin: 0; }
 .overview-figure { margin: 2rem 0 0; }
-.overview-box { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); }
+.overview-box { width: fit-content; max-width: 100%; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); }
 .result-overview { display: block; max-width: 100%; height: auto; }
+.overview-wide { display: none; }
+@media (min-width: 74rem) {
+  .overview-compact { display: none; }
+  .overview-wide { display: block; }
+}
+@media (max-width: 24rem) {
+  .overview-figure { margin-inline: -1rem; }
+  .overview-box { margin-inline: auto; border-inline: 0; }
+  .overview-figure figcaption { margin-inline: 1rem; }
+}
 .overview-figure figcaption { margin-top: .55rem; color: var(--subtle); }
+.tool-jumps { max-width: none; display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+#what ul { max-width: 70ch; padding-inline-start: 1.4rem; }
+#what li + li { margin-top: .6rem; }
+.example-list, .use-list { display: grid; gap: 1rem; }
+.example-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
+.use-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.example-list article, .use-list article { min-width: 0; padding: 1rem; border: 1px solid var(--line); background: var(--panel); }
+.example-list h3, .use-list h3 { margin-top: 0; }
+.example-counts { margin-block: 1rem; font-size: .95rem; }
+.example-counts > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .35rem; border-bottom: 1px solid var(--line); }
+.example-counts dd { font-variant-numeric: tabular-nums; font-weight: 650; }
+.reading-groups { max-width: 70ch; }
+.reading-groups > div { margin-block: 1rem; }
+.reading-groups dt, #words dt { font-weight: 650; }
+.reading-groups dd { margin-inline-start: 2.4rem; }
+.group-mark { min-width: 1.8rem; margin-inline-end: .6rem; text-align: center; }
 .message-list, .message-runs { list-style: none; padding: 0; }
 .message-list > li { margin-block: 1.25rem; }
 .message-list pre { max-width: 100%; }
@@ -156,13 +182,13 @@ pre { margin: .4rem 0; padding: .72rem .9rem; border: 1px solid var(--line); bor
 .file-list { line-height: 1.85; padding-left: 1.3rem; }
 @media (max-width: 43rem) {
   .bar { flex-wrap: wrap; gap: .55rem; }
+  .use-list { grid-template-columns: minmax(0, 1fr); }
   .bar nav { width: 100%; }
   .counts, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .counts div:nth-child(3) { padding-left: 0; border: none; }
   .diff { grid-template-columns: 1fr; }
   .legend div { grid-template-columns: minmax(7.5rem, 35%) 1fr; }
   .field-list > div { grid-template-columns: minmax(0, 1fr); }
-  .result-overview { max-width: none; }
   section { margin-top: 2.25rem; }
 }
 
