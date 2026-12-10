@@ -6,7 +6,7 @@ from collections import Counter
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
-from tempfile import TemporaryFile
+from tempfile import TemporaryDirectory
 from types import TracebackType
 from typing import BinaryIO, TextIO
 
@@ -233,8 +233,11 @@ class ReferenceChecks:
             # A later block can turn this contig into VG015. Spool candidate fields
             # in file order until all contigs are classified, keeping RAM bounded.
             if self.candidates is None:
+                directory = Path(self.resources.enter_context(TemporaryDirectory()))
                 self.candidates = self.resources.enter_context(
-                    TemporaryFile(mode="w+t", encoding="utf-8", newline="\n")
+                    (directory / "candidates.jsonl").open(
+                        "w+", encoding="utf-8", newline="\n"
+                    )
                 )
             self.candidates.write(
                 json.dumps((defect, line, chrom, pos, ref, alt, actual)) + "\n"
