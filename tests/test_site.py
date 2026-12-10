@@ -9,7 +9,7 @@ from xml.etree.ElementTree import Element, SubElement
 
 import pytest
 
-from vcf_gauntlet import __version__
+from vcf_gauntlet import CONCEPT_DOI, __version__
 from vcf_gauntlet.catalogue import bundled_catalogue
 from vcf_gauntlet.cli import main
 
@@ -493,3 +493,16 @@ def test_project_links_and_build_credit(website):
         .split("\n\n", 1)[0]
     )
     assert "".join(section.find("p").itertext()) == paragraph
+
+
+def test_concept_doi_in_citation_metadata_readme_and_site(website):
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    (doi,) = re.findall(r"^doi: (.+)$", cff, re.MULTILINE)
+    assert doi.strip('"') == CONCEPT_DOI
+    url = f"https://doi.org/{CONCEPT_DOI}"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    cite = readme.split("## How to cite\n", 1)[1].split("\n## ", 1)[0]
+    assert url in cite
+    about = page_at(website, "about.html").find(".//section[@id='citation']")
+    assert f"Version {__version__}." in "".join(about.itertext())
+    assert any(a.get("href") == url and a.text == url for a in about.iter("a"))

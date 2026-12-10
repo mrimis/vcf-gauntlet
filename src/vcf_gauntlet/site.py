@@ -5,7 +5,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from . import __version__
+from . import CONCEPT_DOI, __version__
 from ._site_files import GENERATOR, corpus_downloads, publish
 from .catalogue import Defect, bundled_catalogue
 from .manifest import BASE_PATHS, MANIFEST_PATH
@@ -400,6 +400,7 @@ def _base(data: bytes, matrix: Results) -> str:
 
 
 def _about() -> str:
+    doi_url = escape(f"https://doi.org/{CONCEPT_DOI}")
     return _page(
         "About",
         "How to read, download and cite the vcf-gauntlet corpus and its observations.",
@@ -414,7 +415,7 @@ def _about() -> str:
 {"".join(f'<li><a download href="corpus/{name}">{name}</a></li>' for name in ("base.vcf", "reference.fa", "reference.fa.fai", "reference.dict", "samples.psam", "manifest.json"))}
 </ul></section><section><h2>Licences</h2><p>The code is licensed under the <a href="https://opensource.org/license/mit/">MIT License</a>. The corpus, catalogue and results use <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>.</p>
 </section><section id="how-built"><h2>How it was built</h2><p>The defect definitions and the prompts were written by Anthropic's Claude. The code was written by OpenAI Codex from those prompts, which are stored in docs/prompts. Claude reviewed every change, checked each defect file against an independent construction and reran the tools before each merge. Mrinal Mishra set the direction, approved each step and is responsible for the content.</p>
-</section><section id="citation"><h2>How to cite</h2><p>Mrinal Mishra. <cite>vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour</cite>. Version {escape(__version__)}. <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
+</section><section id="citation"><h2>How to cite</h2><p>Mrinal Mishra. <cite>vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour</cite>. Version {escape(__version__)}. Zenodo. <a href="{doi_url}">{doi_url}</a> (all versions). <a href="https://github.com/mrimis/vcf-gauntlet">mrimis/vcf-gauntlet</a>.</p></section>""",
     )
 
 

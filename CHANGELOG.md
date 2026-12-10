@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-## 0.1.0
+## 0.1.0 · 2026-12-10
 
 First public release.
+Archived at https://doi.org/10.5281/zenodo.25027972.
 
 - Added a clean base page, numbered VCF differences and direct links from results to the recorded commands and diagnostics.
 - Preserved tool version lines and diagnostics verbatim in the site and improved the results tables on small screens.

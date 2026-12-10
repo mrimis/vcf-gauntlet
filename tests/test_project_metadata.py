@@ -78,12 +78,12 @@ def test_zenodo_and_citation_share_dataset_metadata():
     }
 
 
-def test_release_notes_preserve_readme_limits_provenance_and_citation():
+def test_release_notes_preserve_readme_limits_and_provenance():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     notes = (ROOT / "docs" / "releases" / f"{__version__}.md").read_text(
         encoding="utf-8"
     )
-    for heading in ("Limits", "How it was built", "How to cite"):
+    for heading in ("Limits", "How it was built"):
         delimiter = f"## {heading}\n\n"
         expected = readme.split(delimiter, 1)[1].split("\n\n", 1)[0]
         actual = notes.split(delimiter, 1)[1].split("\n\n", 1)[0]
