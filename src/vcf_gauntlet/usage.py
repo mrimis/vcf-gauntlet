@@ -8,6 +8,11 @@ from . import CONCEPT_DOI, LATEST_RELEASE
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
 
+GET_CORPUS_COMMANDS = (
+    f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
+    "vcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n"
+)
+
 MANIFEST_FIELDS = {
     "generator_version": "Version of the generator that built the corpus.",
     "seed": "Seed used to generate this copy.",
@@ -143,11 +148,7 @@ def _render(html: bool) -> str:
     guide.paragraph(
         "To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine."
     )
-    guide.listing(
-        f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
-        "vcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n",
-        "sh",
-    )
+    guide.listing(GET_CORPUS_COMMANDS, "sh")
     guide.paragraph(
         "To get a checkout with the generated files already in its corpus folder, clone the release tag."
     )

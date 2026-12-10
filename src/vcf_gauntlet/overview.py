@@ -1,6 +1,5 @@
 """Render all recorded operations in a self-contained SVG observation matrix."""
 
-from collections.abc import Mapping
 from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, indent, tostring
 
@@ -8,9 +7,8 @@ from . import __version__
 from .catalogue import Defect, bundled_catalogue
 from .results import GROUP_TITLES, Results, defect_files, load_results, summary_group
 
-_WIDTH = 1280
-_MARGIN = 24
-_GRID_LEFT = 398
+_WIDE_WIDTH, _WIDE_MARGIN = 1280, 24
+_COMPACT_WIDTH, _COMPACT_MARGIN = 348, 8
 _MONO = 'ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace'
 # A standalone image has its own paper and inks. The inline figure uses the site's palette.
 _LIGHT = {
@@ -28,7 +26,7 @@ _LIGHT = {
     "none": "#e2e4ed",
 }
 # One mark and one fill for each of the five summary groups.
-_SWATCHES = {
+GROUP_SWATCHES = {
     "nonzero": ("N", "nonzero"),
     "same": ("I", "same"),
     "base": ("B", "base"),
@@ -54,35 +52,34 @@ def _rect(node: Element, x: int, y: int, width: int, height: int, fill: str) -> 
     )
 
 
-def _headers(
-    svg: Element, matrix: Results, colors: Mapping[str, str]
+def _wide_columns(
+    header: Element, groups: dict[str, list[str]], grid_left: int, rule: str
 ) -> tuple[dict[str, tuple[int, int]], int]:
     """Place full tool names in non-overlapping tiers above their operation IDs."""
-    count = len(matrix.operation_tools)
-    grid_width = _WIDTH - _MARGIN - _GRID_LEFT
+    count = sum(map(len, groups.values()))
+    grid_width = _WIDE_WIDTH - _WIDE_MARGIN - grid_left
     if grid_width // count < 18:
         raise ValueError("Too many operations to fit legible cells in the overview")
 
-    header = SubElement(svg, "g", {"font-family": _MONO, "font-size": "12"})
     columns: dict[str, tuple[int, int]] = {}
     labels = []
     # Each occupied tier tracks the right edge of its last tool label.
     right_edges: list[int] = []
-    for tool in sorted(matrix.versions):
-        ops = sorted(op for op, name in matrix.operation_tools.items() if name == tool)
+    for tool, ops in groups.items():
         start = len(columns)
-        left = _GRID_LEFT + start * grid_width // count
+        left = grid_left + start * grid_width // count
         for offset, op in enumerate(ops, start):
             columns[op] = (
-                _GRID_LEFT + offset * grid_width // count,
-                _GRID_LEFT + (offset + 1) * grid_width // count,
+                grid_left + offset * grid_width // count,
+                grid_left + (offset + 1) * grid_width // count,
             )
         right = columns[ops[-1]][1]
         half = len(tool) * 4  # 12-unit monospace, with room between adjacent labels.
         if half * 2 > grid_width:
             raise ValueError(f"Tool label is too wide for the overview: {tool}")
         center = min(
-            max((left + right) // 2, _GRID_LEFT + half), _WIDTH - _MARGIN - half
+            max((left + right) // 2, grid_left + half),
+            _WIDE_WIDTH - _WIDE_MARGIN - half,
         )
         tier = next(
             (i for i, edge in enumerate(right_edges) if edge + 6 <= center - half),
@@ -103,9 +100,44 @@ def _headers(
             "path",
             d=f"M{left + 2} {bracket + 3}v-3H{right - 2}v3 M{center} {y + 4}V{bracket}",
             fill="none",
-            stroke=colors["rule"],
+            stroke=rule,
         )
 
+    return columns, bracket
+
+
+def _compact_columns(
+    groups: dict[str, list[str]], grid_left: int
+) -> dict[str, tuple[int, int]]:
+    """Give each operation a 14-unit cell and leave extra room between tools."""
+    columns: dict[str, tuple[int, int]] = {}
+    x = grid_left
+    for operations in groups.values():
+        if columns:
+            x += 5
+        for operation in operations:
+            columns[operation] = x, x + 15
+            x += 15
+    if x > _COMPACT_WIDTH - _COMPACT_MARGIN:
+        raise ValueError(
+            "Too many operations to fit legible cells in the compact overview"
+        )
+    return columns
+
+
+def _headers(
+    svg: Element, matrix: Results, grid_left: int, rule: str, compact: bool
+) -> tuple[dict[str, tuple[int, int]], int]:
+    groups = {
+        tool: sorted(op for op, name in matrix.operation_tools.items() if name == tool)
+        for tool in sorted(matrix.versions)
+    }
+    header = SubElement(svg, "g", {"font-family": _MONO, "font-size": "12"})
+    if compact:
+        columns = _compact_columns(groups, grid_left)
+        bracket = 71
+    else:
+        columns, bracket = _wide_columns(header, groups, grid_left, rule)
     # Reserve one monospaced character width per character after rotating the ID.
     baseline = bracket + 16 + 8 * max(map(len, columns))
     for op, (left, right) in columns.items():
@@ -120,7 +152,7 @@ def _headers(
     return columns, baseline + 13
 
 
-def _short_title(title: str, limit: int) -> str:
+def _short_title(title: str, limit: int = 64) -> str:
     if len(title) <= limit:
         return title
     end = limit - 1
@@ -129,112 +161,61 @@ def _short_title(title: str, limit: int) -> str:
     return title[:end].rstrip() + "…"
 
 
-def render_overview(
-    matrix: Results, entries: tuple[Defect, ...], *, inline: bool = False
-) -> str:
-    """Render the standalone picture or the same picture in the site's theme."""
-    defects = defect_files(matrix, entries)
-    clean = next(file for file, defect in matrix.files.items() if defect is None)
-    rows = [
-        (clean, clean, "Clean base"),
-        *((file, d.id, d.title) for d, file in defects),
-    ]
-    colors = {k: f"var(--{k})" if inline else color for k, color in _LIGHT.items()}
-    svg = Element(
-        "svg",
-        {
-            "xmlns": "http://www.w3.org/2000/svg",
-            "class": "result-overview",
-            "role": "img",
-            "aria-labelledby": "overview-title",
-            "aria-describedby": "overview-desc",
-            "width": str(_WIDTH),
-            "font-family": "system-ui, sans-serif",
-            "fill": colors["ink"],
-        },
-    )
-    SubElement(
-        svg, "title", id="overview-title"
-    ).text = "vcf-gauntlet observation overview"
-    SubElement(svg, "desc", id="overview-desc").text = (
-        "Rows show the clean VCF and each defect. Columns show operations grouped by tool. "
-        "Each cell displays a letter for the observed outcome, explained in the legend."
-    )
-    background = SubElement(svg, "rect", width=str(_WIDTH), fill=colors["panel"])
-    _text(svg, _MARGIN, 42, "vcf-gauntlet", font_size="30", font_weight="bold")
-    _text(
-        svg,
-        _MARGIN,
-        70,
-        (
-            f"Version {__version__}   ·   {len(defects)} defects   ·   {len(matrix.versions)} tools"
-            f"   ·   {len(matrix.operation_tools)} operations   ·   {len(matrix.rows)} observations"
-        ),
-        font_size="16",
-    )
-    _text(
-        svg,
-        _WIDTH - _MARGIN,
-        42,
-        "https://mrimis.github.io/vcf-gauntlet/",
-        font_size="15",
-        fill=colors["subtle"],
-        text_anchor="end",
-    )
-    _rect(svg, _MARGIN, 83, _WIDTH - 2 * _MARGIN, 1, colors["line"])
+def _caption(
+    svg: Element,
+    counts: str,
+    width: int,
+    margin: int,
+    colors: dict[str, str],
+    compact: bool,
+) -> None:
+    address = "https://mrimis.github.io/vcf-gauntlet/"
+    if compact:
+        _text(svg, margin, 23, "vcf-gauntlet", font_size="19", font_weight="bold")
+        _text(
+            svg,
+            width - margin,
+            23,
+            f"Version {__version__}",
+            font_size="12",
+            text_anchor="end",
+        )
+        _text(svg, margin, 44, counts, font_size="12")
+        _text(svg, margin, 63, address, font_size="12", fill=colors["subtle"])
+        _rect(svg, margin, 71, width - 2 * margin, 1, colors["line"])
+    else:
+        _text(svg, margin, 42, "vcf-gauntlet", font_size="30", font_weight="bold")
+        _text(svg, margin, 70, f"Version {__version__}   ·   {counts}", font_size="16")
+        _text(
+            svg,
+            width - margin,
+            42,
+            address,
+            font_size="15",
+            fill=colors["subtle"],
+            text_anchor="end",
+        )
+        _rect(svg, margin, 83, width - 2 * margin, 1, colors["line"])
 
-    columns, top = _headers(svg, matrix, colors)
-    step = min(26, (_WIDTH - top - 66) // len(rows))
-    if step < 17:
-        raise ValueError("Too many rows to fit legible labels in the overview")
-    bottom = top + len(rows) * step
-    height = bottom + 66
-    svg.set("viewBox", f"0 0 {_WIDTH} {height}")
-    svg.set("height", str(height))
-    background.set("height", str(height))
 
-    _text(svg, _MARGIN, top - 10, "File", font_size="13", font_weight="bold")
-    title_x = 99
-    _text(svg, title_x, top - 10, "Title", font_size="13", font_weight="bold")
-    # At size 12, each monospace character occupies approximately 7.2 units.
-    title_width = (_GRID_LEFT - title_x - 10) // 8
-    body = SubElement(svg, "g", {"font-family": _MONO, "font-size": "12"})
-    for index, (file, label, title) in enumerate(rows):
-        y = top + index * step
-        midline = y + step // 2 + 4
-        group = SubElement(body, "g", {"data-row": label})
-        SubElement(group, "title").text = f"{label} · {title}"
-        if index == 0:
-            _rect(
-                group, _MARGIN - 4, y, _GRID_LEFT - _MARGIN, step - 2, colors["inset"]
-            )
-        _text(group, _MARGIN, midline, label, font_weight="bold")
-        _text(group, title_x, midline, _short_title(title, title_width))
-        _rect(group, _MARGIN, y + step - 1, _GRID_LEFT - _MARGIN - 5, 1, colors["line"])
-        for op, (left, right) in columns.items():
-            outcome = summary_group(matrix.rows[file, op])
-            mark, tone = _SWATCHES[outcome]
-            cell = SubElement(
-                group,
-                "g",
-                {"data-file": file, "data-operation": op, "data-group": outcome},
-            )
-            _rect(cell, left + 1, y, right - left - 2, step - 2, colors[tone])
-            _text(
-                cell,
-                (left + right) // 2,
-                midline,
-                mark,
-                fill=colors["tag-ink"],
-                text_anchor="middle",
-                font_weight="bold",
-            )
-
+def _legend(
+    svg: Element,
+    bottom: int,
+    width: int,
+    margin: int,
+    colors: dict[str, str],
+    compact: bool,
+) -> None:
     y = bottom + 26
-    x = _MARGIN
-    for key, name in GROUP_TITLES.items():
-        mark, tone = _SWATCHES[key]
-        group = SubElement(svg, "g", {"data-legend-group": key, "font-size": "14"})
+    x = margin
+    for index, (key, name) in enumerate(GROUP_TITLES.items()):
+        if compact:
+            x = margin if index % 2 == 0 else width // 2
+            y = bottom + 10 + 26 * (index // 2)
+        mark, tone = GROUP_SWATCHES[key]
+        group = SubElement(
+            svg, "g", {"data-legend-group": key, "font-size": "12" if compact else "14"}
+        )
         _rect(group, x, y, 25, 23, colors[tone])
         _text(
             group,
@@ -247,11 +228,127 @@ def render_overview(
         )
         _text(group, x + 33, y + 16, name)
         x += 62 + 9 * len(name)
+
+
+def render_overview(
+    matrix: Results,
+    entries: tuple[Defect, ...],
+    *,
+    inline: bool = False,
+    compact: bool = False,
+) -> str:
+    """Render the standalone picture or the same picture in the site's theme."""
+    defects = defect_files(matrix, entries)
+    clean = next(file for file, defect in matrix.files.items() if defect is None)
+    rows = [
+        (clean, clean, "Clean base"),
+        *((file, d.id, d.title) for d, file in defects),
+    ]
+    width, margin = (
+        (_COMPACT_WIDTH, _COMPACT_MARGIN) if compact else (_WIDE_WIDTH, _WIDE_MARGIN)
+    )
+    edition = "compact" if compact else "wide"
+    # Each 12-unit monospace character needs about 7.2 units. Reserve 7.5 plus a gutter.
+    title_x = margin + (15 * max(len(label) for _, label, _ in rows) + 1) // 2 + 6
+    grid_left = title_x
+    if not compact:
+        displayed = [_short_title(title) for _, _, title in rows]
+        if len(set(displayed)) != len(displayed):
+            raise ValueError(
+                "Two overview rows have the same displayed title after shortening"
+            )
+        grid_left += (15 * max(map(len, displayed)) + 1) // 2 + 10
+    colors = {k: f"var(--{k})" if inline else color for k, color in _LIGHT.items()}
+    svg = Element(
+        "svg",
+        {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "class": f"result-overview overview-{edition}",
+            "role": "img",
+            "aria-labelledby": f"overview-{edition}-title",
+            "aria-describedby": f"overview-{edition}-desc",
+            "width": str(width),
+            "font-family": "system-ui, sans-serif",
+            "fill": colors["ink"],
+        },
+    )
+    SubElement(
+        svg, "title", id=f"overview-{edition}-title"
+    ).text = f"vcf-gauntlet observation overview ({edition})"
+    SubElement(svg, "desc", id=f"overview-{edition}-desc").text = (
+        "Rows show the clean VCF and each defect. Columns show operations grouped by tool. "
+        "Each cell displays a letter for the observed outcome, explained in the legend."
+    )
+    background = SubElement(svg, "rect", width=str(width), fill=colors["panel"])
+    counts = (
+        f"{len(defects)} defects · {len(matrix.versions)} tools · "
+        f"{len(matrix.operation_tools)} operations · {len(matrix.rows)} observations"
+    )
+    _caption(svg, counts, width, margin, colors, compact)
+
+    columns, top = _headers(svg, matrix, grid_left, colors["rule"], compact)
+    legend_height = 91 if compact else 66
+    max_height = 800 if compact else width
+    step = min(20 if compact else 26, (max_height - top - legend_height) // len(rows))
+    if step < 17:
+        raise ValueError("Too many rows to fit legible labels in the overview")
+    bottom = top + len(rows) * step
+    height = bottom + legend_height
+    svg.set("viewBox", f"0 0 {width} {height}")
+    svg.set("height", str(height))
+    background.set("height", str(height))
+
+    _text(svg, margin, top - 10, "File", font_size="13", font_weight="bold")
+    if not compact:
+        _text(svg, title_x, top - 10, "Title", font_size="13", font_weight="bold")
+    inset = 0 if compact else 1  # Keep a gap between each pair of coloured cells.
+    body = SubElement(svg, "g", {"font-family": _MONO, "font-size": "12"})
+    for index, (file, label, title) in enumerate(rows):
+        y = top + index * step
+        midline = y + step // 2 + 4
+        group = SubElement(body, "g", {"data-row": label})
+        if not compact:
+            SubElement(group, "title").text = f"{label} · {title}"
+        if index == 0:
+            _rect(group, margin - 4, y, grid_left - margin, step - 2, colors["inset"])
+        _text(group, margin, midline, label, font_weight="bold")
+        if not compact:
+            _text(group, title_x, midline, displayed[index])
+        _rect(group, margin, y + step - 1, grid_left - margin - 5, 1, colors["line"])
+        for op, (left, right) in columns.items():
+            outcome = summary_group(matrix.rows[file, op])
+            mark, tone = GROUP_SWATCHES[outcome]
+            cell = SubElement(
+                group,
+                "g",
+                {"data-file": file, "data-operation": op, "data-group": outcome},
+            )
+            _rect(
+                cell,
+                left + inset,
+                y,
+                right - left - inset - 1,
+                step - 2,
+                colors[tone],
+            )
+            _text(
+                cell,
+                (left + right) // 2,
+                midline,
+                mark,
+                fill=colors["tag-ink"],
+                text_anchor="middle",
+                font_weight="bold",
+            )
+
+    _legend(svg, bottom, width, margin, colors, compact)
     indent(svg)
     return tostring(svg, encoding="unicode") + "\n"
 
 
-def write_overview(results: Path, out: Path) -> None:
-    picture = render_overview(load_results(results), bundled_catalogue())
+def write_overview(results: Path, out: Path, *, compact: bool = False) -> None:
+    picture = render_overview(
+        load_results(results), bundled_catalogue(), compact=compact
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(picture, encoding="utf-8", newline="\n")

@@ -183,6 +183,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             "--in", dest="directory", required=True, type=Path, metavar="DIR"
         )
         report.add_argument("--out", required=True, type=Path, metavar="FILE")
+        if name == "overview":
+            report.add_argument(
+                "--compact", action="store_true", help="draw the phone-sized edition"
+            )
     usage = commands.add_parser("usage", help="write the adoption guide as Markdown")
     usage.add_argument("--out", required=True, type=Path, metavar="FILE")
     site = commands.add_parser("site", help="build the offline HTML site")
@@ -219,7 +223,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             write_site(args.results, args.corpus, args.out)
             print(f"Wrote site to {args.out}")
         elif args.command == "overview":
-            write_overview(args.directory, args.out)
+            write_overview(args.directory, args.out, compact=args.compact)
             print(f"Wrote overview to {args.out}")
         elif args.command == "summary":
             write_summary(args.directory, args.out)

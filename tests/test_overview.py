@@ -2,6 +2,7 @@
 
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -11,7 +12,7 @@ from vcf_gauntlet import __version__
 from vcf_gauntlet.catalogue import bundled_catalogue
 from vcf_gauntlet.cli import main
 from vcf_gauntlet.overview import render_overview
-from vcf_gauntlet.results import load_results
+from vcf_gauntlet.results import Results, load_results
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {"s": "http://www.w3.org/2000/svg"}
@@ -32,25 +33,44 @@ def observations():
     ]
 
 
+@pytest.fixture(scope="module", params=[False, True], ids=["wide", "compact"])
+def compact(request):
+    return request.param
+
+
 @pytest.fixture(scope="module")
-def svg():
+def svg(compact):
+    if compact:
+        return ET.fromstring(
+            render_overview(
+                load_results(ROOT / "results"), bundled_catalogue(), compact=True
+            )
+        )
     return ET.parse(ROOT / "docs/overview.svg").getroot()
 
 
-def test_overview_command_and_committed_bytes(tmp_path):
+def test_overview_command_and_committed_bytes(tmp_path, compact):
     paths = (tmp_path / "overview.svg", tmp_path / "subdir" / "again.svg")
     for out in paths:
-        assert main(["overview", "--in", str(ROOT / "results"), "--out", str(out)]) == 0
+        args = ["overview", "--in", str(ROOT / "results"), "--out", str(out)]
+        if compact:
+            args.append("--compact")
+        assert main(args) == 0
     picture = paths[0].read_bytes()
-    assert picture == paths[1].read_bytes() == (ROOT / "docs/overview.svg").read_bytes()
+    assert picture == paths[1].read_bytes()
+    if not compact:
+        assert picture == (ROOT / "docs/overview.svg").read_bytes()
     assert picture.endswith(b"\n") and b"\r" not in picture
     assert not re.search(rb"\b(?:19|20)\d\d[-/]\d{1,2}[-/]\d{1,2}\b", picture)
     assert b"var(--" not in picture and b"url(" not in picture
 
 
-def test_overview_labels_and_layout(svg, observations):
+def test_overview_labels_and_layout(svg, compact, observations):
     width, height = int(svg.get("width")), int(svg.get("height"))
-    assert 1000 <= width <= 1300 and 0 < height <= width
+    if compact:
+        assert 0 < width <= 360 and 0 < height <= 800
+    else:
+        assert 1000 <= width <= 1300 and 0 < height <= width
     assert svg.get("viewBox") == f"0 0 {width} {height}"
     assert svg.find("s:rect", NS).get("fill") == "#ffffff"
     for node in svg.iter():
@@ -72,20 +92,22 @@ def test_overview_labels_and_layout(svg, observations):
         "operations": len({row["operation"] for row in observations}),
         "observations": len(observations),
     }
-    assert any(
-        __version__ in t and all(f"{n} {key}" in t for key, n in counts.items())
-        for t in texts
-    )
+    assert any(f"Version {__version__}" in text for text in texts)
+    assert all(any(f"{n} {key}" in text for text in texts) for key, n in counts.items())
     tools = sorted({row["tool"] for row in observations})
     assert [
         g.get("data-tool-label") for g in svg.findall(".//s:g[@data-tool-label]", NS)
-    ] == tools
+    ] == ([] if compact else tools)
+    if compact:
+        assert set(texts).isdisjoint(tools)
     operations = [
         op
         for tool in tools
         for op in sorted({r["operation"] for r in observations if r["tool"] == tool})
     ]
     assert [t for t in texts if t in operations] == operations
+    headers = [t for t in svg.findall(".//s:text", NS) if t.text in operations]
+    assert all(t.get("transform", "").endswith("rotate(-90)") for t in headers)
     titles = {entry.id: entry.title for entry in bundled_catalogue()}
     titles["base.vcf"] = "Clean base"
     rows = svg.findall(".//s:g[@data-row]", NS)
@@ -93,17 +115,30 @@ def test_overview_labels_and_layout(svg, observations):
         "base.vcf",
         *sorted(set(titles) - {"base.vcf"}),
     ]
-    shortened = False
     for row in rows:
-        file, title = (t.text for t in row.findall("s:text", NS))
-        assert file == row.get("data-row")
-        assert titles[file] in row.findtext("s:title", namespaces=NS)
-        if title.endswith("…"):
-            shortened = True
-            assert titles[file].startswith(title[:-1] + " ")
+        labels = [node.text for node in row.findall("s:text", NS)]
+        file = row.get("data-row")
+        if compact:
+            assert labels == [file]
+            assert row.find("s:title", NS) is None
         else:
-            assert title == titles[file]
-    assert shortened
+            assert labels == [file, titles[file]]
+            assert not labels[1].endswith("…")
+            assert titles[file] in row.findtext("s:title", namespaces=NS)
+    if compact:
+        coordinates = [
+            (
+                cell.get("data-operation"),
+                int(cell.find("s:rect", NS).get("x")),
+                int(cell.find("s:rect", NS).get("width")),
+            )
+            for cell in rows[0].findall("s:g", NS)
+        ]
+        tools_by_op = {row["operation"]: row["tool"] for row in observations}
+        gaps = {True: [], False: []}
+        for (op, x, w), (following, next_x, _) in zip(coordinates, coordinates[1:]):
+            gaps[tools_by_op[op] == tools_by_op[following]].append(next_x - x - w)
+        assert min(gaps[False]) > max(gaps[True]) >= 0
 
 
 def test_every_cell_and_legend(svg, observations):
@@ -149,10 +184,13 @@ def test_every_cell_and_legend(svg, observations):
     assert actual == expected
 
 
-def test_inline_picture_uses_site_palette_and_accessible_names(svg):
+def test_inline_picture_uses_site_palette_and_accessible_names(svg, compact):
     inline = ET.fromstring(
         render_overview(
-            load_results(ROOT / "results"), bundled_catalogue(), inline=True
+            load_results(ROOT / "results"),
+            bundled_catalogue(),
+            inline=True,
+            compact=compact,
         )
     )
     assert inline.get("role") == "img"
@@ -166,3 +204,37 @@ def test_inline_picture_uses_site_palette_and_accessible_names(svg):
                 assert re.fullmatch(r"var\(--[a-z-]+\)", themed.attrib[key])
         for key in fixed.attrib.keys() - {"fill", "stroke"}:
             assert fixed.attrib[key] == themed.attrib[key]
+
+
+def test_wide_titles_at_word_boundary_and_collision():
+    matrix = load_results(ROOT / "results")
+    entries = list(bundled_catalogue())
+    prefix = "A title with several words " * 2
+    exact = prefix + "x" * (64 - len(prefix))
+    entries[0] = replace(entries[0], title=exact)
+    entries[1] = replace(entries[1], title=prefix + "another word at the end")
+    picture = ET.fromstring(render_overview(matrix, tuple(entries)))
+    titles = {
+        g.get("data-row"): g.findall("s:text", NS)[1].text
+        for g in picture.findall(".//s:g[@data-row]", NS)
+    }
+    assert titles[entries[0].id] == exact
+    assert titles[entries[1].id] == prefix + "another…"
+    entries[0] = replace(
+        entries[0], title=prefix + "another word with a different ending"
+    )
+    with pytest.raises(ValueError, match="same displayed title"):
+        render_overview(matrix, tuple(entries))
+
+
+@pytest.mark.parametrize(("compact", "count"), [(False, 100), (True, 20)])
+def test_overview_rejects_operations_that_do_not_fit(compact, count):
+    ops = {f"op-{i}": "tool" for i in range(count)}
+    matrix = Results(
+        rows={("base.vcf", op): {"status": "exit0", "output": "none"} for op in ops},
+        files={"base.vcf": None},
+        versions={"tool": "1"},
+        operation_tools=ops,
+    )
+    with pytest.raises(ValueError, match="Too many operations"):
+        render_overview(matrix, (), compact=compact)

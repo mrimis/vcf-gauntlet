@@ -48,8 +48,14 @@ def render_messages(
         "three report lines. A line printed for the clean base as well does not point "
         "to a defect.</p></div>"
     ]
+    tool_ids = {tool: "tool-" + quote(tool, safe="") for tool in by_tool}
+    links = " ".join(
+        f'<a href="#{quote(anchor)}">{escape(tool)}</a>'
+        for tool, anchor in tool_ids.items()
+    )
+    body.append(f'<p class="tool-jumps">{links}</p>')
     for tool, messages in by_tool.items():
-        body.append(f"<section><h2>{escape(tool)}</h2>")
+        body.append(f'<section id="{tool_ids[tool]}"><h2>{escape(tool)}</h2>')
         groups = (
             ("Printed only for defect files", messages.keys() - base_lines[tool]),
             ("Printed for the clean base as well", base_lines[tool]),

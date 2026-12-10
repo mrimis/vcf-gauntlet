@@ -26,6 +26,11 @@ def test_each_message_and_all_its_observations(tmp_path):
                     base_lines[tool].add(line)
 
     sections = main.findall("section")
+    sections_start = list(main).index(sections[0])
+    opening, link_line = list(main)[:sections_start]
+    assert opening.findtext("p") == intro
+    jumps = [(a.text, a.get("href")) for a in link_line.iter("a")]
+    assert jumps == [(s.findtext("h2"), "#" + s.attrib["id"]) for s in sections]
     assert [section.findtext("h2") for section in sections] == sorted(
         {row["tool"] for row in rows}
     )

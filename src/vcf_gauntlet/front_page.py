@@ -1,0 +1,151 @@
+"""Reviewed text and data-backed examples for the public front page."""
+
+from html import escape
+
+from .catalogue import Defect
+from .overview import GROUP_SWATCHES, render_overview
+from .results import GROUP_TITLES, Counts, Results
+from .usage import GET_CORPUS_COMMANDS
+
+TITLE = "Small VCF files with known defects, and what real tools do with them"
+DESCRIPTION = "Small VCF test files with one known defect each, and a record of what widely used tools did with them."
+LEAD = (
+    "A VCF file lists the genetic variants found in a group of samples. "
+    "On its way from the sequencer to a result, the file passes through many programs. "
+    "vcf-gauntlet is a set of small test files, each with one known defect, together "
+    "with a record of what widely used tools did with each one."
+)
+
+_EXAMPLES = {
+    "VG001": "The file names its chromosomes 1, 2 and X. The reference genome names them chr1, chr2 and chrX. Both ways of naming are in common use.",
+    "VG015": "Every variant on one chromosome is written one position too early. This can happen when positions are copied from a format that counts from zero.",
+    "VG008": "The file was saved by a program that ends lines the Windows way. Every line carries one extra character that cannot be seen.",
+}
+_COUNT_LABELS = (
+    "Stopped with an error",
+    "Finished, same as the file it was given",
+    "Finished, same as the clean file",
+    "Finished, other output",
+    "Finished, no VCF written",
+)
+_GROUP_TEXT = {
+    "nonzero": "The command stopped and reported an error.",
+    "same": "The command finished. Its output holds the same records and contig lines as the file it was given.",
+    "base": "The command finished. Its output holds the same records and contig lines as the clean file.",
+    "other": "The command finished. Its output matches neither of the two.",
+    "none": "The command finished and wrote no VCF. Validators and indexers are of this kind.",
+}
+_WORDS = {
+    "VCF": "Variant Call Format. A text file with one line per variant and one column per sample.",
+    "Variant": "A place where the DNA of a sample differs from the reference genome.",
+    "Reference genome": "The agreed standard sequence that samples are compared with.",
+    "Contig": "A named sequence in the reference. In most files a contig is a chromosome, such as chr1.",
+    "Header": "The lines at the top of a VCF that start with #. They describe the rest of the file.",
+    "Record": "One line of a VCF below the header. It describes one variant.",
+    "REF and ALT": "The reference base or bases at a variant, and the alternative found in the samples.",
+    "Genotype": "What one sample carries at a variant. 0/1 means one reference copy and one alternative copy.",
+    "Indel": "An insertion or a deletion of bases.",
+    "Multi-allelic site": "A variant with more than one alternative.",
+    "INFO": "A column that holds extra facts about a variant, such as read depth.",
+    "Tool and operation": "A tool is a program, such as bcftools. An operation is one command of a tool, such as bcftools sort.",
+    "Exit status": "The number that a command returns when it ends. Zero means that it reported success.",
+    "Clean base": "The test file without any defect.",
+    "Defect": "One deliberate change to the clean base.",
+}
+
+
+def _examples(matrix: Results, summary: list[tuple[Defect, Counts]]) -> str:
+    files = {defect: file for file, defect in matrix.files.items()}
+    examples = {entry.id: (entry.title, counts) for entry, counts in summary}
+    blocks = []
+    for defect, description in _EXAMPLES.items():
+        if defect not in examples:
+            raise ValueError(f"Missing front-page example {defect}")
+        title, counts = examples[defect]
+        page = f"defects/{defect}.html"
+        numbers = "".join(
+            f"<div><dt>{label}</dt><dd>{count}</dd></div>"
+            for label, count in zip(_COUNT_LABELS, counts, strict=True)
+        )
+        message = ""
+        if defect in {"VG001", "VG015"}:
+            op = "bcftools-norm"
+            row = matrix.rows.get((files[defect], op))
+            if not row or not row["stderr_tail"]:
+                raise ValueError(f"No retained stderr line for {op} on {defect}")
+            message = (
+                f'<p>One recorded message, from <a href="{page}#{op}">{op}</a></p>'
+                f"<pre><code>{escape(row['stderr_tail'][0])}</code></pre>"
+            )
+        blocks.append(
+            f'<article data-example="{defect}"><h3><a href="{page}">{defect} · {escape(title)}</a></h3>'
+            f'<p>{description}</p><dl class="example-counts">{numbers}</dl>{message}</article>'
+        )
+    return (
+        '<section id="examples"><h2>Three examples from the record</h2>'
+        f"<p>Each example is one defect file. The numbers count the {len(matrix.operation_tools)} commands that were run on it.</p>"
+        '<div class="example-list">' + "".join(blocks) + "</div></section>"
+    )
+
+
+def render_introduction(
+    matrix: Results,
+    summary: list[tuple[Defect, Counts]],
+    base_counts: dict[str, int],
+    repository: str,
+) -> str:
+    names = [escape(name) for name in sorted(matrix.versions)]
+    tool_names = (
+        f"{', '.join(names[:-1])} and {names[-1]}" if len(names) > 1 else names[0]
+    )
+    return f"""<section id="problem"><h2>The problem</h2>
+<p>Two VCF files can both look fine and still differ in small ways. One names a chromosome 1 and the other names it chr1. One counts positions from zero. One was saved by a Windows program.</p>
+<p>When such a file reaches the next program, the program may stop with an error. It may repair the file. Or it may finish and pass the problem on.</p>
+<p>The last case is the hardest to notice, because the run looks like a success. Files change hands often: from a sequencing centre to a lab, between two cohorts that are merged, or on the way to a collaborator.</p></section>
+<section id="what"><h2>What vcf-gauntlet is</h2>
+<p>vcf-gauntlet works like a set of control samples. In the lab, an assay is first run on samples with a known answer. These files are samples with a known answer for software that reads VCF.</p>
+<ul><li>One clean file. It is a small, made-up VCF with {base_counts["records"]} variant records for {base_counts["samples"]} samples. It holds no human data.</li>
+<li>{len(summary)} defect files. Each is the clean file with one deliberate change, such as a record written twice, positions that are off by one or chromosome names without chr.</li>
+<li>A record of {len(matrix.rows)} runs. {len(matrix.operation_tools)} commands from {len(names)} tools were run on every file. Each run records whether the command stopped with an error and whether its output still matched the file it was given or the clean file. The tools are {tool_names}.</li></ul>
+<p>Each result describes one command on one file with one version of a tool. It is an observation and not a verdict on the tool.</p></section>
+{_examples(matrix, summary)}
+<section id="uses"><h2>What you can do with it</h2><div class="use-list">
+<article><h3>You got an error message</h3><p>Open the message index and search the page for a few words of your message. Each entry links to the files and commands that printed it.</p><a href="messages.html">Find by message</a></article>
+<article><h3>You want to understand one defect</h3><p>Pick a defect in the summary below. Its page shows the changed lines next to the clean ones and what every command did with the file.</p><a href="#defects">Defect summary</a></article>
+<article><h3>You pass files to other people</h3><p>Read the list of defects as a checklist before a file goes to a collaborator, a core facility or an analysis service.</p><a href="#defects">Defect summary</a></article>
+<article><h3>You write or run a pipeline</h3><p>Download the files and run your own tool on each one. The guide has ready examples for pytest, the shell and GitHub Actions.</p><a href="use.html">Use the corpus</a></article>
+</div></section>
+<section id="program"><h2>Is this a program?</h2>
+<p>No. vcf-gauntlet is a set of files and a record of results. It does not analyse your data.</p>
+<p>It comes with one small command. The command rebuilds the files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git.</p>
+<pre><code>{escape(GET_CORPUS_COMMANDS)}</code></pre>
+<p>A command that checks your own VCF for these defects is planned. <a href="{repository}/blob/main/docs/ROADMAP.md">Roadmap</a></p></section>"""
+
+
+def render_reading(matrix: Results, entries: tuple[Defect, ...]) -> str:
+    groups = []
+    for key, name in GROUP_TITLES.items():
+        mark, tone = GROUP_SWATCHES[key]
+        groups.append(
+            f'<div><dt><span class="badge group-mark" style="background-color:var(--{tone})">{mark}</span> {name}</dt>'
+            f"<dd>{_GROUP_TEXT[key]}</dd></div>"
+        )
+    return f"""<section id="reading"><h2>How to read the results</h2>
+<p>Each cell in the picture and in the tables is one run: one command on one file. Every run falls into one of five groups.</p>
+<dl class="reading-groups">{"".join(groups)}</dl>
+<p>The comparison looks at the variant records and the contig lines. It does not look at the other header lines.</p>
+<figure class="overview-figure"><div class="overview-box">
+{render_overview(matrix, entries, inline=True)}
+{render_overview(matrix, entries, inline=True, compact=True)}</div>
+<figcaption>The tables below hold the same data.</figcaption></figure></section>"""
+
+
+def render_words() -> str:
+    definitions = "".join(
+        f"<div><dt>{term}</dt><dd>{meaning}</dd></div>"
+        for term, meaning in _WORDS.items()
+    )
+    return (
+        '<section id="words"><h2>Words used on this site</h2>'
+        f'<dl class="field-list">{definitions}</dl></section>'
+    )
