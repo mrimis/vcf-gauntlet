@@ -85,9 +85,8 @@ def test_permalink_stability_escaping_and_duplicate_lines(tmp_path):
     normal = build(tmp_path / "first")
     result_dir = tmp_path / "edited"
     result_dir.mkdir()
-    (result_dir / "environment.json").write_bytes(
-        (RESULTS / "environment.json").read_bytes()
-    )
+    for name in ("environment.json", "repairs.jsonl"):
+        (result_dir / name).write_bytes((RESULTS / name).read_bytes())
 
     rows = observations()
     line = '\t<script title="a&b">message</script>  '

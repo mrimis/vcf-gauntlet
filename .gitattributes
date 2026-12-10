@@ -1,6 +1,7 @@
 corpus/** -text
 corpus/defects/VG008-crlf-line-endings.vcf whitespace=cr-at-eol
 tools/operations.toml text eol=lf
+tools/repairs.toml text eol=lf
 results/** -text
 results/conda-packages.txt -whitespace
 docs/RESULTS.md text eol=lf
@@ -9,3 +10,4 @@ docs/SUMMARY.md text eol=lf
 examples/** text eol=lf
 docs/USAGE.md text eol=lf
 docs/overview.svg text eol=lf
+docs/REPAIRS.md text eol=lf

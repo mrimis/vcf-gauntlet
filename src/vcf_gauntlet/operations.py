@@ -4,6 +4,8 @@ import re
 import tomllib
 from dataclasses import dataclass
 
+from .catalogue import bundled_catalogue
+
 
 @dataclass(frozen=True)
 class Step:
@@ -31,6 +33,17 @@ class Operation:
     drop_lines: tuple[re.Pattern[str], ...]
     substitutions: tuple[tuple[re.Pattern[str], str], ...]
     warning_pattern: re.Pattern[str]
+
+
+@dataclass(frozen=True)
+class Repair:
+    operation: Operation
+    title: str
+    defects: tuple[str, ...]
+
+    @property
+    def id(self) -> str:
+        return self.operation.id
 
 
 def _string(value: object, key: str) -> str:
@@ -139,15 +152,19 @@ def _operation(fields: dict[str, object]) -> Operation:
     )
 
 
-def parse_operations(data: bytes) -> tuple[Operation, ...]:
+def _tables(data: bytes, name: str) -> list[dict[str, object]]:
     document = tomllib.loads(data.decode("utf-8"))
-    entries = document.get("operation")
-    if set(document) != {"operation"} or not isinstance(entries, list) or not entries:
-        raise ValueError("expected one or more [[operation]] tables")
+    entries = document.get(name)
+    if set(document) != {name} or not isinstance(entries, list) or not entries:
+        raise ValueError(f"expected one or more [[{name}]] tables")
+    if not all(isinstance(entry, dict) for entry in entries):
+        raise ValueError(f"expected a {name} table")
+    return entries
+
+
+def parse_operations(data: bytes) -> tuple[Operation, ...]:
     by_id: dict[str, Operation] = {}
-    for entry in entries:
-        if not isinstance(entry, dict):
-            raise ValueError("expected an operation table")
+    for entry in _tables(data, "operation"):
         try:
             operation = _operation(entry)
         except (ValueError, re.error) as error:
@@ -158,3 +175,31 @@ def parse_operations(data: bytes) -> tuple[Operation, ...]:
             raise ValueError(f"duplicate operation id: {operation.id}")
         by_id[operation.id] = operation
     return tuple(by_id[key] for key in sorted(by_id))
+
+
+def parse_repairs(data: bytes) -> tuple[Repair, ...]:
+    """Read repair definitions in declaration order for execution and publication."""
+    repairability = {entry.id: entry.repairable for entry in bundled_catalogue()}
+    by_id: dict[str, Repair] = {}
+    for entry in _tables(data, "repair"):
+        try:
+            title = _string(entry.pop("title", None), "title")
+            if title.splitlines() != [title]:
+                raise ValueError("title must be one line")
+            ids = entry.pop("defects", None)
+            if not isinstance(ids, list) or not ids:
+                raise ValueError("defects must be a nonempty list of defect IDs")
+            for defect in ids:
+                if not isinstance(defect, str) or defect not in repairability:
+                    raise ValueError(f"unknown defect ID: {defect}")
+                if repairability[defect] == "no":
+                    raise ValueError(f"{defect} is not repairable")
+            operation = _operation(entry)
+        except (ValueError, re.error) as error:
+            raise ValueError(
+                f"repair {entry.get('id', '(unnamed)')}: {error}"
+            ) from error
+        if operation.id in by_id:
+            raise ValueError(f"duplicate repair id: {operation.id}")
+        by_id[operation.id] = Repair(operation, title, tuple(ids))
+    return tuple(by_id.values())

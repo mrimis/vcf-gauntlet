@@ -1,0 +1,182 @@
+[[repair]]
+id = "bcftools-rename-chrs"
+title = "Rename the contigs with bcftools annotate"
+defects = ["VG001"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [
+  { args = ["awk", 'BEGIN { print "1 chr1"; print "2 chr2"; print "3 chr3"; print "X chrX"; print "MT chrM" }'], stdout = "{workdir}/chr-names.txt" },
+  { args = ["bcftools", "annotate", "--rename-chrs", "{workdir}/chr-names.txt", "{input}"] },
+]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-reheader-fai"
+title = "Rewrite the contig lines from the reference index"
+defects = ["VG002", "VG010"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "reheader", "--fai", "{reference}.fai", "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-reheader-fai-sort"
+title = "Rebuild the contig lines in reference order, then sort"
+defects = ["VG003"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [
+  { args = ["awk", '!/^##contig=/', "{input}"], stdout = "{workdir}/no-contigs.vcf" },
+  { args = ["bcftools", "reheader", "--fai", "{reference}.fai", "{workdir}/no-contigs.vcf"], stdout = "{workdir}/reheadered.vcf" },
+  { args = ["bcftools", "sort", "{workdir}/reheadered.vcf"] },
+]
+output = "stdout"
+drop_lines = ['^Writing to ']
+
+[[repair]]
+id = "gatk-update-dictionary-sortvcf"
+title = "Replace the sequence dictionary, then sort with GATK"
+defects = ["VG003"]
+tool = "gatk"
+version_command = ["gatk", "--version"]
+version_pattern = "Genome Analysis Toolkit"
+steps = [
+  { args = ["gatk", "UpdateVCFSequenceDictionary", "-V", "{input}", "--source-dictionary", "{workdir}/reference.dict", "--replace", "true", "--output", "{workdir}/dictionary.vcf"] },
+  { args = ["gatk", "SortVcf", "-I", "{workdir}/dictionary.vcf", "-O", "{workdir}/out.vcf", "--CREATE_INDEX", "false"] },
+]
+output = "file"
+output_file = "{workdir}/out.vcf"
+keep_lines = ["USER ERROR", "Exception", "AssertionError", " WARN "]
+substitutions = [['^\d\d:\d\d:\d\d\.\d+ ', ""]]
+warning_pattern = " WARN "
+
+[[repair]]
+id = "bcftools-sort"
+title = "Sort the records"
+defects = ["VG004", "VG012"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "sort", "{input}"] }]
+output = "stdout"
+drop_lines = ['^Writing to ']
+
+[[repair]]
+id = "bcftools-norm-check-ref-s"
+title = "Set or swap REF to match the reference"
+defects = ["VG005", "VG006"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "norm", "-c", "s", "-f", "{reference}", "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-norm"
+title = "Left-align and trim with the reference"
+defects = ["VG007", "VG018"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "norm", "-f", "{reference}", "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-view"
+title = "Rewrite the file with bcftools view"
+defects = ["VG008", "VG020"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "view", "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "awk-strip-cr"
+title = "Remove the carriage returns"
+defects = ["VG008"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", '{ sub(/\r$/, ""); print }', "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "awk-chrom-add-chr"
+title = "Add the chr prefix to CHROM"
+defects = ["VG009"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", 'BEGIN { FS = OFS = "\t" } /^#/ { print; next } { $1 = ($1 == "MT") ? "chrM" : "chr" $1; print }', "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-norm-rm-dup-exact"
+title = "Remove exact duplicate records"
+defects = ["VG013"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "norm", "-d", "exact", "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "awk-drop-repeated-records"
+title = "Drop repeated record lines"
+defects = ["VG013"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", '/^#/ || !seen[$0]++', "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-fixref-flip"
+title = "Flip the strand with the fixref plugin, then drop its tag"
+defects = ["VG014"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [
+  { args = ["bcftools", "+fixref", "{input}", "--", "-f", "{reference}", "-m", "flip"], stdout = "{workdir}/fixref.vcf" },
+  { args = ["bcftools", "annotate", "-x", "INFO/FIXREF", "{workdir}/fixref.vcf"] },
+]
+output = "stdout"
+
+[[repair]]
+id = "awk-shift-pos-chr3"
+title = "Add one to POS on chr3"
+defects = ["VG015"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", 'BEGIN { FS = OFS = "\t" } !/^#/ && $1 == "chr3" { $2 = $2 + 1 } { print }', "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "bcftools-norm-join"
+title = "Join the split records"
+defects = ["VG016", "VG017"]
+tool = "bcftools"
+version_command = ["bcftools", "--version"]
+steps = [{ args = ["bcftools", "norm", "-m", "+any", "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "vcftools-recode"
+title = "Rewrite the file with vcftools"
+defects = ["VG019"]
+tool = "vcftools"
+version_command = ["vcftools", "--version"]
+steps = [{ args = ["vcftools", "--vcf", "{input}", "--recode", "--recode-INFO-all", "--stdout"] }]
+output = "stdout"
+drop_lines = ['^Run Time = ']
+
+[[repair]]
+id = "awk-uppercase-alleles"
+title = "Write REF and ALT in upper case"
+defects = ["VG019"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", 'BEGIN { FS = OFS = "\t" } !/^#/ { $4 = toupper($4); if ($5 !~ /[<>\[\]]/) $5 = toupper($5) } { print }', "{input}"] }]
+output = "stdout"
+
+[[repair]]
+id = "awk-final-newline"
+title = "Add the final line feed"
+defects = ["VG020"]
+tool = "awk"
+version_command = ["awk", "--version"]
+steps = [{ args = ["awk", "1", "{input}"] }]
+output = "stdout"

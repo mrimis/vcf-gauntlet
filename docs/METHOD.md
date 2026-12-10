@@ -75,13 +75,14 @@ The hosted tool job runs on `ubuntu-latest`. From the root of the checkout in a 
 micromamba create --yes --file tools/environment.yml
 micromamba activate vcf-gauntlet
 python -m pip install .
-vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out observed --require-clean-exit0 --check results
+vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --corpus corpus --out observed --require-clean-exit0 --check results
 vcf-gauntlet results --in observed --out observed/RESULTS.md
+vcf-gauntlet repairs --in observed --out observed/REPAIRS.md
 vcf-gauntlet summary --in observed --out observed/SUMMARY.md
 vcf-gauntlet site --results observed --corpus corpus --out site
 ```
 
-The observation command checks the clean base exit codes and compares the fresh observations and environment with the committed copies. Open `site/index.html` to browse the same run offline. [Hosted tool workflow](../.github/workflows/ci.yml)
+The observation command checks the clean base exit codes and compares the fresh observations, repairs and environment with the committed copies. Open `site/index.html` to browse the same run offline. [Hosted tool workflow](../.github/workflows/ci.yml)
 
 ## The checker
 
@@ -90,3 +91,7 @@ The checker reads one VCF and looks for the defects of the catalogue. Each defec
 ## The fixer
 
 The fixer applies a fix only for a defect that the checker found, so a file without a finding comes out with the same lines. It checks the file, applies the fixes and checks the result, at most three times, because one fix can uncover another defect. It changes line ends, the case of bases, contig names, ##contig lines and the order of records, and it drops a record line that is an exact copy of an earlier line at the same site. It changes no position, no allele and no genotype. It changes contig names in the ##contig lines and in the CHROM column and nowhere else, and it changes no name in a file with breakend alleles. It takes contig lengths from a reference only when a check compared at least one record with that reference and found none of VG005, VG006, VG014 and VG015. After each rewrite the fixer reads its output back and compares it with its input: the number of records, and a sum of the SHA-256 values of the record lines, which does not depend on their order. With the reference of the corpus, the fixer gives back the clean base byte for byte from 11 of the 20 defect files. Without a reference it does so from 7.
+
+## Repairs with other tools
+
+A repair is a command of another tool, or a short chain of commands. It is run twice on the clean base and twice on each defect file that it lists. Its output equals the clean base when the command exits zero, the records are identical or equivalent to those of the clean base, the contig lines are identical and the output ends with a line feed. The check does not compare the other header lines. A result for one file makes no promise for another file. The fixer of vcf-gauntlet is not recorded this way. Tests check it on every change.

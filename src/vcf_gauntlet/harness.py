@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from . import __version__
 from .compare import compare_output
-from .operations import Operation, parse_operations
+from .operations import Operation, Repair, parse_operations, parse_repairs
 
 
 @dataclass(frozen=True)
@@ -163,6 +163,7 @@ def _run(
     workdir: Path,
     tools: Path,
     timeout: float,
+    repair: Repair | None,
 ) -> tuple[dict[str, object], bytes | None]:
     (workdir / "input.vcf").write_bytes(case.data)
     for name, data in corpus.support.items():
@@ -195,7 +196,7 @@ def _run(
                 )
             except subprocess.TimeoutExpired as error:
                 status, exit_code = "timeout", None
-                diagnostic = error.stderr or b""
+                stdout, diagnostic = error.stdout or b"", error.stderr or b""
             except OSError as error:
                 raise ValueError(f"{operation.id} step {number}: {error}") from error
             else:
@@ -219,59 +220,110 @@ def _run(
     output = "none"
     detail: dict[str, object] | None = None
     produced: bytes | None = None
-    if status == "exit0" and operation.output == "stdout":
-        produced = stdout
-    elif status == "exit0" and operation.output_file is not None:
-        path = _within_workdir(operation.output_file, workdir, tools)
-        if path.is_file():
-            produced = path.read_bytes()
-        else:
-            output, detail = "differs", {"missing_output": True}
+    if status == "exit0" or repair is not None:
+        if operation.output == "stdout" and (
+            failed_step is None or failed_step == len(operation.steps)
+        ):
+            produced = stdout
+        elif operation.output_file is not None:
+            path = _within_workdir(operation.output_file, workdir, tools)
+            if path.is_file():
+                produced = path.read_bytes()
+            else:
+                output, detail = "differs", {"missing_output": True}
     if produced is not None:
         output, detail = compare_output(
             produced, case.data, corpus.base.data, clean_run
         )
-    return {
-        "operation": operation.id,
-        "tool": operation.tool,
-        "tool_version": version,
-        "file": case.name,
-        "defect_id": case.defect_id,
-        "input_sha256": hashlib.sha256(case.data).hexdigest(),
-        "steps": [step.template() for step in operation.steps],
-        "status": status,
-        "exit_code": exit_code,
-        "failed_step": failed_step,
-        "output": output,
-        "output_detail": detail,
-        "warned": any(
-            operation.warning_pattern.search(line) for line in stderr + report
-        ),
-        "stderr_tail": [_substitute(line, operation) for line in stderr][-3:],
-        "report_head": [_substitute(line, operation) for line in report][:3],
-    }, produced
+
+    row: dict[str, object] = (
+        {"repair": repair.id, "title": repair.title}
+        if repair is not None
+        else {"operation": operation.id}
+    )
+    row.update(
+        {
+            "tool": operation.tool,
+            "tool_version": version,
+            "file": case.name,
+            "defect_id": case.defect_id,
+            "input_sha256": hashlib.sha256(case.data).hexdigest(),
+            "steps": [step.template() for step in operation.steps],
+            "status": status,
+            "exit_code": exit_code,
+            "failed_step": failed_step,
+        }
+    )
+    tail = [_substitute(line, operation) for line in stderr][-3:]
+    if repair is None:
+        row.update(
+            {
+                "output": output,
+                "output_detail": detail,
+                "warned": any(
+                    operation.warning_pattern.search(line) for line in stderr + report
+                ),
+                "stderr_tail": tail,
+                "report_head": [_substitute(line, operation) for line in report][:3],
+            }
+        )
+    else:
+        repair_detail = None
+        equals_base = False
+        if produced and detail is not None:
+            records = detail["records_vs_base"]
+            full_match = records in ("identical", "equivalent")
+            newline = produced.endswith(b"\n")
+            repair_detail = {
+                "record_count": detail["record_count"],
+                "records_vs_base": records if full_match else "different",
+                "contigs_vs_base": detail["contigs_vs_base"],
+                "final_newline": newline,
+                "identical_to_base": produced == corpus.base.data,
+            }
+            equals_base = (
+                status == "exit0"
+                and full_match
+                and bool(detail["contigs_vs_base"])
+                and newline
+            )
+        row.update(
+            {
+                "output_detail": repair_detail,
+                "equals_base": equals_base,
+                "stderr_tail": tail,
+            }
+        )
+    return row, produced
 
 
-def observe(
-    operations: Path,
-    corpus: Path,
-    out: Path,
-    check: Path | None = None,
-    timeout: float = 60.0,
-    require_clean_exit0: bool = False,
-) -> None:
-    """Write sorted observations after both runs agree, then check any supplied baseline."""
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError("timeout must be a finite positive number of seconds")
-    if check is not None and check.resolve() == out.resolve():
-        raise ValueError("--out and --check must be different directories")
-    source = operations.read_bytes()
-    plan = parse_operations(source)
-    tools = operations.parent.resolve()
-    inputs = _inputs(corpus)
+def _collect(
+    plan: tuple[Operation | Repair, ...],
+    inputs: Corpus,
+    tools: Path,
+    timeout: float,
+    require_clean_exit0: bool,
+) -> tuple[list[dict[str, object]], dict[str, str]]:
     versions: dict[str, str] = {}
     rows: list[dict[str, object]] = []
-    for operation in plan:
+    for definition in plan:
+        if isinstance(definition, Repair):
+            repair = definition
+            operation = repair.operation
+            cases = tuple(
+                case for case in inputs.others if case.defect_id in repair.defects
+            )
+            missing = set(repair.defects).difference(
+                case.defect_id for case in cases if case.defect_id is not None
+            )
+            if missing:
+                raise ValueError(
+                    f"{repair.id}: missing corpus files for {sorted(missing)}"
+                )
+        else:
+            repair = None
+            operation = definition
+            cases = inputs.others
         first_version, second_version = (
             _version(operation, tools),
             _version(operation, tools),
@@ -285,7 +337,7 @@ def observe(
                 f"{operation.id}: conflicting versions for {operation.tool}"
             )
         clean_outputs: list[bytes | None] = [None, None]
-        for case in (inputs.base, *inputs.others):
+        for case in (inputs.base, *cases):
             pair: list[dict[str, object]] = []
             for run in range(2):
                 with TemporaryDirectory(prefix="vcf-gauntlet-") as scratch:
@@ -298,9 +350,10 @@ def observe(
                         Path(scratch).resolve(),
                         tools,
                         timeout,
+                        repair,
                     )
                     pair.append(row)
-                    if case is inputs.base:
+                    if case is inputs.base and repair is None:
                         clean_outputs[run] = produced
             first, second = pair
             for key in first:
@@ -310,6 +363,7 @@ def observe(
                     )
             if (
                 require_clean_exit0
+                and repair is None
                 and case is inputs.base
                 and clean_outputs[0] is not None
             ):
@@ -323,18 +377,53 @@ def observe(
                 )
             rows.append(first)
 
-    rows.sort(key=lambda row: (str(row["operation"]), str(row["file"])))
-    environment = {
+    return rows, versions
+
+
+def _json_lines(rows: list[dict[str, object]], key: str) -> str:
+    ordered = sorted(rows, key=lambda row: (str(row[key]), str(row["file"])))
+    return "".join(json.dumps(row, ensure_ascii=True) + "\n" for row in ordered)
+
+
+def observe(
+    operations: Path,
+    corpus: Path,
+    out: Path,
+    check: Path | None = None,
+    timeout: float = 60.0,
+    require_clean_exit0: bool = False,
+    *,
+    repairs_file: Path | None = None,
+) -> None:
+    """Write sorted observations after both runs agree, then check any supplied baseline."""
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite positive number of seconds")
+    if check is not None and check.resolve() == out.resolve():
+        raise ValueError("--out and --check must be different directories")
+    source = operations.read_bytes()
+    plan = parse_operations(source)
+    tools = operations.parent.resolve()
+    inputs = _inputs(corpus)
+    repair_source = repairs_file.read_bytes() if repairs_file is not None else None
+    repairs = parse_repairs(repair_source) if repair_source is not None else ()
+    rows, versions = _collect(plan, inputs, tools, timeout, require_clean_exit0)
+    environment: dict[str, object] = {
         "harness_version": __version__,
         "operations_sha256": hashlib.sha256(source).hexdigest(),
         "tool_versions": versions,
     }
-    outputs = {
-        "observations.jsonl": "".join(
-            json.dumps(row, ensure_ascii=True) + "\n" for row in rows
-        ),
-        "environment.json": json.dumps(environment, indent=2, sort_keys=True) + "\n",
-    }
+    outputs = {"observations.jsonl": _json_lines(rows, "operation")}
+    repair_rows: list[dict[str, object]] = []
+    if repairs_file is not None and repair_source is not None:
+        repair_rows, repair_versions = _collect(
+            repairs, inputs, repairs_file.parent.resolve(), timeout, require_clean_exit0
+        )
+        outputs["repairs.jsonl"] = _json_lines(repair_rows, "repair")
+        environment["repairs_sha256"] = hashlib.sha256(repair_source).hexdigest()
+        environment["repair_tool_versions"] = repair_versions
+    outputs["environment.json"] = (
+        json.dumps(environment, indent=2, sort_keys=True) + "\n"
+    )
     out.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out) as staging:
         for name, content in outputs.items():
@@ -348,6 +437,11 @@ def observe(
             for row in rows
             if row["file"] == inputs.base.name and row["status"] != "exit0"
         ]
+        failures.extend(
+            f"{row['repair']}: {row['status']} (exit code {row['exit_code']}), stderr_tail={row['stderr_tail']!r}"
+            for row in repair_rows
+            if row["file"] == inputs.base.name and row["status"] != "exit0"
+        )
         if failures:
             raise ValueError("clean base did not exit 0:\n" + "\n".join(failures))
     if check is not None:

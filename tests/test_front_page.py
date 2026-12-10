@@ -236,8 +236,25 @@ def test_reading_groups_glossary_and_picture(front, copy):
             assert svg_name == name and row.findtext("dd") == definition
     terms = front.findall("section[@id='words']/dl/div")
     assert [(t.findtext("dt"), t.findtext("dd")) for t in terms] == [
-        tuple(entry.split(": ", 1)) for entry in copy["A11"]
+        *(tuple(entry.split(": ", 1)) for entry in copy["A11"]),
+        (
+            "Repair",
+            "A command of another tool that was run on a test file and gave back the clean base.",
+        ),
     ]
+
+
+def repair_coverage_text():
+    rows = [
+        json.loads(line)
+        for line in (ROOT / "results/repairs.jsonl").read_bytes().splitlines()
+    ]
+    left = set(catalogue_titles()) - FIXABLE
+    repaired = {row["defect_id"] for row in rows if row["equals_base"]}
+    return (
+        f"For {len(left & repaired)} of the {len(left)} defects that the fixer leaves, the list of repairs holds "
+        "a command of another tool that was run on the test file and gave back the clean file."
+    )
 
 
 def test_readme_purpose_and_links(copy, checker, fixer):
@@ -259,7 +276,13 @@ def test_readme_purpose_and_links(copy, checker, fixer):
     first, code, last = fix.strip().split("\n\n")
     assert first == fixer["C3"][2]
     assert code.splitlines()[1:-1] == fixer["C2"][3:5]
-    assert last == fixer["C3"][4] + " [Usage guide](docs/USAGE.md)"
+    assert (
+        last
+        == fixer["C3"][4]
+        + " "
+        + repair_coverage_text()
+        + " [Repairs with other tools](docs/REPAIRS.md) [Usage guide](docs/USAGE.md)"
+    )
     body = section.split("\n## ", 1)[0].strip()
     link = r"\[([^\]]+)\]\(([^)]+)\)"
     hrefs = [href for _, href in re.findall(link, body)]
@@ -353,7 +376,12 @@ def test_fixer_in_guide_and_front_page(site, front, fixer, tmp_path, capsys):
     section = guide.find(".//section[h2='Fix what can be fixed']")
     definition = fixer["C2"]
     paragraphs = [definition[i] for i in (0, 1, 6, 8, 9, 11, 12, 13, 14)]
+    paragraphs[2] += (
+        " While it works, the fixer needs free space in the folder of the output, about three times the size of the unpacked VCF. If the fixer is killed, a hidden folder whose name starts with .vcf-gauntlet- can stay in that folder, and you can delete it."
+    )
+    paragraphs.insert(-1, repair_coverage_text() + " Repairs with other tools")
     assert [text(p) for p in section.findall("p")] == paragraphs
+    assert section.findall("p")[-2].find("a").get("href") == "repairs.html"
     bgzf = section.findall("p")[2]
     assert (bgzf.text, text(bgzf.find("a")), bgzf.find("a").get("href")) == (
         "The output is plain text, or ",
@@ -391,6 +419,9 @@ def test_fixer_in_guide_and_front_page(site, front, fixer, tmp_path, capsys):
     block = r"^```[^\n]*\n(.*?)^```$"
     assert re.findall(block, body, re.M | re.S) == [commands, fresh]
     md_paragraphs = paragraphs.copy()
+    md_paragraphs[-2] = (
+        repair_coverage_text() + " [Repairs with other tools](REPAIRS.md)"
+    )
     md_paragraphs[2] = md_paragraphs[2].replace(
         "BGZF", "[BGZF](https://www.htslib.org/doc/bgzip.html)", 1
     )
@@ -401,14 +432,25 @@ def test_fixer_in_guide_and_front_page(site, front, fixer, tmp_path, capsys):
     ]
 
     preview = front.find("section[@id='fix']")
-    assert [child.tag for child in preview] == ["h2", "p", "pre", "p", "pre", "p", "p"]
+    assert [child.tag for child in preview] == [
+        "h2",
+        "p",
+        "pre",
+        "p",
+        "pre",
+        "p",
+        "p",
+        "p",
+    ]
     copy = fixer["C4"]
     assert [text(p) for p in preview.findall("p")[:-1]] == [
         copy[4].format(fixable=len(FIXABLE), defects=len(titles)),
         copy[6],
         copy[8],
+        repair_coverage_text() + " Repairs with other tools",
     ]
-    href = preview.find("p/a")
+    assert preview.findall("p")[-2].find("a").get("href") == "repairs.html"
+    href = preview.findall("p")[-1].find("a")
     assert (text(href), href.get("href")) == (
         "What the fixer does for each defect",
         "use.html#" + section.get("id"),

@@ -98,7 +98,7 @@ jobs:
         run: micromamba list > "$RUNNER_TEMP/observed/conda-packages.txt"
       - name: Observe every corpus file
         id: observations
-        run: vcf-gauntlet observe --operations tools/operations.toml --corpus corpus --out "$RUNNER_TEMP/observed" --require-clean-exit0
+        run: vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --corpus corpus --out "$RUNNER_TEMP/observed" --require-clean-exit0
       - name: Retain bootstrap failure details
         if: failure()
         shell: bash
@@ -116,6 +116,7 @@ jobs:
         run: |
           cmp "$RUNNER_TEMP/observed/observations.jsonl" results/observations.jsonl
           cmp "$RUNNER_TEMP/observed/environment.json" results/environment.json
+          cmp "$RUNNER_TEMP/observed/repairs.jsonl" results/repairs.jsonl
       - name: Verify repaired BGZF with HTSlib and bcftools
         run: |
           fixed="$RUNNER_TEMP/fixed.vcf.gz"

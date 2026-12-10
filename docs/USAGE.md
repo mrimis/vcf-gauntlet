@@ -38,6 +38,7 @@ VG015  Positions one too small on one contig
     Finished, other output: 1 (plink2-export)
     Finished, no VCF written: 3 (ebi-vcf-validator, gatk-index, htslib-bgzip-tabix)
   Fix: The fixer leaves this defect alone. A repair would change positions.
+  Repairs recorded for the test file: Add one to POS on chr3 (awk)
   More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html
 
 NOT FOUND (19)
@@ -84,7 +85,7 @@ vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz
 vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
 ```
 
-The output is plain text, or [BGZF](https://www.htslib.org/doc/bgzip.html) when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file.
+The output is plain text, or [BGZF](https://www.htslib.org/doc/bgzip.html) when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file. While it works, the fixer needs free space in the folder of the output, about three times the size of the unpacked VCF. If the fixer is killed, a hidden folder whose name starts with .vcf-gauntlet- can stay in that folder, and you can delete it.
 
 Four fixes need the reference genome that the file was made with: contig names, missing ##contig lines, contig lengths and contig order. The fixer takes contig lengths from a reference only when the records of the file agree with it.
 
@@ -115,6 +116,8 @@ A report has up to three lists. Fixed: the defect was found and is not in the ou
 The fixer checks its own work. After a fix it reads its output back and compares it with the input, record by record. If the two differ in more than the fixes, it writes nothing.
 
 The command ends with status 0 when the output has no finding, with 1 when a defect is left and with 2 when it wrote nothing. It writes nothing when the output file exists already. It also writes nothing when a fix is due and the file has a line that is neither a header line nor a record.
+
+For 8 of the 9 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](REPAIRS.md)
 
 What the fixer does for each defect:
 
@@ -363,6 +366,8 @@ Use the [message index](https://mrimis.github.io/vcf-gauntlet/messages.html) to 
 
 The catalogue lists defect definitions and the path for each VCF. [https://mrimis.github.io/vcf-gauntlet/data/catalogue.json](https://mrimis.github.io/vcf-gauntlet/data/catalogue.json)
 
+Each line records a repair on a defect file or the clean base, with its steps and the result of the comparison. [https://mrimis.github.io/vcf-gauntlet/data/repairs.jsonl](https://mrimis.github.io/vcf-gauntlet/data/repairs.jsonl)
+
 Each line records one operation on one corpus file. [https://mrimis.github.io/vcf-gauntlet/data/observations.jsonl](https://mrimis.github.io/vcf-gauntlet/data/observations.jsonl)
 
 The environment records the harness version, operations file digest and tool version lines. [https://mrimis.github.io/vcf-gauntlet/data/environment.json](https://mrimis.github.io/vcf-gauntlet/data/environment.json)
@@ -432,6 +437,39 @@ Use a defect ID to connect a catalogue entry to its manifest item and observatio
 | `report_head` | First three retained report lines, or fewer if fewer were retained. |
 
 The record comparison values are `identical`, `equivalent`, `core` and `different`. If a successful step produced no file at the expected output path, `missing_output` is true in `output_detail` and the output class is `differs`.
+
+### Repair fields
+
+| Field | Meaning |
+| --- | --- |
+| `repair` | ID of the repair in the repairs file. |
+| `title` | Title of the repair as recorded. |
+| `tool` | Name of the tool configured for the repair. |
+| `tool_version` | Version line selected from the version command’s combined stdout and stderr. |
+| `file` | Path of the input VCF relative to the corpus folder. |
+| `defect_id` | Catalogue ID for the input, or null for the clean base. |
+| `input_sha256` | SHA-256 digest of the input VCF bytes. |
+| `steps` | Configured command steps in execution order, with placeholders as written. |
+| `steps[].args` | List of arguments for one command, starting with the executable. |
+| `steps[].stdout` | Optional destination for that step’s standard output. |
+| `status` | How the repair ended, recorded as exit0, nonzero, signal or timeout. |
+| `exit_code` | Exit code of the last step run, a negative signal number for a signal, or null for a timeout. |
+| `failed_step` | Number of the first unsuccessful step, counting from one, or null when all steps succeeded. |
+| `output_detail` | Comparison with the clean base, or null when the repair gave no output. |
+| `output_detail.record_count` | Number of records in the output VCF. |
+| `output_detail.records_vs_base` | Whether the ordered records are identical to, equivalent to, or different from the clean base records. |
+| `output_detail.contigs_vs_base` | Whether the ordered contig IDs and lengths match the clean base. |
+| `output_detail.final_newline` | Whether the output ends with a line feed. |
+| `output_detail.identical_to_base` | Whether the output equals the clean base byte for byte. |
+| `equals_base` | Whether the repair exited zero and its output has identical or equivalent records, matching ordered contig IDs and lengths, and a final line feed. |
+| `stderr_tail` | Last three retained stderr lines, or fewer if fewer were retained. |
+
+### Repair fields in environment.json
+
+| Field | Meaning |
+| --- | --- |
+| `repairs_sha256` | SHA-256 digest of the repairs TOML file used for this run. |
+| `repair_tool_versions` | Version line recorded for each tool used by the repairs, keyed by tool name. |
 
 ## Pin a release and cite it
 

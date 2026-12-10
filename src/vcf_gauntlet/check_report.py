@@ -8,6 +8,7 @@ from typing import TypedDict
 from . import CITATION_AUTHOR, CITATION_TITLE, CITATION_URL, __version__
 from .catalogue import FIXABLE_IDS, bundled_catalogue
 from .checker import scan
+from .repair_results import bundled_results_directory, load_repairs
 from .results import GROUP_COUNT_LABELS, GROUP_TITLES, load_results, summary_group
 
 _UNITS = {
@@ -39,6 +40,12 @@ _LIMITS = (
 )
 
 
+class RepairSummary(TypedDict):
+    id: str
+    title: str
+    tool: str
+
+
 class DefectReport(TypedDict):
     id: str
     title: str
@@ -52,6 +59,7 @@ class DefectReport(TypedDict):
     recorded: dict[str, list[str]]
     fixable: bool
     fix: str
+    repairs: list[RepairSummary]
 
 
 class Citation(TypedDict):
@@ -98,10 +106,7 @@ def check_file(
     decompressed: bool = False,
 ) -> Report:
     checked = scan(path, reference, scratch=scratch, decompressed=decompressed)
-    module = Path(__file__).resolve()
-    directory = module.with_name("_results")
-    if not directory.is_dir():
-        directory = module.parents[2] / "results"
+    directory = bundled_results_directory()
     entries = sorted(bundled_catalogue(), key=lambda entry: int(entry.id[2:]))
     recorded: dict[str, dict[str, list[str]]] = {
         entry.id: {key: [] for key in GROUP_TITLES} for entry in entries
@@ -114,6 +119,13 @@ def check_file(
     versions = json.loads((directory / "environment.json").read_bytes())[
         "tool_versions"
     ]
+    repairs_by_defect: dict[str, list[RepairSummary]] = {}
+    for pair in load_repairs(directory):
+        run = pair.on_file
+        if run["equals_base"]:
+            repairs_by_defect.setdefault(pair.defect_id, []).append(
+                RepairSummary(id=run["repair"], title=run["title"], tool=run["tool"])
+            )
     defects: list[DefectReport] = []
     for entry in entries:
         finding = checked.findings[entry.id]
@@ -138,6 +150,7 @@ def check_file(
                 recorded=recorded[entry.id],
                 fixable=entry.id in FIXABLE_IDS,
                 fix=entry.fix,
+                repairs=repairs_by_defect.get(entry.id, []),
             )
         )
     found = [d["id"] for d in defects if d["status"] == "found"]
@@ -179,6 +192,11 @@ def result_text(report: Report) -> str:
     return f"none of the {checked} defects that were checked was found"
 
 
+def repairs_line(repairs: list[RepairSummary]) -> str:
+    descriptions = "; ".join(f"{row['title']} ({row['tool']})" for row in repairs)
+    return "  Repairs recorded for the test file: " + (descriptions or "none")
+
+
 def render_report(report: Report) -> str:
     groups = {
         key: [d for d in report["defects"] if d["status"] == key]
@@ -211,7 +229,14 @@ def render_report(report: Report) -> str:
                 ops = recorded[key]
                 names = f" ({', '.join(ops)})" if ops else ""
                 lines.append(f"    {label}: {len(ops)}{names}")
-            lines.extend([f"  Fix: {d['fix']}", f"  More: {d['url']}", ""])
+            lines.extend(
+                [
+                    f"  Fix: {d['fix']}",
+                    repairs_line(d["repairs"]),
+                    f"  More: {d['url']}",
+                    "",
+                ]
+            )
     for key, heading in (("not_found", "NOT FOUND"), ("not_checked", "NOT CHECKED")):
         if groups[key]:
             lines.append(f"{heading} ({len(groups[key])})")

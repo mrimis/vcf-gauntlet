@@ -126,8 +126,9 @@ def test_published_data_matches_source_results_toml_and_manifest(website):
         "catalogue.json",
         "observations.jsonl",
         "environment.json",
+        "repairs.jsonl",
     }
-    for name in ("observations.jsonl", "environment.json"):
+    for name in ("observations.jsonl", "environment.json", "repairs.jsonl"):
         assert (data / name).read_bytes() == (RESULTS / name).read_bytes()
     raw = (data / "catalogue.json").read_bytes()
     records = json.loads(raw)
@@ -265,6 +266,7 @@ def test_offline_links_navigation_and_resources(website):
             "base.html",
             "use.html",
             "messages.html",
+            "repairs.html",
         )
     } | {website / "defects" / f"{entry.id}.html" for entry in bundled_catalogue()}
     (css,) = website.rglob("*.css")
@@ -395,7 +397,7 @@ def test_index_counts_and_all_per_defect_observations(website):
             ),
             groups["none"],
         ]
-        assert [int("".join(cell.itertext())) for cell in list(cells)[-5:]] == expected
+        assert [int("".join(cell.itertext())) for cell in list(cells)[4:-1]] == expected
         page = Page(
             (website / "defects" / f"{entry.id}.html").read_text(encoding="utf-8")
         ).root
@@ -463,7 +465,7 @@ def test_observed_markup_is_plain_text(tmp_path):
     card = page.find(f".//article[@id='{row['operation']}']")
     assert (
         card.findtext("pre[@class='commands']/code")
-        == '''example "two words" 'literal' x&y {input} > "my file"'''
+        == r"""example 'two words' ''\''literal'\''' 'x&y' {input} > 'my file'"""
     )
     assert diagnostic in "".join(page.itertext())
     assert "&lt;script&gt;" in html

@@ -64,7 +64,7 @@ def corpus_downloads(
 def data_downloads(
     directory: Path, entries: tuple[Defect, ...], matrix: Results
 ) -> dict[str, bytes]:
-    """Publish the catalogue alongside byte copies of the two harness outputs."""
+    """Publish the catalogue alongside byte copies of the harness outputs."""
     paths = {
         defect_id: name
         for name, defect_id in matrix.files.items()
@@ -76,7 +76,7 @@ def data_downloads(
     ]
     encoded = json.dumps(records, indent=2, ensure_ascii=False) + "\n"
     payloads = {"data/catalogue.json": encoded.encode("utf-8")}
-    for name in _RESULT_FILES:
+    for name in (*_RESULT_FILES, "repairs.jsonl"):
         source = directory / name
         if source.is_symlink() or not source.is_file():
             raise ValueError(f"Missing regular results file: {source}")
@@ -116,6 +116,8 @@ def _check_destination(out: Path) -> None:
         )
     if b'<a href="messages.html">Find by message</a>' in index_bytes:
         owned.add("messages.html")
+    if b'<a href="repairs.html">Repairs with other tools</a>' in index_bytes:
+        owned.update(("repairs.html", "data/repairs.jsonl"))
     previous = json.loads(manifest.read_bytes())
     if not isinstance(previous, dict) or not isinstance(previous.get("files"), list):
         raise ValueError(f"Invalid previous site manifest: {manifest}")

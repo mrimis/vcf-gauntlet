@@ -3,22 +3,27 @@
 import argparse
 import io
 import shutil
+import signal
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import current_thread, main_thread
+from types import FrameType
 
 from . import __version__
 from .base import build_base, build_psam
 from .catalogue import bundled_catalogue, render_catalogue
 from .check_report import check_file, render_report, write_json
 from .defects import INJECTORS
-from .fix_report import render_fix_report
-from .fixer import fix_file
+from .fix_report import FixReport, render_fix_report
+from .fixer import fix_file, storage_is_full
 from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .overview import write_overview
 from .reference import build_reference, write_reference
+from .repair_pages import write_repairs
 from .results import write_results, write_summary
 from .site import write_site
 from .usage import write_usage
@@ -145,6 +150,48 @@ def verify_corpus(directory: Path) -> int:
     return len(paths)
 
 
+def _write_fix_report(report: FixReport) -> None:
+    stdout = sys.stdout
+    # Give the terminal report its own buffer. A failed flush on redirected
+    # stdout must not be retried by the interpreter when it exits.
+    with (
+        open(
+            stdout.fileno(),
+            "w",
+            encoding=stdout.encoding,
+            errors=stdout.errors,
+            closefd=False,
+        )
+        if stdout is sys.__stdout__ and isinstance(stdout, io.TextIOWrapper)
+        else nullcontext(stdout)
+    ) as stream:
+        stream.write(render_fix_report(report))
+        stream.flush()
+
+
+class _StopSignal(BaseException):
+    def __init__(self, number: int) -> None:
+        self.number = number
+
+
+def _stop(number: int, frame: FrameType | None) -> None:
+    raise _StopSignal(number)
+
+
+@contextmanager
+def _stop_handlers() -> Iterator[None]:
+    with ExitStack() as restore:
+        if current_thread() is main_thread():
+            for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+                number = getattr(signal, name, None)
+                if number is not None:
+                    previous = signal.getsignal(number)
+                    if previous is not None:
+                        restore.callback(signal.signal, number, previous)
+                        signal.signal(number, _stop)
+        yield
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vcf-gauntlet", description=__doc__)
     parser.add_argument(
@@ -183,19 +230,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     observe_command.add_argument(
         "--operations", required=True, type=Path, metavar="FILE"
     )
+    observe_command.add_argument("--repairs", type=Path, metavar="FILE")
     observe_command.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--out", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--check", type=Path, metavar="DIR")
     observe_command.add_argument(
         "--require-clean-exit0",
         action="store_true",
-        help="fail after saving results if any operation failed on the clean base",
+        help="fail after saving results if any operation or repair failed on the clean base",
     )
     observe_command.add_argument(
         "--timeout", type=float, metavar="SECONDS", default=60.0
     )
     for name, help_text in (
         ("results", "render per-tool observation tables"),
+        ("repairs", "render the recorded repair comparisons"),
         ("summary", "summarise operation outcomes for each defect"),
         ("overview", "draw the observation matrix as an SVG picture"),
     ):
@@ -217,22 +266,41 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command in ("check", "fix"):
         try:
-            if isinstance(sys.stdout, io.TextIOWrapper):
-                sys.stdout.reconfigure(errors="backslashreplace")
-            if args.command == "fix":
-                repaired = fix_file(args.file, args.out, args.reference, args.json)
-                sys.stdout.write(render_fix_report(repaired))
-                return int(bool(repaired["not_fixed"]))
-            checked = check_file(args.file, args.reference)
-            if args.json is not None:
-                inputs = [args.file]
-                if args.reference is not None:
-                    inputs.extend((args.reference, Path(str(args.reference) + ".fai")))
-                write_json(checked, args.json, inputs)
-            sys.stdout.write(render_report(checked))
-            return int(checked["found"] > 0)
+            with _stop_handlers():
+                if isinstance(sys.stdout, io.TextIOWrapper):
+                    sys.stdout.reconfigure(errors="backslashreplace")
+                if args.command == "fix":
+                    repaired = fix_file(
+                        args.file,
+                        args.out,
+                        args.reference,
+                        args.json,
+                        write_report=_write_fix_report,
+                    )
+                    return int(bool(repaired["not_fixed"]))
+                checked = check_file(args.file, args.reference)
+                if args.json is not None:
+                    inputs = [args.file]
+                    if args.reference is not None:
+                        inputs.extend(
+                            (args.reference, Path(str(args.reference) + ".fai"))
+                        )
+                    write_json(checked, args.json, inputs)
+                sys.stdout.write(render_report(checked))
+                return int(checked["found"] > 0)
+        except (_StopSignal, KeyboardInterrupt) as stop:
+            print("vcf-gauntlet: Stopped before the end.", file=sys.stderr)
+            return 128 + (
+                stop.number if isinstance(stop, _StopSignal) else signal.SIGINT
+            )
         except (ValueError, OSError, EOFError) as error:
-            message = " ".join(str(error).splitlines()).rstrip(".")
+            if args.command == "fix" and storage_is_full(error):
+                message = (
+                    "There is not enough free disk space. The fixer needs about three times "
+                    "the size of the unpacked VCF in the folder of the output file"
+                )
+            else:
+                message = " ".join(str(error).splitlines()).rstrip(".")
             print(f"vcf-gauntlet: {message}.", file=sys.stderr)
             return 2
     try:
@@ -255,6 +323,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.check,
                 args.timeout,
                 require_clean_exit0=args.require_clean_exit0,
+                repairs_file=args.repairs,
             )
             print(f"Wrote observations to {args.out}")
         elif args.command == "usage":
@@ -266,6 +335,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "overview":
             write_overview(args.directory, args.out, compact=args.compact)
             print(f"Wrote overview to {args.out}")
+        elif args.command == "repairs":
+            write_repairs(args.directory, args.out)
+            print(f"Wrote repairs to {args.out}")
         elif args.command == "summary":
             write_summary(args.directory, args.out)
             print(f"Wrote summary to {args.out}")

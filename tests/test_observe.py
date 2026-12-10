@@ -29,7 +29,7 @@ def step(mode, *args, stdout=None):
     return result
 
 
-def operation(name, steps, output="none", **options):
+def operation(name, steps, output="none", *, table="operation", **options):
     fields = {
         "id": name,
         "tool": "fake",
@@ -38,16 +38,16 @@ def operation(name, steps, output="none", **options):
         **options,
     }
     lines = [
-        "[[operation]]",
+        f"[[{table}]]",
         *(f"{key} = {json.dumps(value)}" for key, value in fields.items()),
     ]
     for item in steps:
-        lines.append("[[operation.steps]]")
+        lines.append(f"[[{table}.steps]]")
         lines.extend(f"{key} = {json.dumps(value)}" for key, value in item.items())
     return "\n".join(lines) + "\n"
 
 
-def sample_corpus(tmp_path, include_defect=False):
+def sample_corpus(tmp_path, include_defect=False, *, extra_ids=()):
     src = ROOT / "corpus"
     corpus = tmp_path / "corpus"
     corpus.mkdir()
@@ -55,7 +55,9 @@ def sample_corpus(tmp_path, include_defect=False):
     manifest["files"] = [
         row
         for row in manifest["files"]
-        if row["defect_id"] is None or (include_defect and row["path"] == UNSORTED)
+        if row["defect_id"] is None
+        or (include_defect and row["path"] == UNSORTED)
+        or row["defect_id"] in extra_ids
     ]
     for row in manifest["files"]:
         path = corpus / row["path"]
@@ -470,25 +472,24 @@ def test_require_clean_exit0_accepts_defect_failure_and_reports_clean_failure(
     assert observations(out)[0]["exit_code"] == 7
 
 
-def test_hosted_job_records_once_then_compares_both_fresh_files(tmp_path, monkeypatch):
+def test_hosted_job_records_once_then_compares_fresh_files(tmp_path, monkeypatch):
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     steps = workflow.split("\n      - ")
     (run_step,) = [s for s in steps if "vcf-gauntlet observe " in s]
     (compare_step,) = [s for s in steps if 'cmp "$RUNNER_TEMP/observed/' in s]
     assert steps.index(run_step) < steps.index(compare_step)
     assert workflow.count("vcf-gauntlet observe ") == 1
-    assert [
-        shlex.split(line.strip())
+    assert {
+        tuple(shlex.split(line.strip()))
         for line in compare_step.splitlines()
         if line.strip().startswith("cmp ")
-    ] == [
-        ["cmp", f"$RUNNER_TEMP/observed/{name}", f"results/{name}"]
-        for name in ["observations.jsonl", "environment.json"]
-    ]
+    } == {
+        ("cmp", f"$RUNNER_TEMP/observed/{name}", f"results/{name}")
+        for name in ("observations.jsonl", "environment.json", "repairs.jsonl")
+    }
 
-    # Execute the workflow's observe command against the miniature corpus.
-    # The internal self-check invokes the fake exactly twice for its sole case.
-    sample_corpus(tmp_path)
+    # Both definitions run twice per selected file during one invocation.
+    sample_corpus(tmp_path, include_defect=True)
     tools = tmp_path / "tools"
     tools.mkdir()
     counter = tmp_path / "counter"
@@ -496,6 +497,18 @@ def test_hosted_job_records_once_then_compares_both_fresh_files(tmp_path, monkey
         operation(
             "count",
             [step("volatile", counter)],
+            drop_lines=["^run number "],
+        ),
+        encoding="utf-8",
+    )
+    repair_counter = tmp_path / "repair-counter"
+    (tools / "repairs.toml").write_text(
+        operation(
+            "count-repair",
+            [step("volatile", repair_counter)],
+            table="repair",
+            title="Count runs",
+            defects=["VG004"],
             drop_lines=["^run number "],
         ),
         encoding="utf-8",
@@ -513,8 +526,184 @@ def test_hosted_job_records_once_then_compares_both_fresh_files(tmp_path, monkey
         and "--check" not in args
     )
     assert main([arg.replace("$RUNNER_TEMP", str(tmp_path)) for arg in args]) == 0
-    assert counter.read_text(encoding="utf-8") == "2"
+    assert (
+        counter.read_text(encoding="utf-8")
+        == repair_counter.read_text(encoding="utf-8")
+        == "4"
+    )
     assert {p.name for p in (tmp_path / "observed").iterdir()} == {
         "observations.jsonl",
         "environment.json",
+        "repairs.jsonl",
     }
+
+
+def test_repair_rows_and_unchanged_observations(tmp_path):
+    corpus = sample_corpus(tmp_path, include_defect=True, extra_ids=["VG005"])
+    base = (corpus / BASE).read_bytes()
+    contents = {
+        "identical": base,
+        "equivalent": base.replace(b"\t0/1\t", b"\t1/0\t", 1),
+        "metadata": b"##extra=stand-in\n" + base,
+        "core-only": base.replace(b"\t.\t", b"\tnew-id\t", 1),
+        "contigs": base.replace(b"##contig=<ID=chr1,", b"##contig=<ID=renamed,", 1),
+        "newline": base.removesuffix(b"\n"),
+        "empty": b"",
+    }
+    assert all(data != base for name, data in contents.items() if name != "identical")
+    plans = []
+    for name, data in contents.items():
+        path = tmp_path / (name + ".vcf")
+        path.write_bytes(data)
+        plans.append(
+            operation(
+                name,
+                [step("copy", path)],
+                "stdout",
+                table="repair",
+                tool="repair stand-in",
+                title=name,
+                defects=["VG004"],
+            )
+        )
+    for name, options in (
+        ("no-output", {}),
+        ("missing-file", {"output": "file", "output_file": "{workdir}/absent.vcf"}),
+        ("failed", {"output": "stdout"}),
+    ):
+        mode = "fail" if name == "failed" else "warn"
+        plans.append(
+            operation(
+                name,
+                [step(mode)],
+                table="repair",
+                title=name,
+                defects=["VG004"],
+                tool="repair stand-in",
+                **options,
+            )
+        )
+    ops = tmp_path / "operations.toml"
+    ops.write_text(
+        operation("regular", [step("copy", "{input}")], "stdout"), encoding="utf-8"
+    )
+    repairs = tmp_path / "repairs.toml"
+    repairs.write_text("".join(plans), encoding="utf-8")
+    combined, original = tmp_path / "combined", tmp_path / "original"
+    assert observe(ops, corpus, combined, "--repairs", repairs) == 0
+    assert observe(ops, corpus, original) == 0
+    assert {f.name for f in original.iterdir()} == {
+        "observations.jsonl",
+        "environment.json",
+    }
+    assert (combined / "observations.jsonl").read_bytes() == (
+        original / "observations.jsonl"
+    ).read_bytes()
+    expected_environment = {
+        "harness_version": __version__,
+        "operations_sha256": hashlib.sha256(ops.read_bytes()).hexdigest(),
+        "tool_versions": {"fake": "Fake VCF tool 2.1"},
+    }
+    assert (original / "environment.json").read_bytes() == (
+        json.dumps(expected_environment, indent=2, sort_keys=True) + "\n"
+    ).encode()
+    assert json.loads((combined / "environment.json").read_bytes()) == {
+        **expected_environment,
+        "repairs_sha256": hashlib.sha256(repairs.read_bytes()).hexdigest(),
+        "repair_tool_versions": {"repair stand-in": "Fake VCF tool 2.1"},
+    }
+    rows = [
+        json.loads(line)
+        for line in (combined / "repairs.jsonl").read_bytes().splitlines()
+    ]
+    names = sorted([*contents, "no-output", "missing-file", "failed"])
+    assert [(r["repair"], r["file"]) for r in rows] == [
+        (name, file) for name in names for file in (BASE, UNSORTED)
+    ]
+    for row in rows:
+        assert list(row) == [
+            "repair",
+            "title",
+            "tool",
+            "tool_version",
+            "file",
+            "defect_id",
+            "input_sha256",
+            "steps",
+            "status",
+            "exit_code",
+            "failed_step",
+            "output_detail",
+            "equals_base",
+            "stderr_tail",
+        ]
+        name, detail = row["repair"], row["output_detail"]
+        assert row["title"] == name and row["tool"] == "repair stand-in"
+        assert row["tool_version"] == "Fake VCF tool 2.1"
+        assert (
+            row["input_sha256"]
+            == hashlib.sha256((corpus / row["file"]).read_bytes()).hexdigest()
+        )
+        assert row["defect_id"] == (None if row["file"] == BASE else "VG004")
+        assert row["equals_base"] is (name in {"identical", "equivalent", "metadata"})
+        if name == "failed":
+            assert (
+                row["status"],
+                row["exit_code"],
+                row["failed_step"],
+                row["stderr_tail"],
+            ) == ("nonzero", 7, 1, ["failed"])
+        if name in {"empty", "no-output", "missing-file", "failed"}:
+            assert detail is None
+        else:
+            assert list(detail) == [
+                "record_count",
+                "records_vs_base",
+                "contigs_vs_base",
+                "final_newline",
+                "identical_to_base",
+            ]
+            assert detail == {
+                "record_count": 60,
+                "records_vs_base": {
+                    "core-only": "different",
+                    "equivalent": "equivalent",
+                }.get(name, "identical"),
+                "contigs_vs_base": name != "contigs",
+                "final_newline": name != "newline",
+                "identical_to_base": name == "identical",
+            }
+
+
+def test_repair_rerun_and_clean_gate_and_baseline(tmp_path, capsys):
+    corpus = sample_corpus(tmp_path, include_defect=True)
+    ops, repairs = tmp_path / "ops.toml", tmp_path / "repairs.toml"
+    ops.write_text(operation("regular", [step("warn")]), encoding="utf-8")
+
+    def plan(steps):
+        repairs.write_text(
+            operation(
+                "repair-one",
+                steps,
+                table="repair",
+                title="Repair one",
+                defects=["VG004"],
+            ),
+            encoding="utf-8",
+        )
+
+    baseline, fresh = tmp_path / "baseline", tmp_path / "fresh"
+    plan([step("volatile", tmp_path / "counter")])
+    assert observe(ops, corpus, fresh, "--repairs", repairs) != 0
+    assert "self-check failed for stderr_tail" in capsys.readouterr().err
+    assert not fresh.exists()
+    plan([step("fail")])
+    assert (
+        observe(ops, corpus, baseline, "--repairs", repairs, "--require-clean-exit0")
+        != 0
+    )
+    assert "repair-one: nonzero" in capsys.readouterr().err
+    assert observe(ops, corpus, fresh, "--repairs", repairs, "--check", baseline) == 0
+    (baseline / "repairs.jsonl").write_bytes(b"other\n")
+    assert observe(ops, corpus, fresh, "--repairs", repairs, "--check", baseline) != 0
+    assert "repairs.jsonl differs from baseline" in capsys.readouterr().err

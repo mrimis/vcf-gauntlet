@@ -4,8 +4,8 @@ import hashlib
 import re
 import sqlite3
 from collections import Counter
-from collections.abc import Iterator
-from contextlib import closing, contextmanager
+from collections.abc import Callable, Generator, Iterator
+from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -214,7 +214,9 @@ class RewritePlan:
         report: Report,
         reference: Path | None,
         db: sqlite3.Connection,
+        release_tables: Callable[[], None],
     ) -> None:
+        self.release_tables = release_tables
         self.source = source
         self.db = db
         self.starting_count = report["records"]
@@ -359,7 +361,7 @@ class RewritePlan:
             counts["VG010"] += 1
         return name, _set_attributes(line, changes)
 
-    def _sorted_headers(self, counts: Counter[str]) -> Iterator[bytes]:
+    def _sorted_headers(self, counts: Counter[str]) -> Generator[bytes, None, None]:
         self.db.execute(
             "CREATE TABLE ordered_headers(rank INTEGER, seq INTEGER, line BLOB, "
             "PRIMARY KEY(rank, seq)) WITHOUT ROWID"
@@ -405,7 +407,7 @@ class RewritePlan:
                 counts["VG019"] += 1
         return b"\t".join(fields)
 
-    def rewrite(self, target: Path) -> dict[str, int]:
+    def rewrite(self, target: Path, *, discard_source: bool = False) -> dict[str, int]:
         """Write a checked candidate. The caller compares the actual source and target."""
         counts: Counter[str] = Counter()
         expected, dropped = _Digest(), _Digest()
@@ -433,64 +435,71 @@ class RewritePlan:
             else:
                 output.write(line)
 
-        with self.source.open("rb") as stream, target.open("xb") as out:
-            for raw in stream:
-                line = raw
-                if not past_header:
-                    data = _content(raw)
-                    if add_headers and (
-                        _columns(data)
-                        or data.startswith(
-                            (b"##INFO", b"##FILTER", b"##FORMAT", b"##ALT")
-                        )
-                    ):
-                        for name, length in self.lengths.items():
-                            out.write(
-                                b"##contig=<ID="
-                                + name
-                                + b",length="
-                                + str(length).encode()
-                                + b">\n"
+        with target.open("xb") as out, ExitStack() as cursors:
+            if headers is not None:
+                cursors.callback(headers.close)
+            with self.source.open("rb") as stream:
+                for raw in stream:
+                    line = raw
+                    if not past_header:
+                        data = _content(raw)
+                        if add_headers and (
+                            _columns(data)
+                            or data.startswith(
+                                (b"##INFO", b"##FILTER", b"##FORMAT", b"##ALT")
                             )
-                        counts["VG002"] = len(self.lengths)
-                        add_headers = False
-                    if data.startswith(b"##contig=<"):
-                        if headers is not None:
-                            line = next(headers)
-                        elif self.renamed or "VG010" in self.allowed:
-                            _, line = self._header(line, counts)
-                    is_header = True
-                    past_header = _columns(data)
-                else:
-                    is_header = False
-                if "VG008" in self.allowed:
-                    # An active LF conversion also uses the final line's content
-                    # when VG020 supplies its missing LF. Without VG008 a bare
-                    # final CR is preserved and becomes detectable in the next round.
-                    if line.endswith(b"\r\n"):
-                        line = line[:-2] + b"\n"
-                    elif "VG020" in self.allowed:
-                        line = line.removesuffix(b"\r")
-                if not line.endswith(b"\n"):
-                    line += b"\n"  # Necessarily a VG020 round.
-                if is_header:
-                    out.write(line)
-                elif line in (b"\n", b"\r\n"):
-                    if sort is None:
+                        ):
+                            for name, length in self.lengths.items():
+                                out.write(
+                                    b"##contig=<ID="
+                                    + name
+                                    + b",length="
+                                    + str(length).encode()
+                                    + b">\n"
+                                )
+                            counts["VG002"] = len(self.lengths)
+                            add_headers = False
+                        if data.startswith(b"##contig=<"):
+                            if headers is not None:
+                                line = next(headers)
+                            elif self.renamed or "VG010" in self.allowed:
+                                _, line = self._header(line, counts)
+                        is_header = True
+                        past_header = _columns(data)
+                    else:
+                        is_header = False
+                    if "VG008" in self.allowed:
+                        # An active LF conversion also uses the final line's content
+                        # when VG020 supplies its missing LF. Without VG008 a bare
+                        # final CR is preserved and becomes detectable in the next round.
+                        if line.endswith(b"\r\n"):
+                            line = line[:-2] + b"\n"
+                        elif "VG020" in self.allowed and line.endswith(b"\r"):
+                            line = line[:-1]
+                            counts["VG008"] += 1
+                    if not line.endswith(b"\n"):
+                        line += b"\n"  # Necessarily a VG020 round.
+                    if is_header:
                         out.write(line)
+                    elif line in (b"\n", b"\r\n"):
+                        if sort is None:
+                            out.write(line)
+                        else:
+                            sort.blank(line)
                     else:
-                        sort.blank(line)
-                else:
-                    line = self._record(line, counts)
-                    expected.add(line)
-                    if sort is None:
-                        emit_record(out, line)
-                    else:
-                        sort.add(line)
+                        line = self._record(line, counts)
+                        expected.add(line)
+                        if sort is None:
+                            emit_record(out, line)
+                        else:
+                            sort.add(line)
+            if discard_source:
+                self.source.unlink()
             if sort is not None:
                 for line in sort.records():
                     emit_record(out, line)
                 out.writelines(sort.blanks())
+        self.release_tables()
         _verify(target, expected, dropped, self.starting_count)
         return dict(counts)
 
@@ -500,14 +509,17 @@ def prepare_round(
     source: Path, report: Report, reference: Path | None, scratch: Path
 ) -> Iterator[RewritePlan]:
     try:
-        with (
-            TemporaryDirectory(prefix="round-", dir=scratch) as directory,
-            closing(sqlite3.connect(Path(directory) / "order.sqlite")) as db,
-        ):
+        with ExitStack() as tables:
+            directory = tables.enter_context(
+                TemporaryDirectory(prefix="round-", dir=scratch)
+            )
+            db = tables.enter_context(
+                closing(sqlite3.connect(Path(directory) / "order.sqlite"))
+            )
             # This database is used only by this round and is discarded even after an error.
             db.execute("PRAGMA journal_mode=OFF")
             db.execute("PRAGMA synchronous=OFF")
-            yield RewritePlan(source, report, reference, db)
+            yield RewritePlan(source, report, reference, db, tables.close)
     except sqlite3.Error as error:
         raise ValueError(
             "The working database for this fix could not be used."

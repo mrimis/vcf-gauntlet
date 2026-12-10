@@ -7,10 +7,12 @@ from typing import TypedDict
 from . import CITATION_URL, __version__
 from .check_report import (
     Citation,
+    RepairSummary,
     Report,
     citation,
     none_found_text,
     reference_line,
+    repairs_line,
     result_text,
 )
 
@@ -86,6 +88,7 @@ class _NotFixed(TypedDict):
     reason: str
     new: bool
     url: str
+    repairs: list[RepairSummary]
 
 
 class FixReport(TypedDict):
@@ -153,6 +156,7 @@ def build_fix_report(
                     reason=reason,
                     new=key not in initial,
                     url=d["url"],
+                    repairs=d["repairs"],
                 )
             )
         elif key in initial or key in applied:
@@ -242,7 +246,9 @@ def render_fix_report(report: FixReport) -> str:
             )
             if remaining["new"]:
                 lines.append(_NOTE)
-            lines.extend(["  More: " + remaining["url"], ""])
+            lines.extend(
+                [repairs_line(remaining["repairs"]), "  More: " + remaining["url"], ""]
+            )
     skipped = [d for d in after["defects"] if d["status"] == "not_checked"]
     if skipped:
         lines.append(f"NOT CHECKED ({len(skipped)})")

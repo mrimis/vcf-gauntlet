@@ -8,6 +8,8 @@ from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, LATEST_RELEASE
 from .catalogue import bundled_catalogue
 from .check_report import example_report
 from .fixer import example_fix_report
+from .repair_pages import coverage
+from .repair_results import load_repairs
 
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
@@ -80,6 +82,43 @@ OBSERVATION_FIELDS = {
     "warned": "Whether any retained stderr or report line matched the operation’s warning pattern.",
     "stderr_tail": "Last three retained stderr lines, or fewer if fewer were retained.",
     "report_head": "First three retained report lines, or fewer if fewer were retained.",
+}
+
+
+REPAIR_FIELDS = {
+    "repair": "ID of the repair in the repairs file.",
+    "title": "Title of the repair as recorded.",
+    "tool": "Name of the tool configured for the repair.",
+    **{
+        field: OBSERVATION_FIELDS[field]
+        for field in (
+            "tool_version",
+            "file",
+            "defect_id",
+            "input_sha256",
+            "steps",
+            "steps[].args",
+            "steps[].stdout",
+        )
+    },
+    "status": "How the repair ended, recorded as exit0, nonzero, signal or timeout.",
+    "exit_code": OBSERVATION_FIELDS["exit_code"],
+    "failed_step": OBSERVATION_FIELDS["failed_step"],
+    "output_detail": "Comparison with the clean base, or null when the repair gave no output.",
+    "output_detail.record_count": OBSERVATION_FIELDS["output_detail.record_count"],
+    "output_detail.records_vs_base": "Whether the ordered records are identical to, equivalent to, or different from the clean base records.",
+    "output_detail.contigs_vs_base": OBSERVATION_FIELDS[
+        "output_detail.contigs_vs_base"
+    ],
+    "output_detail.final_newline": "Whether the output ends with a line feed.",
+    "output_detail.identical_to_base": "Whether the output equals the clean base byte for byte.",
+    "equals_base": "Whether the repair exited zero and its output has identical or equivalent records, matching ordered contig IDs and lengths, and a final line feed.",
+    "stderr_tail": OBSERVATION_FIELDS["stderr_tail"],
+}
+
+REPAIR_ENVIRONMENT_FIELDS = {
+    "repairs_sha256": "SHA-256 digest of the repairs TOML file used for this run.",
+    "repair_tool_versions": "Version line recorded for each tool used by the repairs, keyed by tool name.",
 }
 
 
@@ -163,7 +202,10 @@ class _Guide:
 
 
 def _render(
-    html: bool, report: str | None = None, fix_report: str | None = None
+    html: bool,
+    report: str | None = None,
+    fix_report: str | None = None,
+    repair_coverage: str | None = None,
 ) -> str:
     guide = _Guide(html)
     examples = Path(__file__).with_name("_examples")
@@ -214,7 +256,7 @@ def _render(
     guide.listing(FIX_VCF_COMMANDS, "sh")
     bgzf = guide.link("BGZF", "https://www.htslib.org/doc/bgzip.html")
     guide.paragraph(
-        f"The output is plain text, or {bgzf} when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file."
+        f"The output is plain text, or {bgzf} when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file. While it works, the fixer needs free space in the folder of the output, about three times the size of the unpacked VCF. If the fixer is killed, a hidden folder whose name starts with .vcf-gauntlet- can stay in that folder, and you can delete it."
     )
     guide.paragraph(
         "Four fixes need the reference genome that the file was made with: contig names, missing ##contig lines, contig lengths and contig order. The fixer takes contig lengths from a reference only when the records of the file agree with it."
@@ -234,6 +276,10 @@ def _render(
     guide.paragraph(
         "The command ends with status 0 when the output has no finding, with 1 when a defect is left and with 2 when it wrote nothing. It writes nothing when the output file exists already. It also writes nothing when a fix is due and the file has a line that is neither a header line nor a record."
     )
+    if repair_coverage is None:
+        repair_coverage = coverage(bundled_catalogue(), load_repairs())
+    repairs = guide.link("Repairs with other tools", "REPAIRS.md", "repairs.html")
+    guide.paragraph(f"{repair_coverage} {repairs}")
     guide.paragraph("What the fixer does for each defect:")
     guide.items(
         [
@@ -322,6 +368,10 @@ def _render(
             "catalogue.json",
             "The catalogue lists defect definitions and the path for each VCF.",
         ),
+        (
+            "repairs.jsonl",
+            "Each line records a repair on a defect file or the clean base, with its steps and the result of the comparison.",
+        ),
         ("observations.jsonl", "Each line records one operation on one corpus file."),
         (
             "environment.json",
@@ -339,6 +389,12 @@ def _render(
     guide.fields("Observation fields", "observation-fields", OBSERVATION_FIELDS)
     guide.paragraph(
         f"The record comparison values are {inline('identical')}, {inline('equivalent')}, {inline('core')} and {inline('different')}. If a successful step produced no file at the expected output path, {inline('missing_output')} is true in {inline('output_detail')} and the output class is {inline('differs')}."
+    )
+    guide.fields("Repair fields", "repair-fields", REPAIR_FIELDS)
+    guide.fields(
+        "Repair fields in environment.json",
+        "repair-environment-fields",
+        REPAIR_ENVIRONMENT_FIELDS,
     )
 
     guide.section("Pin a release and cite it")
@@ -359,9 +415,15 @@ def _render(
     return guide.finish()
 
 
-def render_usage_html(report: str | None = None, fix_report: str | None = None) -> str:
+def render_usage_html(
+    report: str | None = None,
+    fix_report: str | None = None,
+    repair_coverage: str | None = None,
+) -> str:
     """Return the body of the offline adoption page."""
-    return _render(html=True, report=report, fix_report=fix_report)
+    return _render(
+        html=True, report=report, fix_report=fix_report, repair_coverage=repair_coverage
+    )
 
 
 def write_usage(out: Path) -> None:
