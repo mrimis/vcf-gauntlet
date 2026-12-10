@@ -156,6 +156,58 @@
 | VG019 | same as input |
 | VG020 | same as input |
 
+## scikit-allel
+
+| Corpus file | scikit-allel-read |
+| --- | --- |
+| base.vcf | ok |
+| VG001 | ok |
+| VG002 | ok |
+| VG003 | ok |
+| VG004 | ok |
+| VG005 | ok |
+| VG006 | ok |
+| VG007 | ok |
+| VG008 | ok |
+| VG009 | ok |
+| VG010 | ok |
+| VG011 | ok |
+| VG012 | ok |
+| VG013 | ok |
+| VG014 | ok |
+| VG015 | ok |
+| VG016 | ok |
+| VG017 | ok |
+| VG018 | ok |
+| VG019 | ok |
+| VG020 | ok |
+
+## vcfR
+
+| Corpus file | vcfr-roundtrip |
+| --- | --- |
+| base.vcf | same as input |
+| VG001 | same as input |
+| VG002 | same as input |
+| VG003 | same as input |
+| VG004 | same as input |
+| VG005 | same as input |
+| VG006 | same as input |
+| VG007 | same as input |
+| VG008 | clean base |
+| VG009 | same as input |
+| VG010 | same as input |
+| VG011 | same as input |
+| VG012 | same as input |
+| VG013 | same as input |
+| VG014 | same as input |
+| VG015 | same as input |
+| VG016 | same as input |
+| VG017 | same as input |
+| VG018 | same as input |
+| VG019 | same as input |
+| VG020 | differs |
+
 ## vcf_assembly_checker
 
 | Corpus file | ebi-assembly-checker |
@@ -258,6 +310,8 @@ The core fields are CHROM, POS, REF, ALT and each sample’s GT. Allele order wi
 * **htslib**: tabix (htslib) 1.25
 * **plink2**: PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
 * **pysam**: pysam 0.24.1
+* **scikit-allel**: scikit-allel 1.3.13
+* **vcfR**: vcfR 1.16.0 (R version 4.5.3 (2026-03-11))
 * **vcf_assembly_checker**: vcf-assembly-checker version 0.10.2
 * **vcf_validator**: vcf_validator version 0.10.2
 * **vcftools**: VCFtools (0.1.17)

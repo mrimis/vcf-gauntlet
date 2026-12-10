@@ -135,11 +135,50 @@ def test_recorded_repair_and_observation_versions():
         assert env["repair_tool_versions"][r["tool"]] == r["tool_version"]
     assert env["repair_tool_versions"]["awk"].startswith("GNU Awk 5.4.2")
 
-    # This is the pre-repairs observation artifact identified by the reviewer.
-    observations_file = RESULTS / "observations.jsonl"
-    assert hashlib.sha256(observations_file.read_bytes()).hexdigest() == (
+    release_operations = {
+        "bcftools-norm",
+        "bcftools-norm-join",
+        "bcftools-sort",
+        "bcftools-view",
+        "cyvcf2-roundtrip",
+        "ebi-assembly-checker",
+        "ebi-vcf-validator",
+        "gatk-index",
+        "gatk-select",
+        "gatk-sortvcf",
+        "gatk-validate",
+        "htslib-bgzip-tabix",
+        "plink2-export",
+        "pysam-roundtrip",
+        "vcftools-recode",
+    }
+    with (RESULTS / "observations.jsonl").open("rb") as stream:
+        release_rows = b"".join(
+            line
+            for line in stream
+            if json.loads(line)["operation"] in release_operations
+        )
+    assert hashlib.sha256(release_rows).hexdigest() == (
         "7a5d4d56b9be2d071a874ed600bbf08ce05271f29d53bfc0694e1976d27e358d"
     )
     assert env["tool_versions"] == {
         r["tool"]: r["tool_version"] for r in json_lines("observations.jsonl")
     }
+
+
+def test_reader_rows_cover_the_corpus():
+    manifest = json.loads((ROOT / "corpus/manifest.json").read_bytes())
+    expected = sorted(
+        (entry["path"], entry["defect_id"])
+        for entry in manifest["files"]
+        if entry["path"].endswith(".vcf")
+    )
+    assert len(expected) == 21
+    rows = json_lines("observations.jsonl")
+    for operation in ("scikit-allel-read", "vcfr-roundtrip"):
+        actual = [
+            (row["file"], row["defect_id"])
+            for row in rows
+            if row["operation"] == operation
+        ]
+        assert sorted(actual) == expected

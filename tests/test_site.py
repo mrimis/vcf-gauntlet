@@ -563,6 +563,15 @@ def test_observation_records_fact_matches_input_and_output(website):
                 assert [f.findtext("dt") for f in facts][-2:] == ["Warned", "Records"]
 
 
+def test_vcfr_roundtrip_records_on_vg020(website):
+    doc = page_at(website, "defects/VG020.html")
+    card = doc.find(".//article[@data-operation='vcfr-roundtrip']")
+    assert card is not None
+    assert (
+        card.findtext("dl/div[dt='Records']/dd") == "60 in the input, 59 in the output"
+    )
+
+
 def test_numbered_changes_match_each_source(website):
     base = (CORPUS / "base.vcf").read_bytes().splitlines(keepends=True)
     for entry in bundled_catalogue():

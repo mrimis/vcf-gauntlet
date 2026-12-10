@@ -33,12 +33,12 @@ VG015  Positions one too small on one contig
   Count: 1 (contigs)
   Seen in your file:
     chr3: 7 of 11 records differ from the reference at POS, and 11 of 11 match at POS plus one.
-  What 15 recorded commands did with the test file that has only this defect:
+  What 17 recorded commands did with the test file that has only this defect:
     Stopped with an error: 3 (bcftools-norm, ebi-assembly-checker, gatk-validate)
-    Finished, same as the file it was given: 8 (bcftools-norm-join, bcftools-sort, bcftools-view, cyvcf2-roundtrip, gatk-select, gatk-sortvcf, pysam-roundtrip, vcftools-recode)
+    Finished, same as the file it was given: 9 (bcftools-norm-join, bcftools-sort, bcftools-view, cyvcf2-roundtrip, gatk-select, gatk-sortvcf, pysam-roundtrip, vcfr-roundtrip, vcftools-recode)
     Finished, same as the clean file: 0
     Finished, other output: 1 (plink2-export)
-    Finished, no VCF written: 3 (ebi-vcf-validator, gatk-index, htslib-bgzip-tabix)
+    Finished, no VCF written: 4 (ebi-vcf-validator, gatk-index, htslib-bgzip-tabix, scikit-allel-read)
   Fix: The fixer leaves this defect alone. A repair would change positions.
   Repairs recorded for the test file: Add one to POS on chr3 (awk)
   More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html
@@ -64,7 +64,7 @@ NOT FOUND (19)
   VG019  Lower-case bases at one site
   VG020  No line feed after the last record
 
-Recorded with: bcftools 1.25, cyvcf2 0.35.0, The Genome Analysis Toolkit (GATK) v4.6.2.0, tabix (htslib) 1.25, PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026), pysam 0.24.1, vcf-assembly-checker version 0.10.2, vcf_validator version 0.10.2, VCFtools (0.1.17)
+Recorded with: bcftools 1.25, cyvcf2 0.35.0, The Genome Analysis Toolkit (GATK) v4.6.2.0, tabix (htslib) 1.25, PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026), pysam 0.24.1, scikit-allel 1.3.13, vcfR 1.16.0 (R version 4.5.3 (2026-03-11)), vcf-assembly-checker version 0.10.2, vcf_validator version 0.10.2, VCFtools (0.1.17)
 Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
 For a methods section: The VCF file was checked with vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The check found 1 of the 20 catalogued defects: VG015.
 Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems. The tool results describe the test files of the corpus, each with one defect. Your file may behave differently.

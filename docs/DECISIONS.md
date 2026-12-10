@@ -51,3 +51,15 @@ Until the tag v0.2.0 is published, every install line, clone line and pin in the
 ## 2026-12-10 · Tell a development copy from a release
 
 After release 0.2.0 the main branch keeps changing. Its package version is now 0.3.0.dev0, so that a report, a manifest or a results file from the main branch cannot be taken for release 0.2.0. The citation lines of the README, the guide, the About page and CITATION.cff name the latest release, because that is what Zenodo holds. A release text is frozen once its tag exists. The tests compare it with the README, the data and the site only while its release is being prepared.
+
+## 2026-12-10 · Give R an environment of its own
+
+R cannot be installed into the environment of the other tools. On 2026-12-10 the solver reported that bcftools 1.25 needs gsl 2.6 and pysam 0.24.1 needs libdeflate 1.25, and it found no build of r-base 4.3, 4.4 or 4.5 that fits, because each needs gsl 2.7, libdeflate 1.27 or icu 73. So vcfR is pinned in tools/environment-r.yml. An operation names that environment with the field env, and the harness puts the bin folder of the environment first on PATH for that operation alone. The hosted job records the package list of the second environment as results/conda-packages-r.txt.
+
+## 2026-12-10 · Read with scikit-allel and write no VCF
+
+scikit-allel reads a VCF into arrays. The operation calls read_vcf with all fields and writes three lines about what came back: the number of variants, the sample names and the names of the arrays. These lines are a report of the script and not messages of scikit-allel. The operation writes no VCF, so its output class is none. The function write_vcf of scikit-allel is not used, because its documentation calls it preliminary and says that it does not support sample data (https://scikit-allel.readthedocs.io/en/stable/io.html#allel.write_vcf).
+
+## 2026-12-10 · Narrow the cells of the phone-size picture
+
+With 17 operations the phone-size picture no longer fits cells of 15 units. The cell width is now the largest whole number from 15 down to 12 that fits, and the column labels shrink with it. The reviewer looked at the result at a width of 390 px.

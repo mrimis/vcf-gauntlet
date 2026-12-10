@@ -6,9 +6,9 @@ A Variant Call Format (VCF) file lists the genetic variants found in a group of 
 
 Try it in the browser, with nothing to install: [Check your VCF](https://mrimis.github.io/vcf-gauntlet/check.html). The file stays on your computer.
 
-[20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
+[20 defects](docs/CATALOGUE.md) · [11 tools](https://mrimis.github.io/vcf-gauntlet/) · [17 operations per file](docs/SUMMARY.md) · [357 observations](docs/RESULTS.md)
 
-![Results for 20 defects, 9 tools, 15 operations and 315 observations](docs/overview.svg)
+![Results for 20 defects, 11 tools, 17 operations and 357 observations](docs/overview.svg)
 
 ## Check your own VCF
 
