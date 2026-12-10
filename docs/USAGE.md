@@ -1,5 +1,75 @@
 # Use the corpus
 
+## Check your own VCF
+
+The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect.
+
+Until the next release the checker installs from the main branch. It needs Python 3.11 or newer and Git.
+
+```sh
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+vcf-gauntlet check my.vcf.gz
+vcf-gauntlet check my.vcf.gz --reference genome.fa
+```
+
+The file can be plain text or compressed with gzip or bgzip. The command reads it on your computer and sends nothing anywhere.
+
+Some checks compare the file with a reference genome. Give the FASTA that the file was made with. Its index, the .fai file, must stand beside it. Without a reference those checks are listed as not checked.
+
+Here is the report for the test file VG015 with the reference of the corpus.
+
+```text
+vcf-gauntlet check, version 0.1.0
+File: VG015-positions-zero-based.vcf (60 records, 3 samples)
+Reference: reference.fa
+
+RESULT: 1 of 20 known defects found.
+
+FOUND
+VG015  Positions one too small on one contig
+  VCF specification: valid
+  Count: 1 (contigs)
+  Seen in your file:
+    chr3: 7 of 11 records differ from the reference at POS, and 11 of 11 match at POS plus one.
+  What 15 recorded commands did with the test file that has only this defect:
+    Stopped with an error: 3 (bcftools-norm, ebi-assembly-checker, gatk-validate)
+    Finished, same as the file it was given: 8 (bcftools-norm-join, bcftools-sort, bcftools-view, cyvcf2-roundtrip, gatk-select, gatk-sortvcf, pysam-roundtrip, vcftools-recode)
+    Finished, same as the clean file: 0
+    Finished, other output: 1 (plink2-export)
+    Finished, no VCF written: 3 (ebi-vcf-validator, gatk-index, htslib-bgzip-tabix)
+  More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html
+
+NOT FOUND (19)
+  VG001  Contig names without the chr prefix
+  VG002  No ##contig lines in the header
+  VG003  Mitochondrial contig first
+  VG004  Two neighbouring records out of order
+  VG005  REF and ALT exchanged at one site
+  VG006  REF matches neither the reference nor ALT
+  VG007  Repeat indels at their rightmost position
+  VG008  Windows line endings
+  VG009  CHROM values without the chr prefix, header unchanged
+  VG010  Contig lengths that disagree with the reference
+  VG011  INFO key used but not declared
+  VG012  One contig split into two blocks
+  VG013  One record written twice
+  VG014  REF and ALT on the opposite strand at one site
+  VG016  Multi-allelic sites split, other alleles written as reference
+  VG017  Multi-allelic sites split, other alleles written as missing
+  VG018  Insertion with a redundant trailing base
+  VG019  Lower-case bases at one site
+  VG020  No line feed after the last record
+
+Recorded with: bcftools 1.25, cyvcf2 0.35.0, The Genome Analysis Toolkit (GATK) v4.6.2.0, tabix (htslib) 1.25, PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026), pysam 0.24.1, vcf-assembly-checker version 0.10.2, vcf_validator version 0.10.2, VCFtools (0.1.17)
+Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems. The tool results describe the test files of the corpus, each with one defect. Your file may behave differently.
+```
+
+A report has three lists. Found: the defect is in the file. Not found: the check ran and saw nothing. Not checked: the check could not run, and the report says why.
+
+The command ends with status 0 when it finds nothing, with 1 when it finds a defect and with 2 when it cannot check the file. Add --json report.json to get the same content in a form for programs.
+
+The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples.
+
 ## Get the corpus
 
 To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine.
@@ -251,6 +321,7 @@ Use a defect ID to connect a catalogue entry to its manifest item and observatio
 | `title` | Name of the defect as shown in the catalogue. |
 | `category` | Group of compatibility conditions to which the defect belongs. |
 | `summary` | Rule used to change the clean base. |
+| `check` | What the checker looks for in a VCF supplied by the reader. |
 | `spec_validity` | Whether the VCF on its own is valid, invalid or of unknown validity under VCF 4.2. |
 | `needs_reference` | Whether evaluating the condition requires the paired reference. |
 | `repairable` | Whether the clean base can be recovered exactly from the defect file and reference, recorded as yes, no or unknown. |

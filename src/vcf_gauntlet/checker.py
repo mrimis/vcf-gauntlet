@@ -1,0 +1,255 @@
+"""Look for catalogued defects in a single pass over a VCF or gzip stream."""
+
+import gzip
+import re
+import sqlite3
+import zlib
+from collections.abc import Generator
+from contextlib import ExitStack, closing
+from pathlib import Path
+
+from .checker_reference import ReferenceChecks
+from .checker_sites import SiteRecord, Sites
+from .checker_types import Finding, Scan, plain, twin
+from .compare import declaration_id_length
+
+_INTEGER = re.compile(rb"[+-]?[0-9]+")
+_UPPER_BASES = frozenset("ACGTN")
+
+
+def _number(value: bytes | None) -> int | None:
+    if value is None or not _INTEGER.fullmatch(value):
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        # Python can impose a digit limit on integer input.
+        return None
+
+
+def _keep_occurrence(counts: dict[str, int], key: str) -> None:
+    # Counts of the first five names supply all the evidence lines.
+    if key in counts or len(counts) < 5:
+        counts[key] = counts.get(key, 0) + 1
+
+
+def _allele_ends(
+    ref: str, alts: list[str], evidence: str, findings: dict[str, Finding]
+) -> None:
+    alleles = [ref.upper(), *(alt.upper() for alt in alts)]
+    if all(allele == alleles[0] for allele in alleles[1:]):
+        return
+    shortest = min(map(len, alleles))
+    removed = 0
+    while all(
+        allele[-1 - removed] == alleles[0][-1 - removed] for allele in alleles[1:]
+    ):
+        if removed + 1 == shortest:
+            findings["VG007"].add(evidence)
+            break
+        removed += 1
+    if removed:
+        findings["VG018"].add(evidence)
+
+
+def _check_alleles(
+    chrom: str, pos: int, ref: str, alt: str, number: int, findings: dict[str, Finding]
+) -> bool:
+    """Check case and end bases, and return whether every ALT is plain."""
+    if ref in _UPPER_BASES and alt in _UPPER_BASES:
+        # Two upper-case single bases cannot have any of the three allele defects.
+        return True
+    alts = alt.split(",")
+    plain_alts = [value for value in alts if plain(value)]
+    plain_ref = plain(ref)
+    evidence = f"Line {number}: {chrom}:{pos} {ref}>{alt}."
+    if plain_ref and pos > 1 and plain_alts:
+        _allele_ends(ref, plain_alts, evidence, findings)
+    if (plain_ref and not ref.isupper()) or any(
+        not value.isupper() for value in plain_alts
+    ):
+        findings["VG019"].add(evidence)
+    return len(plain_alts) == len(alts)
+
+
+class _Checker:
+    def __init__(
+        self, scan: Scan, reference: ReferenceChecks, db: sqlite3.Connection
+    ) -> None:
+        self.scan = scan
+        self.reference = reference
+        self.db = db
+        self.db.execute("CREATE TABLE seen (chrom TEXT PRIMARY KEY) WITHOUT ROWID")
+        self.sites = Sites(db, scan.findings)
+        self.header = False
+        self.early_rows = False
+        self.has_contigs = False
+        self.contigs: set[str] = set()
+        self.info: set[str] = set()
+        self.twin_counts: dict[str, int] = {}
+        self.unknown_keys: dict[str, int] = {}
+        self.last_chrom: str | None = None
+        self.last_pos = 0
+        self.lines = 0
+        self.crlf = 0
+        self.last_lf = False
+
+    def line(self, raw: bytes) -> None:
+        self.lines += 1
+        self.last_lf = raw.endswith(b"\n")
+        self.crlf += raw.endswith(b"\r\n")
+        data = raw.removesuffix(b"\n").removesuffix(b"\r")
+        if not self.header:
+            if data == b"#CHROM" or data.startswith(b"#CHROM\t"):
+                self.scan.samples = max(0, data.count(b"\t") - 8)
+                self.header = True
+                if self.early_rows:
+                    for number, early in self.db.execute(
+                        "SELECT line, data FROM early ORDER BY line"
+                    ):
+                        self._record_line(early, number, after_header=False)
+                    self.db.execute("DROP TABLE early")
+            elif data.startswith((b"##contig=<", b"##INFO=<")):
+                name, length = declaration_id_length(data)
+                key = name.decode(errors="replace") if name is not None else ""
+                if data.startswith(b"##contig=<"):
+                    self.has_contigs = True
+                    self.reference.contig(key, _number(length))
+                    if key:
+                        self.contigs.add(key)
+                elif key:
+                    self.info.add(key)
+            elif data and not data.startswith(b"#") and data.count(b"\t") >= 7:
+                # Keep early candidate records until their declarations are known.
+                if not self.early_rows:
+                    self.db.execute(
+                        "CREATE TABLE early (line INTEGER PRIMARY KEY, data BLOB)"
+                    )
+                    self.early_rows = True
+                self.db.execute("INSERT INTO early VALUES (?, ?)", (self.lines, data))
+            return
+        if data:
+            self._record_line(data, self.lines, after_header=True)
+
+    def _record_line(self, data: bytes, number: int, *, after_header: bool) -> None:
+        fields = data.split(b"\t", 9)
+        pos = (
+            _number(fields[1])
+            if len(fields) >= 8 and not data.startswith(b"#")
+            else None
+        )
+        if pos is None or pos < 0:
+            self.scan.unreadable_lines += int(after_header)
+            return
+        self.record(fields, pos, number)
+
+    def record(self, fields: list[bytes], pos: int, number: int) -> None:
+        self.scan.records += 1
+        findings = self.scan.findings
+        chrom, ref, alt = (fields[i].decode(errors="replace") for i in (0, 3, 4))
+        if chrom != self.last_chrom:
+            cursor = self.db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (chrom,))
+            if cursor.rowcount:
+                self.reference.first_contig(chrom)
+            else:
+                findings["VG012"].add(
+                    f"Line {number}: {chrom} appears again after records of {self.last_chrom}."
+                )
+        elif pos < self.last_pos:
+            findings["VG004"].add(
+                f"Line {number}: {chrom}:{pos} follows {chrom}:{self.last_pos}."
+            )
+        self.last_chrom, self.last_pos = chrom, pos
+        if self.contigs and chrom not in self.contigs and twin(chrom) in self.contigs:
+            findings["VG009"].count += 1
+            _keep_occurrence(self.twin_counts, chrom)
+
+        if fields[7] != b".":
+            # Each undeclared key contributes this record once, even if used twice.
+            keys = dict.fromkeys(
+                field.partition(b"=")[0] for field in fields[7].split(b";") if field
+            )
+            missing = False
+            for key in keys:
+                name = key.decode(errors="replace")
+                if name and name not in self.info:
+                    missing = True
+                    _keep_occurrence(self.unknown_keys, name)
+            findings["VG011"].count += missing
+
+        self.reference.record(chrom, pos, ref, alt, number)
+        candidate = None
+        if _check_alleles(chrom, pos, ref, alt, number, findings):
+            fmt = fields[8] if len(fields) > 8 else b""
+            samples = fields[9] if len(fields) > 9 else b""
+            candidate = SiteRecord(ref, alt, number, fmt, samples)
+        self.sites.visit(chrom, pos, candidate)
+
+    def finish(self) -> None:
+        if not self.header:
+            raise ValueError("The VCF has no #CHROM line.")
+        self.sites.finish()
+        self.reference.finish()
+        findings = self.scan.findings
+        if self.scan.records and not self.has_contigs:
+            findings["VG002"].add("The header has no ##contig line.")
+        if self.crlf:
+            findings["VG008"].add(
+                f"{self.crlf} of {self.lines} lines end with CR LF.", self.crlf
+            )
+        for name, count in self.twin_counts.items():
+            subject = "1 record names" if count == 1 else f"{count} records name"
+            findings["VG009"].evidence.append(
+                f"{subject} {name}. The header lists {twin(name)}."
+            )
+        for key, count in self.unknown_keys.items():
+            unit = "record" if count == 1 else "records"
+            findings["VG011"].evidence.append(
+                f"INFO key {key} is used in {count} {unit} and is not declared."
+            )
+        if not self.last_lf:
+            findings["VG020"].add("The last line does not end with a line feed.")
+
+
+def _vcf_lines(path: Path) -> Generator[bytes, None, None]:
+    try:
+        with ExitStack() as stack:
+            raw = stack.enter_context(path.open("rb"))
+            stream = (
+                stack.enter_context(gzip.GzipFile(fileobj=raw, mode="rb"))
+                if raw.peek(2)[:2] == b"\x1f\x8b"
+                else raw
+            )
+            # readline with a limit can span gzip members, while peek may stop at one.
+            prefix = stream.readline(4)
+            if prefix in (b"BCF\x01", b"BCF\x02", b"BCF\x04"):
+                raise ValueError("This input is BCF and the checker reads VCF files.")
+            if prefix:
+                yield prefix if prefix.endswith(b"\n") else prefix + stream.readline()
+            yield from stream
+    except (gzip.BadGzipFile, EOFError, zlib.error) as error:
+        raise ValueError("The gzip input could not be read.") from error
+    except OSError as error:
+        raise ValueError("The VCF file could not be read.") from error
+
+
+def scan(path: Path, reference: Path | None = None) -> Scan:
+    """Scan one file and return findings after the full input is readable."""
+    result = Scan()
+    try:
+        with (
+            closing(_vcf_lines(path)) as lines,
+            ReferenceChecks(reference, result.findings) as checks,
+            closing(sqlite3.connect("")) as db,
+        ):
+            # Temporary SQLite tables can spill to disk for contig runs and large sites.
+            db.execute("PRAGMA temp_store = FILE")
+            checker = _Checker(result, checks, db)
+            for line in lines:
+                checker.line(line)
+            checker.finish()
+    except sqlite3.Error as error:
+        raise ValueError(
+            "The temporary storage for this check could not be used."
+        ) from error
+    return result

@@ -4,10 +4,16 @@ from html import escape
 from pathlib import Path
 
 from . import CONCEPT_DOI, LATEST_RELEASE
+from .check_report import example_report
 
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
 
+CHECK_VCF_COMMANDS = (
+    f'python -m pip install "vcf-gauntlet @ git+{_REPO}@main"\n'
+    "vcf-gauntlet check my.vcf.gz\n"
+    "vcf-gauntlet check my.vcf.gz --reference genome.fa\n"
+)
 GET_CORPUS_COMMANDS = (
     f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
     "vcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n"
@@ -29,6 +35,7 @@ CATALOGUE_FIELDS = {
     "title": "Name of the defect as shown in the catalogue.",
     "category": "Group of compatibility conditions to which the defect belongs.",
     "summary": "Rule used to change the clean base.",
+    "check": "What the checker looks for in a VCF supplied by the reader.",
     "spec_validity": "Whether the VCF on its own is valid, invalid or of unknown validity under VCF 4.2.",
     "needs_reference": "Whether evaluating the condition requires the paired reference.",
     "repairable": "Whether the clean base can be recovered exactly from the defect file and reference, recorded as yes, no or unknown.",
@@ -77,11 +84,12 @@ class _Guide:
         ]
         self.in_section = False
 
-    def section(self, title: str) -> None:
+    def section(self, title: str, *, anchor: str | None = None) -> None:
         if self.html:
             if self.in_section:
                 self.blocks.append("</section>")
-            self.blocks.append(f"<section><h2>{escape(title)}</h2>")
+            attr = f' id="{escape(anchor)}"' if anchor else ""
+            self.blocks.append(f"<section{attr}><h2>{escape(title)}</h2>")
             self.in_section = True
         else:
             self.blocks.append(f"## {title}")
@@ -132,7 +140,7 @@ class _Guide:
         return "\n\n".join(self.blocks) + "\n"
 
 
-def _render(html: bool) -> str:
+def _render(html: bool, report: str) -> str:
     guide = _Guide(html)
     examples = Path(__file__).with_name("_examples")
     if not examples.is_dir():
@@ -143,6 +151,34 @@ def _render(html: bool) -> str:
 
     def inline(value: str) -> str:
         return f"<code>{escape(value)}</code>" if html else f"`{value}`"
+
+    guide.section("Check your own VCF", anchor="check-your-own-vcf")
+    guide.paragraph(
+        "The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect."
+    )
+    guide.paragraph(
+        "Until the next release the checker installs from the main branch. It needs Python 3.11 or newer and Git."
+    )
+    guide.listing(CHECK_VCF_COMMANDS, "sh")
+    guide.paragraph(
+        "The file can be plain text or compressed with gzip or bgzip. The command reads it on your computer and sends nothing anywhere."
+    )
+    guide.paragraph(
+        "Some checks compare the file with a reference genome. Give the FASTA that the file was made with. Its index, the .fai file, must stand beside it. Without a reference those checks are listed as not checked."
+    )
+    guide.paragraph(
+        "Here is the report for the test file VG015 with the reference of the corpus."
+    )
+    guide.listing(report, "text")
+    guide.paragraph(
+        "A report has three lists. Found: the defect is in the file. Not found: the check ran and saw nothing. Not checked: the check could not run, and the report says why."
+    )
+    guide.paragraph(
+        "The command ends with status 0 when it finds nothing, with 1 when it finds a defect and with 2 when it cannot check the file. Add --json report.json to get the same content in a form for programs."
+    )
+    guide.paragraph(
+        "The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples."
+    )
 
     guide.section("Get the corpus")
     guide.paragraph(
@@ -261,12 +297,14 @@ def _render(html: bool) -> str:
     return guide.finish()
 
 
-def render_usage_html() -> str:
+def render_usage_html(report: str | None = None) -> str:
     """Return the body of the offline adoption page."""
-    return _render(html=True)
+    return _render(html=True, report=example_report() if report is None else report)
 
 
 def write_usage(out: Path) -> None:
     """Write the Markdown adoption guide to the requested path."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(_render(html=False), encoding="utf-8", newline="\n")
+    out.write_text(
+        _render(html=False, report=example_report()), encoding="utf-8", newline="\n"
+    )

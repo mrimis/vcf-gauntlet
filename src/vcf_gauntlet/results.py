@@ -43,6 +43,13 @@ GROUP_TITLES = {
     "none": "Exit zero without VCF output",
 }
 GROUP_LABELS = tuple(GROUP_TITLES.values())
+GROUP_COUNT_LABELS = (
+    "Stopped with an error",
+    "Finished, same as the file it was given",
+    "Finished, same as the clean file",
+    "Finished, other output",
+    "Finished, no VCF written",
+)
 GROUP_DESCRIPTION = (
     "Each row counts operations on one defect file. Non-zero exit includes nonzero exits, "
     "signals and timeouts. Other output includes as clean run, input variants, clean variants and differs."

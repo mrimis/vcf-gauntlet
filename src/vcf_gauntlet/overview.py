@@ -62,43 +62,68 @@ def _wide_columns(
         raise ValueError("Too many operations to fit legible cells in the overview")
 
     columns: dict[str, tuple[int, int]] = {}
-    labels = []
-    # Each occupied tier tracks the right edge of its last tool label.
-    right_edges: list[int] = []
+    groups_at = {}
     for tool, ops in groups.items():
         start = len(columns)
-        left = grid_left + start * grid_width // count
         for offset, op in enumerate(ops, start):
             columns[op] = (
                 grid_left + offset * grid_width // count,
                 grid_left + (offset + 1) * grid_width // count,
             )
-        right = columns[ops[-1]][1]
-        half = len(tool) * 4  # 12-unit monospace, with room between adjacent labels.
-        if half * 2 > grid_width:
-            raise ValueError(f"Tool label is too wide for the overview: {tool}")
-        center = min(
-            max((left + right) // 2, grid_left + half),
-            _WIDE_WIDTH - _WIDE_MARGIN - half,
-        )
-        tier = next(
-            (i for i, edge in enumerate(right_edges) if edge + 6 <= center - half),
-            len(right_edges),
-        )
-        if tier == len(right_edges):
-            right_edges.append(0)
-        right_edges[tier] = center + half
-        labels.append((tool, left, right, center, tier))
+        left, right = columns[ops[0]][0], columns[ops[-1]][1]
+        groups_at[tool] = (left, right, (left + right) // 2)
 
-    bracket = 116 + 21 * (len(right_edges) - 1)
-    for tool, left, right, center, tier in labels:
-        y = bracket - 11 - tier * 21
+    # Build tiers from the brackets upwards. Each label leaves a clear vertical
+    # lane for the stems of the groups that still need a higher tier.
+    positions: dict[str, tuple[int, int]] = {}
+    waiting = list(groups_at)
+    tier = 0
+    while waiting:
+        remaining = []
+        stems = [groups_at[tool][2] for tool in waiting]
+        left_edge = _WIDE_MARGIN
+        for i, tool in enumerate(waiting):
+            half = 4 * len(tool)
+            stem = stems[i]
+            left_limit = max(left_edge, stems[i - 1] + 4 if i else _WIDE_MARGIN)
+            right_limit = (
+                stems[i + 1] - 4 if i + 1 < len(stems) else _WIDE_WIDTH - _WIDE_MARGIN
+            )
+            # Keep our stem underneath its label, and six units between labels.
+            low = max(left_limit + half, stem - half)
+            high = min(right_limit - half, stem + half)
+            if low > high:
+                remaining.append(tool)
+            else:
+                center = min(max(stem, low), high)
+                positions[tool] = (center, tier)
+                left_edge = center + half + 6
+        if len(remaining) == len(waiting):
+            raise ValueError(
+                "Tool labels and connectors do not fit in the wide overview"
+            )
+        waiting = remaining
+        tier += 1
+
+    bracket = 116 + 21 * (tier - 1)
+    for tool, (left, right, stem) in groups_at.items():
+        center, level = positions[tool]
+        y = bracket - 11 - level * 21
         group = SubElement(header, "g", {"data-tool-label": tool})
-        _text(group, center, y, tool, text_anchor="middle", font_weight="bold")
+        _text(
+            group,
+            center,
+            y,
+            tool,
+            text_anchor="middle",
+            font_weight="bold",
+            textLength=f"{7.25 * len(tool):g}",
+            lengthAdjust="spacingAndGlyphs",
+        )
         SubElement(
             group,
             "path",
-            d=f"M{left + 2} {bracket + 3}v-3H{right - 2}v3 M{center} {y + 4}V{bracket}",
+            d=f"M{left + 2} {bracket + 3}v-3H{right - 2}v3 M{stem} {y + 4}V{bracket}",
             fill="none",
             stroke=rule,
         )

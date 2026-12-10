@@ -3,6 +3,7 @@ slug = "crlf-line-endings"
 title = "Windows line endings"
 category = "encoding"
 summary = "Every line ends with a carriage return and a line feed instead of a line feed alone. Nothing else changes."
+check = "A line ends with a carriage return and a line feed."
 spec_validity = "unknown"
 spec_note = "The VCF 4.2 text does not mention line endings."
 needs_reference = false

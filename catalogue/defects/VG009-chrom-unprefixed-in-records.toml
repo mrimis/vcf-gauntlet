@@ -3,6 +3,7 @@ slug = "chrom-unprefixed-in-records"
 title = "CHROM values without the chr prefix, header unchanged"
 category = "contig-naming"
 summary = "The CHROM column is renamed in every record: chr1 to 1, chr2 to 2, chr3 to 3, chrX to X and chrM to MT. The ##contig lines keep the chr names, so the records use contigs that the header does not list."
+check = "A record names a contig that the ##contig lines do not list, and they list the same contig with or without the chr prefix."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.2.7 does not require a contig line for every CHROM value."
 needs_reference = false

@@ -3,6 +3,7 @@ slug = "alleles-lowercase"
 title = "Lower-case bases at one site"
 category = "representation"
 summary = "At the first biallelic SNV on chr1, REF and ALT are written in lower case."
+check = "REF, or an ALT allele made of bases, holds a lower-case letter."
 spec_validity = "valid"
 spec_note = "VCF 4.2 section 1.4.1 says REF and ALT bases are case insensitive."
 needs_reference = false

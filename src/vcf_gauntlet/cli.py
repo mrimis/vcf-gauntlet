@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from . import __version__
 from .base import build_base, build_psam
 from .catalogue import bundled_catalogue, render_catalogue
+from .check_report import check_file, render_report, write_json
 from .defects import INJECTORS
 from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
@@ -147,6 +148,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser(
+        "check", help="check a VCF for the catalogue's known defects"
+    )
+    check.add_argument("file", type=Path, metavar="FILE")
+    check.add_argument(
+        "--reference",
+        type=Path,
+        metavar="FASTA",
+        help="plain FASTA with a matching .fai index",
+    )
+    check.add_argument(
+        "--json", type=Path, metavar="OUT", help="also write the report as JSON"
+    )
     build = commands.add_parser("build", help="generate a corpus directory")
     build.add_argument("--out", required=True, type=Path, metavar="DIR")
     build.add_argument("--seed", default=DEFAULT_SEED)
@@ -194,6 +208,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     site.add_argument("--out", required=True, type=Path, metavar="DIR")
     args = parser.parse_args(argv)
+    if args.command == "check":
+        try:
+            checked = check_file(args.file, args.reference)
+            if args.json is not None:
+                inputs = [args.file]
+                if args.reference is not None:
+                    inputs.extend((args.reference, Path(str(args.reference) + ".fai")))
+                write_json(checked, args.json, inputs)
+            sys.stdout.write(render_report(checked))
+            return int(checked["found"] > 0)
+        except (ValueError, OSError, EOFError) as error:
+            message = " ".join(str(error).splitlines()).rstrip(".")
+            print(f"vcf-gauntlet: {message}.", file=sys.stderr)
+            return 2
     try:
         if args.command == "build":
             count = build_corpus(args.out, args.seed)

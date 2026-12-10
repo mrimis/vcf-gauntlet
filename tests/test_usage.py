@@ -1,5 +1,6 @@
 import json
 import re
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ EXAMPLES = (
     "github-actions.yml",
 )
 SECTIONS = [
+    "Check your own VCF",
     "Get the corpus",
     "Check what you got",
     "Test your tool with pytest",
@@ -47,8 +49,18 @@ def test_usage_sections_sources_and_release_tag(guide):
         assert source in md_blocks, name
         assert source in html_blocks, name
     release_tag = re.compile(r"\bv\d+\.\d+\.\d+(?:[-+][\w.-]+)?")
-    for text in (markdown, (site / "use.html").read_text(encoding="utf-8")):
-        assert set(release_tag.findall(text)) == {LATEST_RELEASE}
+    # Third-party version strings are part of the unedited checker report.
+    report = (
+        page.find(".//section[h2='Check your own VCF']").findall("pre/code")[1].text
+    )
+    for text, shown_report in (
+        (markdown, report),
+        ((site / "use.html").read_text(encoding="utf-8"), escape(report)),
+    ):
+        assert shown_report in text
+        assert set(release_tag.findall(text.replace(shown_report, ""))) == {
+            LATEST_RELEASE
+        }
         assert f"select version {LATEST_RELEASE}." in text
     section = page.find(".//section[h2='Read the published observations']")
     assert section.find(".//a[@href='messages.html']").text == "message index"

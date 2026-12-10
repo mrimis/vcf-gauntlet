@@ -126,6 +126,7 @@ def test_published_data_matches_source_results_toml_and_manifest(website):
         "title",
         "category",
         "summary",
+        "check",
         "spec_validity",
         "needs_reference",
         "repairable",
@@ -277,8 +278,8 @@ def test_offline_links_navigation_and_resources(website):
         assert head.find("meta[@property='og:type']").get("content")
         if path.name == "index.html":
             assert description == (
-                "Small VCF test files with one known defect each, and a record of "
-                "what widely used tools did with them."
+                "Small VCF test files with one known defect each, a record of what widely used "
+                "tools did with them, and a checker for your own VCF."
             )
         elif path.parent.name == "defects":
             assert description == next(
@@ -579,6 +580,7 @@ def test_project_links_and_build_credit(website):
     index = page_at(website, "index.html")
     intro = index.find(".//div[@class='intro']")
     assert [(a.text, a.get("href")) for a in intro.iter("a")] == [
+        ("Check your own VCF", "#check"),
         ("Skip to the results", "#defects"),
         ("Words used on this site", "#words"),
         ("Source on GitHub", "https://github.com/mrimis/vcf-gauntlet"),
