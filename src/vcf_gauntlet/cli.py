@@ -183,6 +183,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     observe_command.add_argument(
         "--operations", required=True, type=Path, metavar="FILE"
     )
+    observe_command.add_argument("--repairs", type=Path, metavar="FILE")
     observe_command.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--out", required=True, type=Path, metavar="DIR")
     observe_command.add_argument("--check", type=Path, metavar="DIR")
@@ -255,6 +256,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.check,
                 args.timeout,
                 require_clean_exit0=args.require_clean_exit0,
+                repairs_file=args.repairs,
             )
             print(f"Wrote observations to {args.out}")
         elif args.command == "usage":
