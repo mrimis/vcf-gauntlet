@@ -4,7 +4,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, LATEST_RELEASE
+from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, LATEST_RELEASE, __version__
 from .catalogue import bundled_catalogue
 from .check_report import example_report
 from .fixer import example_fix_report
@@ -409,13 +409,12 @@ def _render(
     )
     title = f"<cite>{escape(CITATION_TITLE)}</cite>" if html else f"*{CITATION_TITLE}*"
     author = escape(CITATION_AUTHOR) if html else CITATION_AUTHOR
-    version_url = "https://doi.org/10.5281/zenodo.25027972"
     concept_url = f"https://doi.org/{CONCEPT_DOI}"
-    version = guide.link(version_url, version_url) if html else version_url
     concept = guide.link(concept_url, concept_url) if html else concept_url
     guide.paragraph(
-        f"{author}. {title}. Dataset, version {LATEST_RELEASE.removeprefix('v')}. Zenodo. {version}. "
-        f"Each release has its own DOI, and {concept} always resolves to the latest release. "
+        f"{author}. {title}. Dataset, version {__version__}. Zenodo. {concept}. "
+        "This DOI stands for all releases and always resolves to the latest one. "
+        "Each release also has a DOI of its own, listed on that page. "
         f"{guide.link('Repository', _REPO)} · {guide.link('Citation metadata', _REPO + '/blob/main/CITATION.cff')}"
     )
     return guide.finish()

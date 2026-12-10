@@ -3,7 +3,7 @@
   <desc id="overview-wide-desc">Rows show the clean VCF and each defect. Columns show operations grouped by tool. Each cell displays a letter for the observed outcome, explained in the legend.</desc>
   <rect width="1280" fill="#ffffff" height="959" />
   <text x="24" y="42" font-size="30" font-weight="bold">vcf-gauntlet</text>
-  <text x="24" y="70" font-size="16">Version 0.1.0   ·   20 defects · 9 tools · 15 operations · 315 observations</text>
+  <text x="24" y="70" font-size="16">Version 0.2.0   ·   20 defects · 9 tools · 15 operations · 315 observations</text>
   <text x="1256" y="42" font-size="15" fill="#455b57" text-anchor="end">https://mrimis.github.io/vcf-gauntlet/</text>
   <rect x="24" y="83" width="1232" height="1" fill="#b7c7bf" />
   <g font-family="ui-monospace, &quot;SFMono-Regular&quot;, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12">
@@ -69,63 +69,63 @@
       <text x="90" y="364">Clean base</text>
       <rect x="24" y="372" width="529" height="1" fill="#b7c7bf" />
       <g data-file="base.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="347" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="347" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="347" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="347" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="347" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="347" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="347" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="347" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="347" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="347" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="347" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="347" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="base.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="347" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="347" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="347" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="347" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="347" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="347" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="base.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="347" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="347" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="base.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="347" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="347" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="base.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="347" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="347" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="base.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="347" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="347" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="base.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="347" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="347" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="base.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="347" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="347" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="364" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -135,63 +135,63 @@
       <text x="90" y="390">Contig names without the chr prefix</text>
       <rect x="24" y="398" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="373" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="373" width="44" height="24" fill="#edab9f" />
         <text x="581" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="373" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="373" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="373" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="373" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="373" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="373" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="373" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="373" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="373" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="373" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="gatk-select" data-group="nonzero">
-        <rect x="838" y="373" width="44" height="24" fill="#f6cbc5" />
+        <rect x="838" y="373" width="44" height="24" fill="#edab9f" />
         <text x="860" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="gatk-sortvcf" data-group="nonzero">
-        <rect x="884" y="373" width="45" height="24" fill="#f6cbc5" />
+        <rect x="884" y="373" width="45" height="24" fill="#edab9f" />
         <text x="906" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="373" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="373" width="44" height="24" fill="#edab9f" />
         <text x="953" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="373" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="373" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="373" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="373" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="373" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="373" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="ebi-assembly-checker" data-group="nonzero">
-        <rect x="1117" y="373" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1117" y="373" width="44" height="24" fill="#edab9f" />
         <text x="1139" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="373" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="373" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG001-contig-names-unprefixed.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="373" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="373" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="390" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -201,63 +201,63 @@
       <text x="90" y="416">No ##contig lines in the header</text>
       <rect x="24" y="424" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="399" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="399" width="44" height="24" fill="#edab9f" />
         <text x="581" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="bcftools-norm-join" data-group="nonzero">
-        <rect x="605" y="399" width="45" height="24" fill="#f6cbc5" />
+        <rect x="605" y="399" width="45" height="24" fill="#edab9f" />
         <text x="627" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="bcftools-sort" data-group="nonzero">
-        <rect x="652" y="399" width="44" height="24" fill="#f6cbc5" />
+        <rect x="652" y="399" width="44" height="24" fill="#edab9f" />
         <text x="674" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="399" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="399" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="399" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="399" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="399" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="399" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="gatk-select" data-group="base">
-        <rect x="838" y="399" width="44" height="24" fill="#c7e0f3" />
+        <rect x="838" y="399" width="44" height="24" fill="#96bdfd" />
         <text x="860" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="gatk-sortvcf" data-group="base">
-        <rect x="884" y="399" width="45" height="24" fill="#c7e0f3" />
+        <rect x="884" y="399" width="45" height="24" fill="#96bdfd" />
         <text x="906" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="399" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="399" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="399" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="399" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="399" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="399" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="pysam-roundtrip" data-group="nonzero">
-        <rect x="1070" y="399" width="45" height="24" fill="#f6cbc5" />
+        <rect x="1070" y="399" width="45" height="24" fill="#edab9f" />
         <text x="1092" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="399" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="399" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="399" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="399" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG002-contig-lines-missing.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="399" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="399" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="416" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -267,63 +267,63 @@
       <text x="90" y="442">Mitochondrial contig first</text>
       <rect x="24" y="450" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="425" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="425" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="425" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="425" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="425" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="425" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="425" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="425" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="425" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="425" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="425" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="425" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="gatk-select" data-group="other">
-        <rect x="838" y="425" width="44" height="24" fill="#f5d8b8" />
+        <rect x="838" y="425" width="44" height="24" fill="#ffd097" />
         <text x="860" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="gatk-sortvcf" data-group="nonzero">
-        <rect x="884" y="425" width="45" height="24" fill="#f6cbc5" />
+        <rect x="884" y="425" width="45" height="24" fill="#edab9f" />
         <text x="906" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="425" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="425" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="425" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="425" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="425" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="425" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="425" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="425" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="425" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="425" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="425" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="425" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG003-contig-order-mito-first.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="425" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="425" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="442" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -333,63 +333,63 @@
       <text x="90" y="468">Two neighbouring records out of order</text>
       <rect x="24" y="476" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="bcftools-norm" data-group="base">
-        <rect x="559" y="451" width="44" height="24" fill="#c7e0f3" />
+        <rect x="559" y="451" width="44" height="24" fill="#96bdfd" />
         <text x="581" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="bcftools-norm-join" data-group="base">
-        <rect x="605" y="451" width="45" height="24" fill="#c7e0f3" />
+        <rect x="605" y="451" width="45" height="24" fill="#96bdfd" />
         <text x="627" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="bcftools-sort" data-group="base">
-        <rect x="652" y="451" width="44" height="24" fill="#c7e0f3" />
+        <rect x="652" y="451" width="44" height="24" fill="#96bdfd" />
         <text x="674" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="451" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="451" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="451" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="451" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="gatk-index" data-group="nonzero">
-        <rect x="791" y="451" width="45" height="24" fill="#f6cbc5" />
+        <rect x="791" y="451" width="45" height="24" fill="#edab9f" />
         <text x="813" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="gatk-select" data-group="base">
-        <rect x="838" y="451" width="44" height="24" fill="#c7e0f3" />
+        <rect x="838" y="451" width="44" height="24" fill="#96bdfd" />
         <text x="860" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="gatk-sortvcf" data-group="base">
-        <rect x="884" y="451" width="45" height="24" fill="#c7e0f3" />
+        <rect x="884" y="451" width="45" height="24" fill="#96bdfd" />
         <text x="906" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="451" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="451" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="htslib-bgzip-tabix" data-group="nonzero">
-        <rect x="977" y="451" width="45" height="24" fill="#f6cbc5" />
+        <rect x="977" y="451" width="45" height="24" fill="#edab9f" />
         <text x="999" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="451" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="451" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="451" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="451" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="451" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="451" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="ebi-vcf-validator" data-group="nonzero">
-        <rect x="1163" y="451" width="45" height="24" fill="#f6cbc5" />
+        <rect x="1163" y="451" width="45" height="24" fill="#edab9f" />
         <text x="1185" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG004-positions-unsorted.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="451" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="451" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="468" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -399,63 +399,63 @@
       <text x="90" y="494">REF and ALT exchanged at one site</text>
       <rect x="24" y="502" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="477" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="477" width="44" height="24" fill="#edab9f" />
         <text x="581" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="477" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="477" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="477" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="477" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="477" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="477" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="477" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="477" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="477" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="477" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="477" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="477" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="477" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="477" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="477" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="477" width="44" height="24" fill="#edab9f" />
         <text x="953" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="477" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="477" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="477" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="477" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="477" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="477" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="ebi-assembly-checker" data-group="nonzero">
-        <rect x="1117" y="477" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1117" y="477" width="44" height="24" fill="#edab9f" />
         <text x="1139" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="477" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="477" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG005-ref-alt-swapped.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="477" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="477" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="494" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -465,63 +465,63 @@
       <text x="90" y="520">REF matches neither the reference nor ALT</text>
       <rect x="24" y="528" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="503" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="503" width="44" height="24" fill="#edab9f" />
         <text x="581" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="503" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="503" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="503" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="503" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="503" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="503" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="503" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="503" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="503" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="503" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="503" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="503" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="503" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="503" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="503" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="503" width="44" height="24" fill="#edab9f" />
         <text x="953" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="503" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="503" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="503" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="503" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="503" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="503" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="ebi-assembly-checker" data-group="nonzero">
-        <rect x="1117" y="503" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1117" y="503" width="44" height="24" fill="#edab9f" />
         <text x="1139" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="503" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="503" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG006-ref-mismatch.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="503" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="503" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="520" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -531,63 +531,63 @@
       <text x="90" y="546">Repeat indels at their rightmost position</text>
       <rect x="24" y="554" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="bcftools-norm" data-group="base">
-        <rect x="559" y="529" width="44" height="24" fill="#c7e0f3" />
+        <rect x="559" y="529" width="44" height="24" fill="#96bdfd" />
         <text x="581" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="529" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="529" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="529" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="529" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="529" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="529" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="529" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="529" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="529" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="529" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="529" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="529" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="529" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="529" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="529" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="529" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="529" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="529" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="529" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="529" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="529" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="529" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="529" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="529" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="529" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="529" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG007-indels-right-aligned.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="529" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="529" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="546" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -597,63 +597,63 @@
       <text x="90" y="572">Windows line endings</text>
       <rect x="24" y="580" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="bcftools-norm" data-group="base">
-        <rect x="559" y="555" width="44" height="24" fill="#c7e0f3" />
+        <rect x="559" y="555" width="44" height="24" fill="#96bdfd" />
         <text x="581" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="bcftools-norm-join" data-group="base">
-        <rect x="605" y="555" width="45" height="24" fill="#c7e0f3" />
+        <rect x="605" y="555" width="45" height="24" fill="#96bdfd" />
         <text x="627" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="bcftools-sort" data-group="base">
-        <rect x="652" y="555" width="44" height="24" fill="#c7e0f3" />
+        <rect x="652" y="555" width="44" height="24" fill="#96bdfd" />
         <text x="674" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="bcftools-view" data-group="base">
-        <rect x="698" y="555" width="45" height="24" fill="#c7e0f3" />
+        <rect x="698" y="555" width="45" height="24" fill="#96bdfd" />
         <text x="720" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="cyvcf2-roundtrip" data-group="base">
-        <rect x="745" y="555" width="44" height="24" fill="#c7e0f3" />
+        <rect x="745" y="555" width="44" height="24" fill="#96bdfd" />
         <text x="767" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="555" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="555" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="gatk-select" data-group="base">
-        <rect x="838" y="555" width="44" height="24" fill="#c7e0f3" />
+        <rect x="838" y="555" width="44" height="24" fill="#96bdfd" />
         <text x="860" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="gatk-sortvcf" data-group="base">
-        <rect x="884" y="555" width="45" height="24" fill="#c7e0f3" />
+        <rect x="884" y="555" width="45" height="24" fill="#96bdfd" />
         <text x="906" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="555" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="555" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="555" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="555" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="555" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="555" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="pysam-roundtrip" data-group="base">
-        <rect x="1070" y="555" width="45" height="24" fill="#c7e0f3" />
+        <rect x="1070" y="555" width="45" height="24" fill="#96bdfd" />
         <text x="1092" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="555" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="555" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="555" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="555" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG008-crlf-line-endings.vcf" data-operation="vcftools-recode" data-group="base">
-        <rect x="1210" y="555" width="45" height="24" fill="#c7e0f3" />
+        <rect x="1210" y="555" width="45" height="24" fill="#96bdfd" />
         <text x="1232" y="572" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
     </g>
@@ -663,63 +663,63 @@
       <text x="90" y="598">CHROM values without the chr prefix, header unchanged</text>
       <rect x="24" y="606" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="581" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="581" width="44" height="24" fill="#edab9f" />
         <text x="581" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="bcftools-norm-join" data-group="nonzero">
-        <rect x="605" y="581" width="45" height="24" fill="#f6cbc5" />
+        <rect x="605" y="581" width="45" height="24" fill="#edab9f" />
         <text x="627" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="bcftools-sort" data-group="nonzero">
-        <rect x="652" y="581" width="44" height="24" fill="#f6cbc5" />
+        <rect x="652" y="581" width="44" height="24" fill="#edab9f" />
         <text x="674" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="581" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="581" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="581" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="581" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="581" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="581" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="581" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="581" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="gatk-sortvcf" data-group="nonzero">
-        <rect x="884" y="581" width="45" height="24" fill="#f6cbc5" />
+        <rect x="884" y="581" width="45" height="24" fill="#edab9f" />
         <text x="906" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="581" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="581" width="44" height="24" fill="#edab9f" />
         <text x="953" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="581" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="581" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="581" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="581" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="pysam-roundtrip" data-group="nonzero">
-        <rect x="1070" y="581" width="45" height="24" fill="#f6cbc5" />
+        <rect x="1070" y="581" width="45" height="24" fill="#edab9f" />
         <text x="1092" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="ebi-assembly-checker" data-group="nonzero">
-        <rect x="1117" y="581" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1117" y="581" width="44" height="24" fill="#edab9f" />
         <text x="1139" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="581" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="581" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG009-chrom-unprefixed-in-records.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="581" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="581" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="598" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -729,63 +729,63 @@
       <text x="90" y="624">Contig lengths that disagree with the reference</text>
       <rect x="24" y="632" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="607" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="607" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="607" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="607" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="607" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="607" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="607" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="607" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="607" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="607" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="607" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="607" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="gatk-select" data-group="nonzero">
-        <rect x="838" y="607" width="44" height="24" fill="#f6cbc5" />
+        <rect x="838" y="607" width="44" height="24" fill="#edab9f" />
         <text x="860" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="gatk-sortvcf" data-group="nonzero">
-        <rect x="884" y="607" width="45" height="24" fill="#f6cbc5" />
+        <rect x="884" y="607" width="45" height="24" fill="#edab9f" />
         <text x="906" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="607" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="607" width="44" height="24" fill="#edab9f" />
         <text x="953" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="607" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="607" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="607" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="607" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="607" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="607" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="607" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="607" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="607" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="607" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG010-contig-lengths-mismatch.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="607" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="607" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="624" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -795,63 +795,63 @@
       <text x="90" y="650">INFO key used but not declared</text>
       <rect x="24" y="658" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="633" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="633" width="44" height="24" fill="#edab9f" />
         <text x="581" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="bcftools-norm-join" data-group="nonzero">
-        <rect x="605" y="633" width="45" height="24" fill="#f6cbc5" />
+        <rect x="605" y="633" width="45" height="24" fill="#edab9f" />
         <text x="627" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="bcftools-sort" data-group="nonzero">
-        <rect x="652" y="633" width="44" height="24" fill="#f6cbc5" />
+        <rect x="652" y="633" width="44" height="24" fill="#edab9f" />
         <text x="674" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="633" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="633" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="cyvcf2-roundtrip" data-group="nonzero">
-        <rect x="745" y="633" width="44" height="24" fill="#f6cbc5" />
+        <rect x="745" y="633" width="44" height="24" fill="#edab9f" />
         <text x="767" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="633" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="633" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="633" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="633" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="gatk-sortvcf" data-group="nonzero">
-        <rect x="884" y="633" width="45" height="24" fill="#f6cbc5" />
+        <rect x="884" y="633" width="45" height="24" fill="#edab9f" />
         <text x="906" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="633" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="633" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="633" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="633" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="633" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="633" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="pysam-roundtrip" data-group="nonzero">
-        <rect x="1070" y="633" width="45" height="24" fill="#f6cbc5" />
+        <rect x="1070" y="633" width="45" height="24" fill="#edab9f" />
         <text x="1092" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="633" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="633" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="633" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="633" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG011-info-undeclared.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="633" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="633" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="650" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -861,63 +861,63 @@
       <text x="90" y="676">One contig split into two blocks</text>
       <rect x="24" y="684" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="659" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="659" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="659" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="659" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="bcftools-sort" data-group="base">
-        <rect x="652" y="659" width="44" height="24" fill="#c7e0f3" />
+        <rect x="652" y="659" width="44" height="24" fill="#96bdfd" />
         <text x="674" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="659" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="659" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="659" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="659" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="gatk-index" data-group="nonzero">
-        <rect x="791" y="659" width="45" height="24" fill="#f6cbc5" />
+        <rect x="791" y="659" width="45" height="24" fill="#edab9f" />
         <text x="813" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="659" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="659" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="gatk-sortvcf" data-group="base">
-        <rect x="884" y="659" width="45" height="24" fill="#c7e0f3" />
+        <rect x="884" y="659" width="45" height="24" fill="#96bdfd" />
         <text x="906" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="659" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="659" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="htslib-bgzip-tabix" data-group="nonzero">
-        <rect x="977" y="659" width="45" height="24" fill="#f6cbc5" />
+        <rect x="977" y="659" width="45" height="24" fill="#edab9f" />
         <text x="999" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="plink2-export" data-group="nonzero">
-        <rect x="1024" y="659" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1024" y="659" width="44" height="24" fill="#edab9f" />
         <text x="1046" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="659" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="659" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="659" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="659" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="ebi-vcf-validator" data-group="nonzero">
-        <rect x="1163" y="659" width="45" height="24" fill="#f6cbc5" />
+        <rect x="1163" y="659" width="45" height="24" fill="#edab9f" />
         <text x="1185" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG012-contig-blocks-interleaved.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="659" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="659" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="676" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -927,63 +927,63 @@
       <text x="90" y="702">One record written twice</text>
       <rect x="24" y="710" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="685" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="685" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="bcftools-norm-join" data-group="other">
-        <rect x="605" y="685" width="45" height="24" fill="#f5d8b8" />
+        <rect x="605" y="685" width="45" height="24" fill="#ffd097" />
         <text x="627" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="685" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="685" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="685" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="685" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="685" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="685" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="685" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="685" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="685" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="685" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="685" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="685" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="685" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="685" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="685" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="685" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="685" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="685" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="685" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="685" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="685" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="685" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="ebi-vcf-validator" data-group="nonzero">
-        <rect x="1163" y="685" width="45" height="24" fill="#f6cbc5" />
+        <rect x="1163" y="685" width="45" height="24" fill="#edab9f" />
         <text x="1185" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG013-duplicate-record.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="685" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="685" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="702" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -993,63 +993,63 @@
       <text x="90" y="728">REF and ALT on the opposite strand at one site</text>
       <rect x="24" y="736" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="711" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="711" width="44" height="24" fill="#edab9f" />
         <text x="581" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="711" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="711" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="711" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="711" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="711" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="711" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="711" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="711" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="711" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="711" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="711" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="711" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="711" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="711" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="711" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="711" width="44" height="24" fill="#edab9f" />
         <text x="953" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="711" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="711" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="711" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="711" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="711" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="711" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="ebi-assembly-checker" data-group="nonzero">
-        <rect x="1117" y="711" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1117" y="711" width="44" height="24" fill="#edab9f" />
         <text x="1139" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="711" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="711" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG014-ref-alt-strand-flipped.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="711" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="711" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="728" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -1059,63 +1059,63 @@
       <text x="90" y="754">Positions one too small on one contig</text>
       <rect x="24" y="762" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="bcftools-norm" data-group="nonzero">
-        <rect x="559" y="737" width="44" height="24" fill="#f6cbc5" />
+        <rect x="559" y="737" width="44" height="24" fill="#edab9f" />
         <text x="581" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="737" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="737" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="737" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="737" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="737" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="737" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="737" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="737" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="737" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="737" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="737" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="737" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="737" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="737" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="gatk-validate" data-group="nonzero">
-        <rect x="931" y="737" width="44" height="24" fill="#f6cbc5" />
+        <rect x="931" y="737" width="44" height="24" fill="#edab9f" />
         <text x="953" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="737" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="737" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="737" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="737" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="737" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="737" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="ebi-assembly-checker" data-group="nonzero">
-        <rect x="1117" y="737" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1117" y="737" width="44" height="24" fill="#edab9f" />
         <text x="1139" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="737" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="737" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG015-positions-zero-based.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="737" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="737" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="754" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -1125,63 +1125,63 @@
       <text x="90" y="780">Multi-allelic sites split, other alleles written as reference</text>
       <rect x="24" y="788" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="763" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="763" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="bcftools-norm-join" data-group="base">
-        <rect x="605" y="763" width="45" height="24" fill="#c7e0f3" />
+        <rect x="605" y="763" width="45" height="24" fill="#96bdfd" />
         <text x="627" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="763" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="763" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="763" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="763" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="763" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="763" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="763" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="763" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="763" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="763" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="763" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="763" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="763" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="763" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="763" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="763" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="763" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="763" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="763" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="763" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="763" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="763" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="763" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="763" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG016-multiallelic-split-ref.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="763" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="763" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="780" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -1191,63 +1191,63 @@
       <text x="90" y="806">Multi-allelic sites split, other alleles written as missing</text>
       <rect x="24" y="814" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="789" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="789" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="bcftools-norm-join" data-group="base">
-        <rect x="605" y="789" width="45" height="24" fill="#c7e0f3" />
+        <rect x="605" y="789" width="45" height="24" fill="#96bdfd" />
         <text x="627" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="789" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="789" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="789" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="789" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="789" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="789" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="789" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="789" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="789" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="789" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="789" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="789" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="789" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="789" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="789" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="789" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="plink2-export" data-group="nonzero">
-        <rect x="1024" y="789" width="44" height="24" fill="#f6cbc5" />
+        <rect x="1024" y="789" width="44" height="24" fill="#edab9f" />
         <text x="1046" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="789" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="789" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="789" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="789" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="789" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="789" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG017-multiallelic-split-missing.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="789" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="789" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="806" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -1257,63 +1257,63 @@
       <text x="90" y="832">Insertion with a redundant trailing base</text>
       <rect x="24" y="840" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="bcftools-norm" data-group="base">
-        <rect x="559" y="815" width="44" height="24" fill="#c7e0f3" />
+        <rect x="559" y="815" width="44" height="24" fill="#96bdfd" />
         <text x="581" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="815" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="815" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="815" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="815" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="815" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="815" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="815" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="815" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="815" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="815" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="815" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="815" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="815" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="815" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="815" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="815" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="815" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="815" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="815" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="815" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="815" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="815" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="815" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="815" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="815" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="815" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG018-indel-padded.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="815" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="815" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="832" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
@@ -1323,63 +1323,63 @@
       <text x="90" y="858">Lower-case bases at one site</text>
       <rect x="24" y="866" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="841" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="841" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="841" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="841" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="841" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="841" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="841" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="841" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="841" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="841" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="841" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="841" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="gatk-select" data-group="base">
-        <rect x="838" y="841" width="44" height="24" fill="#c7e0f3" />
+        <rect x="838" y="841" width="44" height="24" fill="#96bdfd" />
         <text x="860" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="gatk-sortvcf" data-group="base">
-        <rect x="884" y="841" width="45" height="24" fill="#c7e0f3" />
+        <rect x="884" y="841" width="45" height="24" fill="#96bdfd" />
         <text x="906" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="841" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="841" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="841" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="841" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="841" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="841" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="841" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="841" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="841" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="841" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="841" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="841" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG019-alleles-lowercase.vcf" data-operation="vcftools-recode" data-group="base">
-        <rect x="1210" y="841" width="45" height="24" fill="#c7e0f3" />
+        <rect x="1210" y="841" width="45" height="24" fill="#96bdfd" />
         <text x="1232" y="858" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
       </g>
     </g>
@@ -1389,89 +1389,89 @@
       <text x="90" y="884">No line feed after the last record</text>
       <rect x="24" y="892" width="529" height="1" fill="#b7c7bf" />
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="bcftools-norm" data-group="same">
-        <rect x="559" y="867" width="44" height="24" fill="#c1e7d9" />
+        <rect x="559" y="867" width="44" height="24" fill="#e5f7dc" />
         <text x="581" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="bcftools-norm-join" data-group="same">
-        <rect x="605" y="867" width="45" height="24" fill="#c1e7d9" />
+        <rect x="605" y="867" width="45" height="24" fill="#e5f7dc" />
         <text x="627" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="bcftools-sort" data-group="same">
-        <rect x="652" y="867" width="44" height="24" fill="#c1e7d9" />
+        <rect x="652" y="867" width="44" height="24" fill="#e5f7dc" />
         <text x="674" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="bcftools-view" data-group="same">
-        <rect x="698" y="867" width="45" height="24" fill="#c1e7d9" />
+        <rect x="698" y="867" width="45" height="24" fill="#e5f7dc" />
         <text x="720" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="cyvcf2-roundtrip" data-group="same">
-        <rect x="745" y="867" width="44" height="24" fill="#c1e7d9" />
+        <rect x="745" y="867" width="44" height="24" fill="#e5f7dc" />
         <text x="767" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="gatk-index" data-group="none">
-        <rect x="791" y="867" width="45" height="24" fill="#e2e4ed" />
+        <rect x="791" y="867" width="45" height="24" fill="#d2d8e2" />
         <text x="813" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="gatk-select" data-group="same">
-        <rect x="838" y="867" width="44" height="24" fill="#c1e7d9" />
+        <rect x="838" y="867" width="44" height="24" fill="#e5f7dc" />
         <text x="860" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="gatk-sortvcf" data-group="same">
-        <rect x="884" y="867" width="45" height="24" fill="#c1e7d9" />
+        <rect x="884" y="867" width="45" height="24" fill="#e5f7dc" />
         <text x="906" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="gatk-validate" data-group="none">
-        <rect x="931" y="867" width="44" height="24" fill="#e2e4ed" />
+        <rect x="931" y="867" width="44" height="24" fill="#d2d8e2" />
         <text x="953" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="htslib-bgzip-tabix" data-group="none">
-        <rect x="977" y="867" width="45" height="24" fill="#e2e4ed" />
+        <rect x="977" y="867" width="45" height="24" fill="#d2d8e2" />
         <text x="999" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="plink2-export" data-group="other">
-        <rect x="1024" y="867" width="44" height="24" fill="#f5d8b8" />
+        <rect x="1024" y="867" width="44" height="24" fill="#ffd097" />
         <text x="1046" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="pysam-roundtrip" data-group="same">
-        <rect x="1070" y="867" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1070" y="867" width="45" height="24" fill="#e5f7dc" />
         <text x="1092" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="ebi-assembly-checker" data-group="none">
-        <rect x="1117" y="867" width="44" height="24" fill="#e2e4ed" />
+        <rect x="1117" y="867" width="44" height="24" fill="#d2d8e2" />
         <text x="1139" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="ebi-vcf-validator" data-group="none">
-        <rect x="1163" y="867" width="45" height="24" fill="#e2e4ed" />
+        <rect x="1163" y="867" width="45" height="24" fill="#d2d8e2" />
         <text x="1185" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
       </g>
       <g data-file="defects/VG020-no-final-newline.vcf" data-operation="vcftools-recode" data-group="same">
-        <rect x="1210" y="867" width="45" height="24" fill="#c1e7d9" />
+        <rect x="1210" y="867" width="45" height="24" fill="#e5f7dc" />
         <text x="1232" y="884" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
       </g>
     </g>
   </g>
   <g data-legend-group="nonzero" font-size="14">
-    <rect x="24" y="919" width="25" height="23" fill="#f6cbc5" />
+    <rect x="24" y="919" width="25" height="23" fill="#edab9f" />
     <text x="36" y="935" fill="#1f302e" text-anchor="middle" font-weight="bold">N</text>
     <text x="57" y="935">Non-zero exit</text>
   </g>
   <g data-legend-group="same" font-size="14">
-    <rect x="203" y="919" width="25" height="23" fill="#c1e7d9" />
+    <rect x="203" y="919" width="25" height="23" fill="#e5f7dc" />
     <text x="215" y="935" fill="#1f302e" text-anchor="middle" font-weight="bold">I</text>
     <text x="236" y="935">Same as input</text>
   </g>
   <g data-legend-group="base" font-size="14">
-    <rect x="382" y="919" width="25" height="23" fill="#c7e0f3" />
+    <rect x="382" y="919" width="25" height="23" fill="#96bdfd" />
     <text x="394" y="935" fill="#1f302e" text-anchor="middle" font-weight="bold">B</text>
     <text x="415" y="935">Clean base</text>
   </g>
   <g data-legend-group="other" font-size="14">
-    <rect x="534" y="919" width="25" height="23" fill="#f5d8b8" />
+    <rect x="534" y="919" width="25" height="23" fill="#ffd097" />
     <text x="546" y="935" fill="#1f302e" text-anchor="middle" font-weight="bold">O</text>
     <text x="567" y="935">Other output</text>
   </g>
   <g data-legend-group="none" font-size="14">
-    <rect x="704" y="919" width="25" height="23" fill="#e2e4ed" />
+    <rect x="704" y="919" width="25" height="23" fill="#d2d8e2" />
     <text x="716" y="935" fill="#1f302e" text-anchor="middle" font-weight="bold">Z</text>
     <text x="737" y="935">Exit zero without VCF output</text>
   </g>

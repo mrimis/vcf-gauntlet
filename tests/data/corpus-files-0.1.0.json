@@ -1,0 +1,152 @@
+[
+  {
+    "path": "base.vcf",
+    "sha256": "a60227f61b4cedaf675e941a5a7e5df1b008f028c555a57584d995a216020a81",
+    "size": 3024,
+    "defect_id": null
+  },
+  {
+    "path": "defects/VG001-contig-names-unprefixed.vcf",
+    "sha256": "f696ed512266b25505adb9f667ca9da0865f753315f42eaff1267a8f824c0b68",
+    "size": 2834,
+    "defect_id": "VG001"
+  },
+  {
+    "path": "defects/VG002-contig-lines-missing.vcf",
+    "sha256": "fa3d89181f2ece6dbddbb543720f27924bf31b194af09fc200b4526bc9bcd20a",
+    "size": 2869,
+    "defect_id": "VG002"
+  },
+  {
+    "path": "defects/VG003-contig-order-mito-first.vcf",
+    "sha256": "9c72de0a1f39134c8efef415ab8985a721657c5683cdb5cd240d4e90ea9fc2ad",
+    "size": 3024,
+    "defect_id": "VG003"
+  },
+  {
+    "path": "defects/VG004-positions-unsorted.vcf",
+    "sha256": "42d32374495b829371a6c4ac774d33abcb4ae762b7a8ea5b147a48240d78f62b",
+    "size": 3024,
+    "defect_id": "VG004"
+  },
+  {
+    "path": "defects/VG005-ref-alt-swapped.vcf",
+    "sha256": "9be9219c9bebbc4408d60a94aa7c408aa0bc97ad9ccd651c3c3530b040304ec2",
+    "size": 3024,
+    "defect_id": "VG005"
+  },
+  {
+    "path": "defects/VG006-ref-mismatch.vcf",
+    "sha256": "f75f9381bd2eeb6e5367b67a357bfb9df270b250ae8d5c5865e90676b190fd85",
+    "size": 3024,
+    "defect_id": "VG006"
+  },
+  {
+    "path": "defects/VG007-indels-right-aligned.vcf",
+    "sha256": "2c1baaf426ead21f61086e2d84cd48565546b4fd6af977e38241c453853984c8",
+    "size": 3024,
+    "defect_id": "VG007"
+  },
+  {
+    "path": "defects/VG008-crlf-line-endings.vcf",
+    "sha256": "7647469f7ccd49f84dffaa6397e7be084ea2be914590dee699cd6ba945444f3e",
+    "size": 3094,
+    "defect_id": "VG008"
+  },
+  {
+    "path": "defects/VG009-chrom-unprefixed-in-records.vcf",
+    "sha256": "102513441e5ad5710a38ab38f9535f718d211d0d17b181f29c882bc58ef70499",
+    "size": 2848,
+    "defect_id": "VG009"
+  },
+  {
+    "path": "defects/VG010-contig-lengths-mismatch.vcf",
+    "sha256": "db5652b907786c0e68c01ba3c3bc85ca648b2d6100c9f2d5818c314f3f7629b7",
+    "size": 3024,
+    "defect_id": "VG010"
+  },
+  {
+    "path": "defects/VG011-info-undeclared.vcf",
+    "sha256": "b39237d05ba02c1186b58f5c37796e726e078e1f3f72a3e713820e2a93fa7958",
+    "size": 2956,
+    "defect_id": "VG011"
+  },
+  {
+    "path": "defects/VG012-contig-blocks-interleaved.vcf",
+    "sha256": "743a1f931111cce696049a2db24b70417b64dc02265e649fb8ecaef784adfd0d",
+    "size": 3024,
+    "defect_id": "VG012"
+  },
+  {
+    "path": "defects/VG013-duplicate-record.vcf",
+    "sha256": "dac6d3bb60c4680a2b3287c834f0b162c6e1bb47f7daadd1c650a0e96c7f0e5f",
+    "size": 3067,
+    "defect_id": "VG013"
+  },
+  {
+    "path": "defects/VG014-ref-alt-strand-flipped.vcf",
+    "sha256": "d9638b9a666969948715eb75ca657ad5c41e14d889609de7b7ae854a4575627e",
+    "size": 3024,
+    "defect_id": "VG014"
+  },
+  {
+    "path": "defects/VG015-positions-zero-based.vcf",
+    "sha256": "1ff062222cb748117e19061e76652e16de9693cf8989e8d10335e072a1f56096",
+    "size": 3024,
+    "defect_id": "VG015"
+  },
+  {
+    "path": "defects/VG016-multiallelic-split-ref.vcf",
+    "sha256": "cf33f259e6522c0e9f8c13aeff6b19764cd40de9939cf29f5690c1bd9ba9819f",
+    "size": 3107,
+    "defect_id": "VG016"
+  },
+  {
+    "path": "defects/VG017-multiallelic-split-missing.vcf",
+    "sha256": "dec8333fe6d150cb8642f74a63af04c0546e624ad1d0f46549e0309677b35c53",
+    "size": 3107,
+    "defect_id": "VG017"
+  },
+  {
+    "path": "defects/VG018-indel-padded.vcf",
+    "sha256": "4f4e75d8b2277c9548a0b92b6260cb0b1506b00604ec0f377e5fbad5d74fd2b2",
+    "size": 3026,
+    "defect_id": "VG018"
+  },
+  {
+    "path": "defects/VG019-alleles-lowercase.vcf",
+    "sha256": "b299c7cd2a853a6d4dba2c22a063839b6aa8af3003156a4716f15765df21a854",
+    "size": 3024,
+    "defect_id": "VG019"
+  },
+  {
+    "path": "defects/VG020-no-final-newline.vcf",
+    "sha256": "2512c31b1c0e1f7adc7ae21a6447a87ea78221e3606e443db01ca35584faed2e",
+    "size": 3023,
+    "defect_id": "VG020"
+  },
+  {
+    "path": "reference.dict",
+    "sha256": "728e4d3137cef8aba277b2f90d70e27f27b62a279abb53336d6f9de0c91e3e39",
+    "size": 291,
+    "defect_id": null
+  },
+  {
+    "path": "reference.fa",
+    "sha256": "19d377a4b2356684603df309373d49e3dac6e7a440502d69015dba4475b97657",
+    "size": 19348,
+    "defect_id": null
+  },
+  {
+    "path": "reference.fa.fai",
+    "sha256": "6f470480faa7b1ca53f17b31f09f7ebe20ba617ea22764de69b04d9df82bb385",
+    "size": 105,
+    "defect_id": null
+  },
+  {
+    "path": "samples.psam",
+    "sha256": "76339e41545cd64f71e8c34acad18db28683a8ca0e21c98bd06ba86d94d1964f",
+    "size": 24,
+    "defect_id": null
+  }
+]

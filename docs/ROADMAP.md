@@ -1,6 +1,7 @@
 # Roadmap
 
 Version 0.1.0 is the first public release.
+Version 0.2.0 adds the checker, the fixer, the recorded repairs and the page that runs the checker and the fixer in the browser.
 
 ## Corpus and catalogue
 

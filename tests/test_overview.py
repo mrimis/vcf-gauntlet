@@ -11,7 +11,7 @@ import pytest
 from vcf_gauntlet import __version__
 from vcf_gauntlet.catalogue import bundled_catalogue
 from vcf_gauntlet.cli import main
-from vcf_gauntlet.overview import render_overview
+from vcf_gauntlet.overview import _LIGHT, render_overview
 from vcf_gauntlet.results import Results, load_results
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,6 +204,32 @@ def test_inline_picture_uses_site_palette_and_accessible_names(svg, compact):
                 assert re.fullmatch(r"var\(--[a-z-]+\)", themed.attrib[key])
         for key in fixed.attrib.keys() - {"fill", "stroke"}:
             assert fixed.attrib[key] == themed.attrib[key]
+
+
+def relative_luminance(hex_color):
+    # https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
+    srgb = (byte / 255 for byte in bytes.fromhex(hex_color[1:]))
+    red, green, blue = (
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def test_five_result_fills_match_standalone_and_contrast_with_letters():
+    css = (ROOT / "src/vcf_gauntlet/site.css").read_text(encoding="utf-8")
+    light, dark = css.split("@media (prefers-color-scheme: dark)", maxsplit=1)
+    for mode, stylesheet in (("light", light), ("dark", dark)):
+        root = re.search(r":root\s*\{([^}]*)\}", stylesheet)
+        assert root
+        colors = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6});", root[1]))
+        ink = relative_luminance(colors["tag-ink"])
+        for group in ("same", "nonzero", "none", "base", "differs"):
+            if mode == "light":
+                assert colors[group] == _LIGHT[group]
+            darker, lighter = sorted((ink, relative_luminance(colors[group])))
+            # https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
+            ratio = (lighter + 0.05) / (darker + 0.05)
+            assert ratio >= 7, (mode, group, ratio)
 
 
 def test_wide_titles_at_word_boundary_and_collision():

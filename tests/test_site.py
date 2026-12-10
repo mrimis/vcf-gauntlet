@@ -709,3 +709,14 @@ def test_message_page_upgrade_preserves_an_unrelated_file(website, tmp_path):
     assert snapshot(site) == previous
     message.unlink()
     assert snapshot(build(site)) == snapshot(website)
+
+
+def test_release_notes_link_to_generated_pages(website):
+    notes = (ROOT / "docs" / "releases" / "0.2.0.md").read_text(encoding="utf-8")
+    urls = [urlsplit(value) for value in re.findall(r"https?://[^\s)]+", notes)]
+    paths = [url.path for url in urls if url.hostname == "mrimis.github.io"]
+    assert paths
+    for path in paths:
+        assert path.startswith("/vcf-gauntlet/")
+        page = website / (path.removeprefix("/vcf-gauntlet/") or "index.html")
+        assert page.suffix == ".html" and page.is_file(), path

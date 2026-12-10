@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.0
+
+The checker, the fixer, the recorded repairs and the page that runs the checker and the fixer in the browser.
+
+- Gave the five result groups stronger fills in the overview picture and in the result tables, with a tested contrast ratio of at least 7 for the letters.
+- The README and the guide now cite the DOI that stands for all releases, as the reports of the checker and the fixer do.
 - Run the checker and fixer in the browser using the pinned Pyodide runtime, with local file access and downloadable reports.
 - Preserve inherited ignored signals when starting a check or fix, including hangups ignored by `nohup`.
 

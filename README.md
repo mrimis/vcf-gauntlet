@@ -92,7 +92,7 @@ The samtools/hts-specs repository includes syntax tests for VCF. In December 202
 
 ## How to cite
 
-Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.1.0. Zenodo. https://doi.org/10.5281/zenodo.25027972. Each release has its own DOI, and https://doi.org/10.5281/zenodo.25027971 always resolves to the latest release. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
+Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.2.0. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
 
 ## Licences
 

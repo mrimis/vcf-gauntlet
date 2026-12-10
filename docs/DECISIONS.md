@@ -35,3 +35,15 @@ Zenodo's GitHub release importer reads the title, authors, abstract, keywords, l
 ## 2026-12-09 · Pin adoption examples to a released tag
 
 A reader can reproduce the examples with the latest published release even when the development branch contains newer commands or data. The package records that tag in `LATEST_RELEASE`. The guide and example workflow use it for installation, and the adoption job on Ubuntu installs the tag from GitHub to exercise the same commands as a reader. [Example workflow](../examples/github-actions.yml) · [Hosted check](../.github/workflows/ci.yml)
+
+## 2026-12-10 · Give the five result groups stronger fills
+
+A reader should tell the five result groups of the overview picture apart at a glance, also with red-green colour blindness and in dark mode. The reviewer chose ten fills, five for light mode and five for dark mode. A test checks that each fill has a contrast ratio of at least 7 with the letter ink, by the definition of WCAG 2.2 (https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio). The reviewer measured how far apart the fills are as distances in the OKLab colour space (https://bottosson.github.io/posts/oklab/), times 100, for normal vision and for simulated protanopia and deuteranopia with the matrices of Machado, Oliveira and Fernandes (https://doi.org/10.1109/TVCG.2009.113). In light mode the smallest distance between two groups rose from 3.8 to 9.1 for normal vision, from 2.3 to 9.1 for protanopia and from 2.7 to 8.8 for deuteranopia. In dark mode it rose from 4.2 to 10.0, from 2.2 to 7.0 and from 2.4 to 7.3. The lowest contrast ratio of the letters went from 9.4 to 7.2 in light mode and from 7.3 to 7.2 in dark mode. No test in this repository repeats the distance measurements. The letter in each cell still names its group without colour.
+
+## 2026-12-10 · Give one DOI in every citation line
+
+The README, the guide, the About page and the reports of the checker and the fixer give the same DOI, the one that stands for all releases, together with the version that is cited. A reader then finds one DOI wherever the project asks for a citation, and the citation line needs no change after a release is archived. Each release keeps a DOI of its own on Zenodo, and the changelog records it.
+
+## 2026-12-10 · Name a tag only after it exists
+
+Until the tag v0.2.0 is published, every install line, clone line and pin in the repository names main or v0.1.0, so that each published command works at every commit. The release text under docs/releases names its own tag, because it is published together with that tag. After the release, a follow-up change moves LATEST_RELEASE and the pinned lines to the new tag and records the date and the DOI of the release in the changelog.
