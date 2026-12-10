@@ -465,7 +465,7 @@ def test_observed_markup_is_plain_text(tmp_path):
     card = page.find(f".//article[@id='{row['operation']}']")
     assert (
         card.findtext("pre[@class='commands']/code")
-        == '''example "two words" 'literal' x&y {input} > "my file"'''
+        == r"""example 'two words' ''\''literal'\''' 'x&y' {input} > 'my file'"""
     )
     assert diagnostic in "".join(page.itertext())
     assert "&lt;script&gt;" in html

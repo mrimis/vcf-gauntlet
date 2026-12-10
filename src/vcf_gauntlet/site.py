@@ -1,6 +1,7 @@
 """Render an offline website from the catalogue, corpus and observations."""
 
 import difflib
+import re
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -33,6 +34,11 @@ from .results import (
 from .usage import render_usage_html
 
 _REPOSITORY = "https://github.com/mrimis/vcf-gauntlet"
+_PLACEHOLDER_INTRO = (
+    "The commands are written for a POSIX shell. A name in braces is a placeholder: "
+    "<code>{input}</code> is the VCF file, <code>{reference}</code> is the reference FASTA"
+)
+_WORKDIR = "<code>{workdir}</code> is the working folder, where the harness also puts the support files of the corpus"
 
 
 def _page(
@@ -260,7 +266,9 @@ def _index(
 
 
 def _argument(value: str) -> str:
-    return f'"{value}"' if any(c.isspace() for c in value) else value
+    if re.fullmatch(r"[a-zA-Z0-9_@%+=:,./{}-]+", value):
+        return value
+    return "'" + value.replace("'", r"'\''") + "'"
 
 
 def _commands(steps: list[dict[str, object]]) -> str:
@@ -270,8 +278,8 @@ def _commands(steps: list[dict[str, object]]) -> str:
         if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
             raise ValueError("Operation command arguments must be strings")
         line = " ".join(_argument(arg) for arg in args)
-        if step.get("stdout"):
-            line += " > " + _argument(str(step["stdout"]))
+        if isinstance(target := step.get("stdout"), str):
+            line += " > " + _argument(target)
         commands.append(line)
     return (
         '<pre class="commands"><code>' + escape("\n".join(commands)) + "</code></pre>"
@@ -279,7 +287,10 @@ def _commands(steps: list[dict[str, object]]) -> str:
 
 
 def _operations(matrix: Results) -> str:
-    body = ["<h1>Operations</h1>"]
+    body = [
+        "<h1>Operations</h1>",
+        f"<p>{_PLACEHOLDER_INTRO}, {_WORKDIR}, and <code>{{tools}}</code> is the folder tools of the repository.</p>",
+    ]
     file = next(iter(matrix.files))
     for tool, version in matrix.versions.items():
         body.append(
@@ -362,6 +373,7 @@ def _file_repairs(entry: Defect, filename: str, pairs: tuple[RepairPair, ...]) -
     if pairs:
         parts.append(
             "<p>Each command below is a command of another tool. It was run on this file and on the clean base with the pinned tools.</p>"
+            f"<p>{_PLACEHOLDER_INTRO} and {_WORKDIR}.</p>"
         )
     else:
         parts.append("<p>No repair with another tool is recorded for this defect.</p>")
@@ -383,7 +395,7 @@ def _file_repairs(entry: Defect, filename: str, pairs: tuple[RepairPair, ...]) -
 def _repairs_table(entries: tuple[Defect, ...], pairs: tuple[RepairPair, ...]) -> str:
     titles = {entry.id: entry.title for entry in entries}
     rows = []
-    for pair in pairs:
+    for pair in repair_pages.table_order(pairs):
         row = pair.on_file
         rows.append(
             _row(

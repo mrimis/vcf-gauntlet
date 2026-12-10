@@ -8,7 +8,7 @@ from .catalogue import FIXABLE_IDS, Defect, bundled_catalogue
 from .repair_results import RepairPair, RepairRow, load_repairs
 
 TITLE = "Repairs with other tools"
-COLUMNS = ("ID", "Title", "Repair", "Tool", "On this file", "On the clean base")
+COLUMNS = ("ID", "Title", "Repair", "Tool", "On the defect file", "On the clean base")
 SITE = "https://mrimis.github.io/vcf-gauntlet/"
 
 
@@ -30,14 +30,19 @@ def coverage(entries: Iterable[Defect], pairs: tuple[RepairPair, ...]) -> str:
 
 
 def result_label(row: RepairRow) -> str:
+    if row["status"] != "exit0":
+        return row["status"]
     detail = row["output_detail"]
     if detail and detail["identical_to_base"]:
         return "Output equals the clean base, byte for byte"
     if row["equals_base"]:
         return "Output equals the clean base"
-    if row["status"] == "exit0":
-        return "Output differs from the clean base"
-    return row["status"]
+    return "Output differs from the clean base"
+
+
+def table_order(pairs: tuple[RepairPair, ...]) -> list[RepairPair]:
+    """Group by defect ID, preserving repair declaration order within each group."""
+    return sorted(pairs, key=lambda pair: pair.defect_id)
 
 
 def block_link(pair: RepairPair) -> str:
@@ -52,7 +57,7 @@ def _cell(text: str) -> str:
 
 
 def write_repairs(directory: Path, out: Path) -> None:
-    """Render the paired runs in definition order to a GitHub Markdown table."""
+    """Render the paired runs by defect ID to a GitHub Markdown table."""
     titles = {entry.id: entry.title for entry in bundled_catalogue()}
     lines = [
         "# " + TITLE,
@@ -62,7 +67,7 @@ def write_repairs(directory: Path, out: Path) -> None:
         "| " + " | ".join(COLUMNS) + " |",
         "| " + " | ".join("---" for _ in COLUMNS) + " |",
     ]
-    for pair in load_repairs(directory):
+    for pair in table_order(load_repairs(directory)):
         row = pair.on_file
         cells = (
             pair.defect_id,

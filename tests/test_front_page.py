@@ -377,7 +377,7 @@ def test_fixer_in_guide_and_front_page(site, front, fixer, tmp_path, capsys):
     definition = fixer["C2"]
     paragraphs = [definition[i] for i in (0, 1, 6, 8, 9, 11, 12, 13, 14)]
     paragraphs[2] += (
-        " While it works, the fixer needs free space in the folder of the output, about four times the size of the unpacked VCF."
+        " While it works, the fixer needs free space in the folder of the output, about three times the size of the unpacked VCF. If the fixer is killed, a hidden folder whose name starts with .vcf-gauntlet- can stay in that folder, and you can delete it."
     )
     paragraphs.insert(-1, repair_coverage_text() + " Repairs with other tools")
     assert [text(p) for p in section.findall("p")] == paragraphs

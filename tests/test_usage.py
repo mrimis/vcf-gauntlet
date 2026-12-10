@@ -102,6 +102,22 @@ def field_paths(value, prefix=""):
     return paths
 
 
+def test_record_comparisons_follow_the_observation_fields(guide):
+    markdown, _, page = guide
+    observation = markdown.split("### Observation fields\n", 1)[1]
+    obs_table, paragraph, following = observation.lstrip("\n").split("\n\n", 2)
+    assert obs_table.startswith("| Field | Meaning |")
+    assert paragraph.startswith("The record comparison values are")
+    assert following.startswith("### Repair fields\n\n")
+
+    section = list(page.find(".//section[h2='Read the published observations']"))
+    obs_list = page.find(".//dl[@id='observation-fields']")
+    comparison, repairs = section[section.index(obs_list) + 1 :][:2]
+    assert comparison.tag == "p"
+    assert "".join(comparison.itertext()) == paragraph.replace("`", "")
+    assert repairs.tag == "h3" and repairs.text == "Repair fields"
+
+
 def test_documented_fields_match_published_data(guide):
     markdown, site, page = guide
     manifest = json.loads((site / "corpus/manifest.json").read_bytes())

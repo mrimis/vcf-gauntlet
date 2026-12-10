@@ -85,7 +85,7 @@ vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz
 vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
 ```
 
-The output is plain text, or [BGZF](https://www.htslib.org/doc/bgzip.html) when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file. While it works, the fixer needs free space in the folder of the output, about four times the size of the unpacked VCF.
+The output is plain text, or [BGZF](https://www.htslib.org/doc/bgzip.html) when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file. While it works, the fixer needs free space in the folder of the output, about three times the size of the unpacked VCF. If the fixer is killed, a hidden folder whose name starts with .vcf-gauntlet- can stay in that folder, and you can delete it.
 
 Four fixes need the reference genome that the file was made with: contig names, missing ##contig lines, contig lengths and contig order. The fixer takes contig lengths from a reference only when the records of the file agree with it.
 
@@ -436,6 +436,8 @@ Use a defect ID to connect a catalogue entry to its manifest item and observatio
 | `stderr_tail` | Last three retained stderr lines, or fewer if fewer were retained. |
 | `report_head` | First three retained report lines, or fewer if fewer were retained. |
 
+The record comparison values are `identical`, `equivalent`, `core` and `different`. If a successful step produced no file at the expected output path, `missing_output` is true in `output_detail` and the output class is `differs`.
+
 ### Repair fields
 
 | Field | Meaning |
@@ -468,8 +470,6 @@ Use a defect ID to connect a catalogue entry to its manifest item and observatio
 | --- | --- |
 | `repairs_sha256` | SHA-256 digest of the repairs TOML file used for this run. |
 | `repair_tool_versions` | Version line recorded for each tool used by the repairs, keyed by tool name. |
-
-The record comparison values are `identical`, `equivalent`, `core` and `different`. If a successful step produced no file at the expected output path, `missing_output` is true in `output_detail` and the output class is `differs`.
 
 ## Pin a release and cite it
 

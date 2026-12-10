@@ -256,7 +256,7 @@ def _render(
     guide.listing(FIX_VCF_COMMANDS, "sh")
     bgzf = guide.link("BGZF", "https://www.htslib.org/doc/bgzip.html")
     guide.paragraph(
-        f"The output is plain text, or {bgzf} when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file. While it works, the fixer needs free space in the folder of the output, about four times the size of the unpacked VCF."
+        f"The output is plain text, or {bgzf} when its name ends in .gz or .bgz. BGZF is the kind of gzip file that bgzip writes and that tabix can index. The fixer does not overwrite a file. While it works, the fixer needs free space in the folder of the output, about three times the size of the unpacked VCF. If the fixer is killed, a hidden folder whose name starts with .vcf-gauntlet- can stay in that folder, and you can delete it."
     )
     guide.paragraph(
         "Four fixes need the reference genome that the file was made with: contig names, missing ##contig lines, contig lengths and contig order. The fixer takes contig lengths from a reference only when the records of the file agree with it."
@@ -387,14 +387,14 @@ def _render(
     guide.fields("Manifest fields", "manifest-fields", MANIFEST_FIELDS)
     guide.fields("Catalogue fields", "catalogue-fields", CATALOGUE_FIELDS)
     guide.fields("Observation fields", "observation-fields", OBSERVATION_FIELDS)
+    guide.paragraph(
+        f"The record comparison values are {inline('identical')}, {inline('equivalent')}, {inline('core')} and {inline('different')}. If a successful step produced no file at the expected output path, {inline('missing_output')} is true in {inline('output_detail')} and the output class is {inline('differs')}."
+    )
     guide.fields("Repair fields", "repair-fields", REPAIR_FIELDS)
     guide.fields(
         "Repair fields in environment.json",
         "repair-environment-fields",
         REPAIR_ENVIRONMENT_FIELDS,
-    )
-    guide.paragraph(
-        f"The record comparison values are {inline('identical')}, {inline('equivalent')}, {inline('core')} and {inline('different')}. If a successful step produced no file at the expected output path, {inline('missing_output')} is true in {inline('output_detail')} and the output class is {inline('differs')}."
     )
 
     guide.section("Pin a release and cite it")

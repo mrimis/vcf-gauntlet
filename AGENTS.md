@@ -23,6 +23,7 @@
 19. Text from the results, the corpus or the catalogue is shown as recorded. Escape it for the output format and change nothing else.
 20. Files under results/ come only from the hosted workflow's artifact. Never edit them by hand.
 21. Never create a tag or a release unless the task says so in plain words.
+22. Recorded commands are shown as lines that a POSIX shell reads back as the recorded arguments. A test checks every shown command.
 
 VG008 uses CRLF on every line. VG020 omits the final LF. These are the two exceptions to rule 2's LF requirement.
 

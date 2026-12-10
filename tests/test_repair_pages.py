@@ -1,6 +1,7 @@
 """Cross-check the publication against recorded rows and declaration order."""
 
 import json
+import shlex
 import shutil
 import tomllib
 from collections import Counter
@@ -44,17 +45,6 @@ def result(row):
     return "Output differs from the clean base"
 
 
-def command_lines(steps):
-    def literal(argument):
-        return '"' + argument + '"' if any(c.isspace() for c in argument) else argument
-
-    return "\n".join(
-        " ".join(map(literal, step["args"]))
-        + (" > " + literal(step["stdout"]) if step.get("stdout") else "")
-        for step in steps
-    )
-
-
 def text(element):
     return "".join(element.itertext())
 
@@ -90,14 +80,31 @@ def test_defect_repairs_read_both_runs(website):
             if pairs
             else "No repair with another tool is recorded for this defect."
         )
+        if pairs:
+            explanation, *blocks = blocks
+            assert explanation.tag == "p"
+            assert text(explanation) == (
+                "The commands are written for a POSIX shell. A name in braces is a placeholder: "
+                "{input} is the VCF file, {reference} is the reference FASTA and {workdir} is the working folder, "
+                "where the harness also puts the support files of the corpus."
+            )
+            assert [code.text for code in explanation.findall("code")] == [
+                "{input}",
+                "{reference}",
+                "{workdir}",
+            ]
         for block, (_, row, base) in zip(blocks, pairs, strict=True):
             assert block.get("id") == "repair-" + row["repair"]
             assert block.findtext("h3") == row["title"]
             assert block.findtext("p") == row["tool"] + " · " + row["tool_version"]
-            assert [pre.text for pre in block.findall("pre/code")] == [
-                command_lines(row["steps"]),
-                *(["\n".join(row["stderr_tail"])] if row["stderr_tail"] else []),
+            shown, *diagnostics = [pre.text for pre in block.findall("pre/code")]
+            assert [shlex.split(line) for line in shown.splitlines()] == [
+                step["args"] + ([">", step["stdout"]] if "stdout" in step else [])
+                for step in row["steps"]
             ]
+            assert diagnostics == (
+                ["\n".join(row["stderr_tail"])] if row["stderr_tail"] else []
+            )
             assert [
                 (item.findtext("dt"), text(item.find("dd")))
                 for item in block.findall("dl/div")
@@ -105,7 +112,7 @@ def test_defect_repairs_read_both_runs(website):
 
 
 def test_public_repair_table_summary_and_markdown_agree(website, tmp_path):
-    pairs = recorded()
+    pairs = sorted(recorded(), key=lambda pair: pair[0])
     catalogue = {
         e["id"]: e["title"]
         for e in json.loads((website / "data/catalogue.json").read_bytes())
@@ -138,6 +145,17 @@ def test_public_repair_table_summary_and_markdown_agree(website, tmp_path):
         "index.html#fix",
     )
     (table,) = page.findall(".//table")
+    assert table.findall("thead/tr/th")[4].text == "On the defect file"
+    table_rows = table.findall("tbody/tr")
+    assert [tr.findtext("th") for tr in table_rows[:5]] == [
+        "VG001",
+        "VG002",
+        "VG003",
+        "VG003",
+        "VG004",
+    ]
+    assert table_rows[-1].findtext("th") == "VG020"
+    assert table_rows[-1].findtext("td/a") == "Add the final line feed"
     out = tmp_path / "nested/REPAIRS.md"
     assert main(["repairs", "--in", str(RESULTS), "--out", str(out)]) == 0
     assert out.read_bytes() == (ROOT / "docs/REPAIRS.md").read_bytes()
@@ -153,9 +171,7 @@ def test_public_repair_table_summary_and_markdown_agree(website, tmp_path):
         == "| " + " | ".join(h.text for h in table.findall("thead/tr/th")) + " |"
     )
     assert rule == "| " + " | ".join(["---"] * 6) + " |"
-    for tr, md_row, (defect, row, base) in zip(
-        table.findall("tbody/tr"), md_rows, pairs, strict=True
-    ):
+    for tr, md_row, (defect, row, base) in zip(table_rows, md_rows, pairs, strict=True):
         block = f"defects/{defect}.html#repair-{row['repair']}"
         cells = [text(c) for c in tr]
         assert cells == [
@@ -169,6 +185,37 @@ def test_public_repair_table_summary_and_markdown_agree(website, tmp_path):
         assert tr.find("td/a").get("href") == block
         cells[2] = f"[{row['title']}]({site_url}{block})"
         assert md_row == "| " + " | ".join(cells) + " |"
+
+
+def test_nonzero_repair_with_identical_output_shows_status(tmp_path):
+    directory = tmp_path / "results"
+    shutil.copytree(RESULTS, directory)
+    path = directory / "repairs.jsonl"
+    rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    row = next(
+        r
+        for r in rows
+        if r["defect_id"] == "VG020" and r["repair"] == "awk-final-newline"
+    )
+    assert row["output_detail"]["identical_to_base"] is True
+    row.update(status="nonzero", exit_code=1, failed_step=1, equals_base=False)
+    path.write_text(
+        "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n"
+    )
+    site = build(tmp_path / "site", results=directory)
+    table = page_at(site, "repairs.html").find(".//table")
+    block = "defects/VG020.html#repair-awk-final-newline"
+    tr = next(
+        tr for tr in table.findall("tbody/tr") if tr.find("td/a").get("href") == block
+    )
+    status = list(tr)[4].find("span")
+    assert (status.text, status.get("data-tone")) == ("nonzero", "nonzero")
+    out = tmp_path / "REPAIRS.md"
+    assert main(["repairs", "--in", str(directory), "--out", str(out)]) == 0
+    md_line = next(
+        line for line in out.read_text(encoding="utf-8").splitlines() if block in line
+    )
+    assert md_line.split(" | ")[4] == "nonzero"
 
 
 @pytest.mark.parametrize("unrelated", ["repairs.html", "data/repairs.jsonl"])

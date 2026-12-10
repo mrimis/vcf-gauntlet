@@ -5,9 +5,11 @@ import gzip
 import json
 import os
 import shutil
+import sqlite3
 import zlib
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import BinaryIO
@@ -21,6 +23,22 @@ from .manifest import file_sha256
 
 _EXISTS = "The output file exists already. The fixer does not overwrite a file."
 _VERIFY = "The fixer could not verify its output. It wrote nothing."
+
+
+def storage_is_full(error: BaseException | None) -> bool:
+    """Recognize quota and space errors, including those wrapped by VCF readers."""
+    while error is not None:
+        if isinstance(error, OSError) and error.errno in (
+            errno.ENOSPC,
+            getattr(errno, "EDQUOT", -1),
+        ):
+            return True
+        if isinstance(error, sqlite3.Error):
+            code = getattr(error, "sqlite_errorcode", 0)
+            if code & 0xFF == sqlite3.SQLITE_FULL:
+                return True
+        error = error.__cause__
+    return False
 
 
 def _same_data(first: BinaryIO | gzip.GzipFile, second: BinaryIO) -> bool:
@@ -43,12 +61,16 @@ def _verified_copy(candidate: Path, plain: Path, bgzf: bool) -> None:
     raise ValueError(_VERIFY)
 
 
-def _remove_owned(out: Path, owned: os.stat_result) -> None:
+def _is_owned(out: Path, owned: os.stat_result) -> bool:
     try:
-        if os.path.samestat(out.stat(), owned):
-            out.unlink()
+        return os.path.samestat(out.lstat(), owned)
     except FileNotFoundError:
-        pass
+        return False
+
+
+def _remove_owned(out: Path, owned: os.stat_result) -> None:
+    if _is_owned(out, owned):
+        out.unlink(missing_ok=True)
 
 
 def _publish_output(stage: Path, out: Path) -> os.stat_result:
@@ -58,9 +80,10 @@ def _publish_output(stage: Path, out: Path) -> os.stat_result:
         return owned
     except FileExistsError as error:
         raise ValueError(_EXISTS) from error
-    except OSError:
+    except OSError as error:
+        if storage_is_full(error):
+            raise
         # Exclusive creation also protects an output claimed during the run.
-        pass
     try:
         target = out.open("xb")
     except FileExistsError as error:
@@ -86,13 +109,38 @@ def _validate_report_path(dest: Path, protected: list[Path]) -> None:
         )
 
 
-def _publish_json(staged: Path, dest: Path, protected: list[Path]) -> None:
+@contextmanager
+def _published_json(staged: Path, dest: Path, protected: list[Path]) -> Iterator[None]:
+    # Keep the prior report available until stdout has been written and flushed.
+    backup = staged.with_name("previous-report")
+    owned = staged.stat()
+    if os.path.lexists(dest):
+        try:
+            os.link(dest, backup, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        except OSError as error:
+            if storage_is_full(error):
+                raise
+            if error.errno != errno.EXDEV:
+                shutil.copy2(dest, backup, follow_symlinks=False)
     try:
         staged.replace(dest)
-        return
     except OSError as error:
         if error.errno != errno.EXDEV:
             raise
+    else:
+        try:
+            yield
+        except BaseException:
+            if _is_owned(dest, owned):
+                if os.path.lexists(backup):
+                    backup.replace(dest)
+                else:
+                    dest.unlink()
+            raise
+        return
+    backup.unlink(missing_ok=True)
     # The report can be on a different filesystem. Keep its rollback copy
     # beside OUT as well, and check the opened file before modifying any bytes.
     try:
@@ -106,7 +154,6 @@ def _publish_json(staged: Path, dest: Path, protected: list[Path]) -> None:
                 raise ValueError(
                     "Choose a JSON output file separate from the input and output files."
                 )
-            backup = staged.with_name("previous-report")
             with backup.open("wb") as saved:
                 shutil.copyfileobj(existing, saved)
             existing.seek(0)
@@ -115,18 +162,21 @@ def _publish_json(staged: Path, dest: Path, protected: list[Path]) -> None:
                     shutil.copyfileobj(payload, existing)
                 existing.truncate()
                 existing.flush()
-            except OSError:
+                yield
+            except BaseException:
                 existing.seek(0)
                 with backup.open("rb") as saved:
                     shutil.copyfileobj(saved, existing)
                 existing.truncate()
                 raise
     else:
+        owned = os.fstat(target.fileno())
         try:
             with target, staged.open("rb") as payload:
                 shutil.copyfileobj(payload, target)
-        except OSError:
-            dest.unlink()
+            yield
+        except BaseException:
+            _remove_owned(dest, owned)
             raise
 
 
@@ -178,7 +228,12 @@ def _run_rounds(
 
 
 def fix_file(
-    path: Path, out: Path, reference: Path | None = None, json_out: Path | None = None
+    path: Path,
+    out: Path,
+    reference: Path | None = None,
+    json_out: Path | None = None,
+    *,
+    write_report: Callable[[FixReport], None] | None = None,
 ) -> FixReport:
     if os.path.lexists(out):
         raise ValueError(_EXISTS)
@@ -191,8 +246,12 @@ def fix_file(
         _validate_report_path(json_out, protected)
     try:
         scratch = TemporaryDirectory(prefix=".vcf-gauntlet-", dir=out.parent)
-    except PermissionError as error:
-        raise ValueError("The folder of the output file cannot be written.") from error
+    except OSError as error:
+        if isinstance(error, PermissionError) or error.errno == errno.EROFS:
+            raise ValueError(
+                "The folder of the output file cannot be written."
+            ) from error
+        raise
     with scratch as directory:
         work = Path(directory)
         source = work / "input.vcf"
@@ -217,8 +276,13 @@ def fix_file(
         owned = _publish_output(stage, out)
         try:
             _verified_copy(out, current, bgzf)
-            if json_out is not None:
-                _publish_json(json_stage, json_out, protected)
+            with ExitStack() as published:
+                if json_out is not None:
+                    published.enter_context(
+                        _published_json(json_stage, json_out, protected)
+                    )
+                if write_report is not None:
+                    write_report(report)
         except BaseException:
             _remove_owned(out, owned)
             raise

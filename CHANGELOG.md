@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Show recorded commands with POSIX shell quoting so their arguments survive copying from the site.
+- Clean up interrupted checks and fixes, and explain read-only output folders and insufficient disk space.
+
 - Record repair commands on paired clean and defect files. Publish comparisons in the repair table, on defect pages and in checker and fixer reports.
 - Support output folders without hard links, report unwritable folders, count the final bare carriage return in a combined line-ending repair, and discard working files after their last use.
 
