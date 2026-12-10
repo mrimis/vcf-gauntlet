@@ -83,7 +83,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   packaging                  26.4           pyhc364b38_0          conda-forge
   pcre2                      10.49          h8b3dc9c_0            conda-forge
   perl                       5.32.1         10_h7cc23a3_perl5     conda-forge
-  pip                        26.3           pyh8b19718_0          conda-forge
+  pip                        26.3.1         pyh8b19718_0          conda-forge
   pixman                     0.46.4         h54a6638_3            conda-forge
   plink2                     2.0.0b1.post4  hea6131b_0            bioconda   
   pthread-stubs              0.4            h7cc23a3_1004         conda-forge
@@ -94,7 +94,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   setuptools                 84.2.1         pyhe730653_0          conda-forge
   tk                         8.6.13         noxft_h1df4ec4_4      conda-forge
   tzdata                     2026e          h5d301ff_0            conda-forge
-  vcf-gauntlet               0.1.0          pypi_0                pypi       
+  vcf-gauntlet               0.2.0          pypi_0                pypi       
   vcf-validator              0.10.2         h7a61d87_0            bioconda   
   vcftools                   0.1.17         pl5321h077b44d_0      bioconda   
   wheel                      0.48.0         pyhd8ed1ab_0          conda-forge

@@ -1,5 +1,5 @@
 {
-  "harness_version": "0.1.0",
+  "harness_version": "0.2.0",
   "operations_sha256": "d2ba6fbf74d251dd3b1e1512d4f91df2e0bb55bac9a473c46e9a4fb020b37f9a",
   "repair_tool_versions": {
     "awk": "GNU Awk 5.4.2, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)",
