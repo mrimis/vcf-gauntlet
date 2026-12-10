@@ -26,6 +26,7 @@
 22. Recorded commands are shown as lines that a POSIX shell reads back as the recorded arguments. A test checks every shown command.
 23. The page check.html sends no data. Every request is a GET without a body and without a query string, to its own site, for one of its own program files or demo files. It makes no request while a run is working. The worker that reads the file runs under the content policy of the page. A browser test checks it.
 24. Runtime files of other projects are never committed. They are fetched from the pinned address and checked against the pinned SHA-256 values.
+25. An install line, a clone line or a pin that the repository publishes names a tag only after that tag exists. LATEST_RELEASE changes in the task that follows the release. The text of a release under docs/releases may name its own tag.
 
 VG008 uses CRLF on every line. VG020 omits the final LF. These are the two exceptions to rule 2's LF requirement.
 

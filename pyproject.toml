@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "vcf-gauntlet"
 dynamic = ["version"]
-description = "A public corpus of small VCF files with known defects, and a table of how real tools react to each one"
+description = "A public corpus of small VCF files with known defects, a table of how real tools react to each one, and a checker and a fixer for your own VCF files"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

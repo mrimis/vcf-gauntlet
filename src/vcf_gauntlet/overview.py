@@ -19,11 +19,11 @@ _LIGHT = {
     "line": "#b7c7bf",
     "inset": "#edf2ec",
     "tag-ink": "#1f302e",
-    "nonzero": "#f6cbc5",
-    "same": "#c1e7d9",
-    "base": "#c7e0f3",
-    "differs": "#f5d8b8",
-    "none": "#e2e4ed",
+    "nonzero": "#edab9f",
+    "same": "#e5f7dc",
+    "base": "#96bdfd",
+    "differs": "#ffd097",
+    "none": "#d2d8e2",
 }
 # One mark and one fill for each of the five summary groups.
 GROUP_SWATCHES = {

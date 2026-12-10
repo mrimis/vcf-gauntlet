@@ -1,6 +1,6 @@
 {
   "title": "vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour",
-  "description": "vcf-gauntlet is a corpus of small synthetic VCF files. Each file changes one condition of a clean base file, and a catalogue defines every change. A results table records how real tools react to each file, with one operation, one file and one tool version per observation. The results can be browsed at https://mrimis.github.io/vcf-gauntlet/. The corpus, the catalogue and the results are licensed under CC BY 4.0 and the code is licensed under MIT.",
+  "description": "vcf-gauntlet is a corpus of small synthetic VCF files. Each file changes one condition of a clean base file, and a catalogue defines every change. A results table records how real tools react to each file, with one operation, one file and one tool version per observation. A checker looks for the same defects in a user's own VCF file. A fixer repairs the ones that it can repair without changing a position, an allele or a genotype. Both also run in a web browser, on the user's own computer. The results can be browsed at https://mrimis.github.io/vcf-gauntlet/. The corpus, the catalogue and the results are licensed under CC BY 4.0 and the code is licensed under MIT.",
   "upload_type": "dataset",
   "creators": [
     {

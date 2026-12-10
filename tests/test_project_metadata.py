@@ -6,6 +6,10 @@ from pathlib import Path
 import pytest
 
 from vcf_gauntlet import __version__
+from vcf_gauntlet.catalogue import FIXABLE_IDS, bundled_catalogue
+from vcf_gauntlet.repair_pages import coverage
+from vcf_gauntlet.repair_results import load_repairs
+from vcf_gauntlet.web_assets import runtime_pin
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -97,3 +101,17 @@ def test_release_notes_preserve_readme_limits_and_provenance():
         expected = readme.split(delimiter, 1)[1].split("\n\n", 1)[0]
         actual = notes.split(delimiter, 1)[1].split("\n\n", 1)[0]
         assert actual == expected
+
+
+def test_release_notes_match_fixer_coverage_and_runtime():
+    notes = (ROOT / "docs" / "releases" / "0.2.0.md").read_text(encoding="utf-8")
+    entries = bundled_catalogue()
+    assert f"It repairs {len(FIXABLE_IDS)} of the {len(entries)} defects," in notes
+    assert coverage(entries, load_repairs(ROOT / "results")) in notes
+    assert f"runs on Pyodide {runtime_pin().version}," in notes
+
+
+def test_corpus_files_match_release_0_1_0():
+    baseline = ROOT / "tests" / "data" / "corpus-files-0.1.0.json"
+    manifest = json.loads((ROOT / "corpus" / "manifest.json").read_bytes())
+    assert manifest["files"] == json.loads(baseline.read_bytes())
