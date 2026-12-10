@@ -261,6 +261,7 @@ def test_offline_links_navigation_and_resources(website):
         website / n
         for n in (
             "index.html",
+            "check.html",
             "operations.html",
             "about.html",
             "base.html",
@@ -331,12 +332,14 @@ def test_offline_links_navigation_and_resources(website):
             )
         assert [name for name, _, _ in menu] == [
             "Overview",
+            "Check",
             "Results",
             "Use",
             "Operations",
             "About",
         ]
-        assert menu[2][1:] == (website / "use.html", "")
+        assert menu[1][1:] == (website / "check.html", "")
+        assert menu[3][1:] == (website / "use.html", "")
         menus.add(tuple(menu))
         assert root.find(".//a").get("href") == "#" + root.find(".//main").attrib["id"]
         for node in root.iter():
@@ -603,6 +606,7 @@ def test_project_links_and_build_credit(website):
     index = page_at(website, "index.html")
     intro = index.find(".//div[@class='intro']")
     assert [(a.text, a.get("href")) for a in intro.iter("a")] == [
+        ("Check a VCF in your browser", "check.html"),
         ("Check your own VCF", "#check"),
         ("Fix what can be fixed", "#fix"),
         ("Skip to the results", "#defects"),

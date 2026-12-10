@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from .catalogue import FIXABLE_IDS, Defect
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .results import Results
+from .web_assets import runtime_pin
 
 GENERATOR = '<meta name="generator" content="vcf-gauntlet">'
 _ROOT_FILES = {"base.html", "index.html", "operations.html", "about.html", "style.css"}
@@ -118,6 +119,19 @@ def _check_destination(out: Path) -> None:
         owned.add("messages.html")
     if b'<a href="repairs.html">Repairs with other tools</a>' in index_bytes:
         owned.update(("repairs.html", "data/repairs.jsonl"))
+    if b'<a href="check.html">Check</a>' in index_bytes:
+        directories.update(("app", "app/pyodide"))
+        owned.update(
+            (
+                "check.html",
+                "app/demo.vcf",
+                "app/check.js",
+                "app/worker.js",
+                "app/vcf_gauntlet.zip",
+                "app/pyodide/NOTICE.txt",
+            )
+        )
+        owned.update(f"app/pyodide/{name}" for name in runtime_pin().files)
     previous = json.loads(manifest.read_bytes())
     if not isinstance(previous, dict) or not isinstance(previous.get("files"), list):
         raise ValueError(f"Invalid previous site manifest: {manifest}")

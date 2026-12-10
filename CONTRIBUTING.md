@@ -33,3 +33,28 @@ vcf-gauntlet repairs --in results --out docs/REPAIRS.md
 ```
 
 Update the four counts in the README if coverage changed. The following hosted run checks the committed data against fresh observations. The project records observations and never verdicts. Describe the command, file, version, status and output comparison so readers can evaluate a result for their own use.
+
+## Update the browser runtime
+
+Update the version, npm archive URL, archive SHA-256 and five file digests in
+`src/vcf_gauntlet/web/pyodide.toml`. Review the upstream licence and record the
+same release and digests in [the method](docs/METHOD.md#the-page-in-the-browser).
+Fetch the runtime and build the preview from the repository root.
+
+```sh
+python tools/fetch_pyodide.py --out pyodide-runtime
+vcf-gauntlet site --results results --corpus corpus --runtime pyodide-runtime --out build/site
+```
+
+Run the native checks and the hosted browser tests in Chromium, Firefox and
+WebKit. Review the comparisons with the CLI and the session’s request log
+before merging a runtime update. The Website workflow fetches the pinned
+files for both the preview and the deployment.
+
+## Update Playwright
+
+Change the exact `playwright==` version in the browser job of the
+[CI workflow](.github/workflows/ci.yml). The next pull request run installs
+the Chromium, Firefox and WebKit builds that belong to that version. Review
+each engine’s CLI comparisons, content policy results and request counts
+before merging the update.

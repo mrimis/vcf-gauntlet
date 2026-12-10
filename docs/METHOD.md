@@ -95,3 +95,70 @@ The fixer applies a fix only for a defect that the checker found, so a file with
 ## Repairs with other tools
 
 A repair is a command of another tool, or a short chain of commands. It is run twice on the clean base and twice on each defect file that it lists. Its output equals the clean base when the command exits zero, the records are identical or equivalent to those of the clean base, the contig lines are identical and the output ends with a line feed. The check does not compare the other header lines. A result for one file makes no promise for another file. The fixer of vcf-gauntlet is not recorded this way. Tests check it on every change.
+
+## The page in the browser
+
+The page loads a module worker, the pinned Pyodide runtime and an archive of
+the same Python package and data files used by the CLI. The worker mounts the
+selected VCF, FASTA and index on its local filesystem. The demo downloads its
+VCF, FASTA and index before the check starts. Each check or fix runs entirely
+on the computer. After each run the worker removes its working files. The
+reader can download the JSON report and the fixed VCF from the browser.
+Before showing a new result, the page revokes the previous download links.
+The page reuses its worker for files of every size. Pressing Stop terminates
+the worker and starts a fresh one, which can fetch the program files again.
+
+The runtime comes from [Pyodide 314.0.8 on npm](https://registry.npmjs.org/pyodide/-/pyodide-314.0.8.tgz).
+The fetch script verifies the SHA-256 of the archive before extracting the
+five files. It verifies each file against the pin before writing them. The
+site builder verifies all five again before publishing the runtime. The
+release pin lives in [pyodide.toml](../src/vcf_gauntlet/web/pyodide.toml).
+
+| File | SHA-256 |
+| --- | --- |
+| `npm archive` | `9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb` |
+| `pyodide.mjs` | `1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70` |
+| `pyodide.asm.mjs` | `22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972` |
+| `pyodide.asm.wasm` | `e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329` |
+| `python_stdlib.zip` | `2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28` |
+| `pyodide-lock.json` | `5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010` |
+
+The checker page sets this Content Security Policy. It starts its worker from
+a blob URL so the worker inherits the page’s policy. The blob contains a
+single import of the site’s worker module. The page revokes the URL when the
+worker is ready or its startup fails.
+
+```text
+default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'
+```
+
+The browser tests compare exit status, report text, JSON and repaired VCF bytes
+with the command line. For a BGZF output the tests compare the unpacked text, because the compressed bytes depend on the zlib library of the Python that wrote them.
+The server that serves the test site counts every request it receives and
+records the method, path with query string, and body length. The tests allow
+only GETs for the listed site files with an empty body and no query string.
+They check that the server receives no request during a run. Playwright also
+records the page state at each site request. Some browsers report reads from
+local blob URLs. The tests count those events separately and check that each
+is a GET for a blob of the page’s origin with no body. The session covers the
+three demo downloads, a file larger than 20 MB, Stop, and reuse of the checker
+after Stop. The tests also check that earlier download URLs are revoked.
+
+To test the content policy, the page and its worker each attempt two POSTs and
+a WebSocket connection to a second local server. The page also attempts a
+dynamic import from that server. Playwright runs each attempt separately.
+The worker import tests run in a second blob module worker created by the
+page. Its own module code performs the imports because the reviewer observed
+Firefox crash when Playwright evaluated a dynamic import inside a worker.
+This worker imports a module from the site, attempts to import one from the
+second server, and tries the two POSTs and the WebSocket connection. Two more
+blob workers test static imports, one from each server. The tests require
+the same-site imports to succeed, every cross-origin attempt to fail, and
+the second server’s request count to stay at zero.
+
+These timings were measured by the reviewer on 2026-12-10 in Chrome 158 with 2 CPU cores.
+The prototype was ready in about 2.5 seconds from a local server. For one million
+records and 47 MB of text, a check took 6 seconds and a fix took 19 to 25 seconds
+using about 0.5 GB of memory. For 238 MB, the check took 25 seconds and the fix
+took 160 seconds using about 1.2 GB. The published page limits fixing to
+100,000,000 bytes of unpacked text.

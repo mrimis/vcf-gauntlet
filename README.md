@@ -4,6 +4,8 @@
 
 A Variant Call Format (VCF) file lists the genetic variants found in a group of samples. On its way from the sequencer to a result, the file passes through many programs. vcf-gauntlet is a set of small test files, each with one known defect, together with a record of what widely used tools did with each one. Its checker looks for the same defects in your own VCF, and its fixer repairs the ones that it safely can.
 
+Try it in the browser, with nothing to install: [Check your VCF](https://mrimis.github.io/vcf-gauntlet/check.html). The file stays on your computer.
+
 [20 defects](docs/CATALOGUE.md) · [9 tools](https://mrimis.github.io/vcf-gauntlet/) · [15 operations per file](docs/SUMMARY.md) · [315 observations](docs/RESULTS.md)
 
 ![Results for 20 defects, 9 tools, 15 operations and 315 observations](docs/overview.svg)

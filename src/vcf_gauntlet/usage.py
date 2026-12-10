@@ -219,6 +219,12 @@ def _render(
         return f"<code>{escape(value)}</code>" if html else f"`{value}`"
 
     guide.section("Check your own VCF", anchor="check-your-own-vcf")
+    browser_link = guide.link(
+        "Check your VCF in the browser", _SITE + "check.html", "check.html"
+    )
+    guide.paragraph(
+        f"You can run the check in your browser, with nothing to install. {browser_link}"
+    )
     guide.paragraph(
         "The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect."
     )

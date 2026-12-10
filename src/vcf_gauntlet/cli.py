@@ -186,7 +186,7 @@ def _stop_handlers() -> Iterator[None]:
                 number = getattr(signal, name, None)
                 if number is not None:
                     previous = signal.getsignal(number)
-                    if previous is not None:
+                    if previous is not None and previous != signal.SIG_IGN:
                         restore.callback(signal.signal, number, previous)
                         signal.signal(number, _stop)
         yield
@@ -260,6 +260,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     usage = commands.add_parser("usage", help="write the adoption guide as Markdown")
     usage.add_argument("--out", required=True, type=Path, metavar="FILE")
     site = commands.add_parser("site", help="build the offline HTML site")
+    site.add_argument("--runtime", type=Path, metavar="DIR")
     site.add_argument("--results", required=True, type=Path, metavar="DIR")
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     site.add_argument("--out", required=True, type=Path, metavar="DIR")
@@ -330,7 +331,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             write_usage(args.out)
             print(f"Wrote usage guide to {args.out}")
         elif args.command == "site":
-            write_site(args.results, args.corpus, args.out)
+            write_site(args.results, args.corpus, args.out, runtime=args.runtime)
             print(f"Wrote site to {args.out}")
         elif args.command == "overview":
             write_overview(args.directory, args.out, compact=args.compact)

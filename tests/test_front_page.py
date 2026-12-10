@@ -309,14 +309,18 @@ def test_readme_purpose_and_links(copy, checker, fixer):
 def test_checker_in_guide_and_front_page(site, front, checker, capsys):
     guide = page_at(site, "use.html")
     section = guide.find(".//main/section")
-    href = front.find("section[@id='check']/p/a")
+    href = front.find("section[@id='check']/p/a[@href='use.html#check-your-own-vcf']")
     assert text(href) == "The whole report and all options"
     assert href.get("href") == f"use.html#{section.get('id')}"
     guide_text = checker["C2"]
     assert section.findtext("h2") == "Check your own VCF"
+    browser_text = "You can run the check in your browser, with nothing to install."
+    label = "Check your VCF in the browser"
     assert [text(p) for p in section.findall("p")] == [
-        guide_text[i] for i in (0, 1, 7, 8, 9, 11, 12, 13)
+        browser_text + " " + label,
+        *(guide_text[i] for i in (0, 1, 7, 8, 9, 11, 12, 13)),
     ]
+    assert section.find("p/a").get("href") == "check.html"
     commands, guide_report = [c.text for c in section.findall("pre/code")]
     assert commands == "\n".join(guide_text[3:6]) + "\n"
     case = CORPUS / "defects/VG015-positions-zero-based.vcf"
@@ -331,11 +335,17 @@ def test_checker_in_guide_and_front_page(site, front, checker, capsys):
     assert re.findall(block, first_section, re.M | re.S) == [commands, fresh]
     md_prose = re.sub(block, "", first_section, flags=re.M | re.S)
     assert [line for line in md_prose.splitlines() if line] == [
-        guide_text[i] for i in (0, 1, 7, 8, 9, 11, 12, 13)
+        browser_text
+        + " ["
+        + label
+        + "](https://mrimis.github.io/vcf-gauntlet/check.html)",
+        *(guide_text[i] for i in (0, 1, 7, 8, 9, 11, 12, 13)),
     ]
     section = front.find("section[@id='check']")
+    assert section.find("p/a").get("href") == "check.html"
     assert [child.tag for child in section] == [
         "h2",
+        "p",
         "p",
         "pre",
         "p",
@@ -346,6 +356,7 @@ def test_checker_in_guide_and_front_page(site, front, checker, capsys):
     ]
     expected = checker["C4"]
     assert [text(p) for p in section.findall("p")[:-1]] == [
+        browser_text + " " + label,
         expected[4].format(defects=len(catalogue_titles())),
         expected[6],
         expected[7],

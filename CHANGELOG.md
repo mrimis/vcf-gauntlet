@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Run the checker and fixer in the browser using the pinned Pyodide runtime, with local file access and downloadable reports.
+- Preserve inherited ignored signals when starting a check or fix, including hangups ignored by `nohup`.
+
 - Show recorded commands with POSIX shell quoting so their arguments survive copying from the site.
 - Clean up interrupted checks and fixes, and explain read-only output folders and insufficient disk space.
 
