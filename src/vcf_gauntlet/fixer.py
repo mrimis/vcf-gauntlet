@@ -17,6 +17,7 @@ from .check_report import check_file
 from .checker import vcf_lines
 from .fix_report import FixReport, build_fix_report, render_fix_report
 from .fix_rewrite import prepare_round
+from .manifest import file_sha256
 
 _EXISTS = "The output file exists already. The fixer does not overwrite a file."
 _VERIFY = "The fixer could not verify its output. It wrote nothing."
@@ -40,6 +41,38 @@ def _verified_copy(candidate: Path, plain: Path, bgzf: bool) -> None:
     except (OSError, EOFError, zlib.error) as error:
         raise ValueError(_VERIFY) from error
     raise ValueError(_VERIFY)
+
+
+def _remove_owned(out: Path, owned: os.stat_result) -> None:
+    try:
+        if os.path.samestat(out.stat(), owned):
+            out.unlink()
+    except FileNotFoundError:
+        pass
+
+
+def _publish_output(stage: Path, out: Path) -> os.stat_result:
+    owned = stage.stat()
+    try:
+        os.link(stage, out)
+        return owned
+    except FileExistsError as error:
+        raise ValueError(_EXISTS) from error
+    except OSError:
+        # Exclusive creation also protects an output claimed during the run.
+        pass
+    try:
+        target = out.open("xb")
+    except FileExistsError as error:
+        raise ValueError(_EXISTS) from error
+    owned = os.fstat(target.fileno())
+    try:
+        with target, stage.open("rb") as payload:
+            shutil.copyfileobj(payload, target)
+    except BaseException:
+        _remove_owned(out, owned)
+        raise
+    return owned
 
 
 def _validate_report_path(dest: Path, protected: list[Path]) -> None:
@@ -115,13 +148,13 @@ def _run_rounds(
             if not plan.allowed:
                 break
             candidate = work / f"round-{rounds + 1}.vcf"
-            edits = plan.rewrite(candidate)
-        with current.open("rb") as old, candidate.open("rb") as new:
-            if _same_data(old, new):
-                break
+            prior_hash = file_sha256(current)
+            edits = plan.rewrite(candidate, discard_source=True)
+        current = candidate
+        if file_sha256(current) == prior_hash:
+            break
         rounds += 1
         applied.update(edits)
-        current = candidate
         if rounds < 3:
             checked = check_file(current, reference, scratch=work, decompressed=True)
     after = check_file(current, reference, scratch=work, decompressed=True)
@@ -156,7 +189,11 @@ def fix_file(
         protected.extend((reference, Path(str(reference) + ".fai")))
     if json_out is not None:
         _validate_report_path(json_out, protected)
-    with TemporaryDirectory(prefix=".vcf-gauntlet-", dir=out.parent) as directory:
+    try:
+        scratch = TemporaryDirectory(prefix=".vcf-gauntlet-", dir=out.parent)
+    except PermissionError as error:
+        raise ValueError("The folder of the output file cannot be written.") from error
+    with scratch as directory:
         work = Path(directory)
         source = work / "input.vcf"
         with source.open("wb") as stream:
@@ -177,19 +214,13 @@ def fix_file(
                     "utf-8"
                 )
             )
-        # A hard link publishes the complete file atomically and cannot replace
-        # a destination that another process has created during the run.
-        try:
-            os.link(stage, out)
-        except FileExistsError as error:
-            raise ValueError(_EXISTS) from error
+        owned = _publish_output(stage, out)
         try:
             _verified_copy(out, current, bgzf)
             if json_out is not None:
                 _publish_json(json_stage, json_out, protected)
         except BaseException:
-            if out.exists() and out.samefile(stage):
-                out.unlink()
+            _remove_owned(out, owned)
             raise
     return report
 

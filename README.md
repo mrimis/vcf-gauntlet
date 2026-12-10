@@ -29,7 +29,7 @@ vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz
 vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
 ```
 
-After a fix it reads its output back and compares it with the input, record by record. [Usage guide](docs/USAGE.md)
+After a fix it reads its output back and compares it with the input, record by record. For 8 of the 9 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](docs/REPAIRS.md) [Usage guide](docs/USAGE.md)
 
 ## What it is for
 

@@ -39,4 +39,4 @@ Version 0.1.0 is the first public release.
 
 ## Output correctness
 
-- [ ] Compare repaired outputs with the clean answer key.
+- [x] Compare repaired outputs with the clean answer key.

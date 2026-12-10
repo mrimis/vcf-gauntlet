@@ -129,10 +129,10 @@ def test_check_instructions_and_citation_placement():
     where = lines.index(
         "  Fix: The fixer leaves this defect alone. A repair would change positions."
     )
-    assert (
-        lines[where + 1]
-        == "  More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html"
-    )
+    assert lines[where + 1 : where + 3] == [
+        "  Repairs recorded for the test file: Add one to POS on chr3 (awk)",
+        "  More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html",
+    ]
     assert [line.split(": ", 1)[0] for line in lines[-4:]] == [
         "Recorded with",
         "Cite",
@@ -269,17 +269,76 @@ def test_not_fixed_blocks_use_last_counts_and_reasons(key, held, expected):
     assert fixed["count"] == 70 and not fixed["new"]
     assert fixed["done"] == "The defect is not found any more after the fixes above."
     (block,) = result["not_fixed"]
-    assert list(block) == ["id", "title", "count", "unit", "reason", "new", "url"]
+    assert list(block) == [
+        "id",
+        "title",
+        "count",
+        "unit",
+        "reason",
+        "new",
+        "url",
+        "repairs",
+    ]
     assert block["new"] and block["reason"] == expected
     assert block["count"] == next(
         d["count"] for d in after["defects"] if d["id"] == key
     )
     text = render_fix_report(result)
+    expected_repairs = next(d["repairs"] for d in after["defects"] if d["id"] == key)
+    assert block["repairs"] == expected_repairs
+    names = "; ".join(f"{r['title']} ({r['tool']})" for r in expected_repairs)
     assert (
         f"  Why: {expected}\n"
         "  Note: the first check did not find this defect. It showed after another fix.\n"
+        f"  Repairs recorded for the test file: {names or 'none'}\n"
         f"  More: {block['url']}\n"
     ) in text
+
+
+@pytest.mark.parametrize(
+    ("defect", "expected"),
+    [
+        (
+            "VG015",
+            [
+                {
+                    "id": "awk-shift-pos-chr3",
+                    "title": "Add one to POS on chr3",
+                    "tool": "awk",
+                }
+            ],
+        ),
+        ("VG011", []),
+    ],
+)
+def test_fix_reports_recorded_repairs(defect, expected, tmp_path, capsys):
+    path = tmp_path / "report.json"
+    assert (
+        main(
+            [
+                "fix",
+                str(corpus_file(defect)),
+                "--reference",
+                str(REFERENCE),
+                "--out",
+                str(tmp_path / "output.vcf"),
+                "--json",
+                str(path),
+            ]
+        )
+        == 1
+    )
+    capture = capsys.readouterr()
+    assert not capture.err
+    result = json.loads(path.read_bytes())
+    (remaining,) = result["not_fixed"]
+    assert remaining["id"] == defect and list(remaining)[-1] == "repairs"
+    assert remaining["repairs"] == expected
+    assert all(list(row) == ["id", "title", "tool"] for row in remaining["repairs"])
+    line = "  Repairs recorded for the test file: " + (
+        "Add one to POS on chr3 (awk)" if expected else "none"
+    )
+    assert f"\n{line}\n  More: {remaining['url']}\n" in capture.out
 
 
 @pytest.mark.parametrize(

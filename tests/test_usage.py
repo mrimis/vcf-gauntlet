@@ -110,10 +110,23 @@ def test_documented_fields_match_published_data(guide):
         json.loads(line)
         for line in (site / "data/observations.jsonl").read_bytes().splitlines()
     ]
+    repairs = [
+        json.loads(line)
+        for line in (site / "data/repairs.jsonl").read_bytes().splitlines()
+    ]
+    assert "https://mrimis.github.io/vcf-gauntlet/data/repairs.jsonl" in markdown
+    assert page.find(".//a[@href='data/repairs.jsonl']") is not None
+    env = json.loads((site / "data/environment.json").read_bytes())
+    repair_keys = {k for k in env if k.startswith("repair")}
+    env_list = page.find(".//dl[@id='repair-environment-fields']")
+    assert {k.text for k in env_list.findall("div/dt/code")} == repair_keys
+    for key in repair_keys:
+        assert f"| `{key}` |" in markdown
     for name, items in (
         ("Manifest", [manifest]),
         ("Catalogue", catalogue),
         ("Observation", observations),
+        ("Repair", repairs),
     ):
         actual = set().union(*(field_paths(item) for item in items))
         (field_list,) = page.findall(f".//dl[@id='{name.lower()}-fields']")

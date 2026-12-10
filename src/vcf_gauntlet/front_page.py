@@ -45,6 +45,7 @@ _WORDS = {
     "Exit status": "The number that a command returns when it ends. Zero means that it reported success.",
     "Clean base": "The test file without any defect.",
     "Defect": "One deliberate change to the clean base.",
+    "Repair": "A command of another tool that was run on a test file and gave back the clean base.",
 }
 
 
@@ -88,6 +89,7 @@ def render_introduction(
     base_counts: dict[str, int],
     report: str,
     fix_report: str,
+    repair_coverage: str,
 ) -> str:
     names = [escape(name) for name in sorted(matrix.versions)]
     tool_names = (
@@ -110,6 +112,7 @@ def render_introduction(
 <p>Here is the real report for the test file VG009 with the reference of the corpus.</p>
 <pre><code>{escape(fix_excerpt)}</code></pre>
 <p>After a fix the fixer reads its output back and compares it with the input, record by record. If the two differ in more than the fixes, it writes nothing.</p>
+<p>{escape(repair_coverage)} <a href="repairs.html">Repairs with other tools</a></p>
 <p><a href="use.html#fix-what-can-be-fixed">What the fixer does for each defect</a></p></section>
 <section id="problem"><h2>The problem</h2>
 <p>Two VCF files can both look fine and still differ in small ways. One names a chromosome 1 and the other names it chr1. One counts positions from zero. One was saved by a Windows program.</p>

@@ -3,6 +3,8 @@
 import gzip
 import json
 import socket
+import tomllib
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -45,7 +47,7 @@ def check_with_json(tmp_path, capsys, file, reference):
 @pytest.mark.parametrize(
     "with_ref", [False, True], ids=["without-reference", "with-reference"]
 )
-def test_reviewed_corpus(name, with_ref, tmp_path, capsys):
+def test_reviewed_corpus(name, with_ref, tmp_path, capsys, successful_repairs):
     defect = name.split("-", 1)[0] if name != "base.vcf" else None
     file = CORPUS / "defects" / name if defect else CORPUS / name
     rc, data, console = check_with_json(
@@ -98,7 +100,18 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys):
             "recorded",
             "fixable",
             "fix",
+            "repairs",
         ]
+        expected_repairs = successful_repairs[d["id"]]
+        assert d["repairs"] == expected_repairs
+        assert all(list(repair) == ["id", "title", "tool"] for repair in d["repairs"])
+        if d["status"] == "found":
+            names = "; ".join(f"{r['title']} ({r['tool']})" for r in expected_repairs)
+            assert (
+                f"  Fix: {d['fix']}\n"
+                f"  Repairs recorded for the test file: {names or 'none'}\n"
+                f"  More: {d['url']}\n"
+            ) in console
         assert 0 <= len(d["evidence"]) <= 5
         assert bool(d["evidence"]) == bool(d["count"])
         assert bool(d["reason"]) == (d["status"] == "not_checked")
@@ -129,6 +142,25 @@ def test_reviewed_corpus(name, with_ref, tmp_path, capsys):
         assert d["recorded"] == buckets and list(d["recorded"]) == list(buckets)
     assert console.startswith("vcf-gauntlet check, version ")
     assert ("\nFOUND\n" in console) == bool(found)
+
+
+@pytest.fixture(scope="module")
+def successful_repairs():
+    definitions = tomllib.loads(
+        (ROOT / "tools/repairs.toml").read_text(encoding="utf-8")
+    )
+    order = {r["id"]: i for i, r in enumerate(definitions["repair"])}
+    runs = [
+        json.loads(line)
+        for line in (ROOT / "results/repairs.jsonl").read_bytes().splitlines()
+    ]
+    matches = defaultdict(list)
+    for run in sorted(runs, key=lambda r: order[r["repair"]]):
+        if run["defect_id"] and run["equals_base"]:
+            matches[run["defect_id"]].append(
+                {"id": run["repair"], "title": run["title"], "tool": run["tool"]}
+            )
+    return matches
 
 
 def vcf(tmp, variants, contig="x"):

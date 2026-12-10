@@ -19,6 +19,7 @@ from .harness import observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
 from .overview import write_overview
 from .reference import build_reference, write_reference
+from .repair_pages import write_repairs
 from .results import write_results, write_summary
 from .site import write_site
 from .usage import write_usage
@@ -190,13 +191,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     observe_command.add_argument(
         "--require-clean-exit0",
         action="store_true",
-        help="fail after saving results if any operation failed on the clean base",
+        help="fail after saving results if any operation or repair failed on the clean base",
     )
     observe_command.add_argument(
         "--timeout", type=float, metavar="SECONDS", default=60.0
     )
     for name, help_text in (
         ("results", "render per-tool observation tables"),
+        ("repairs", "render the recorded repair comparisons"),
         ("summary", "summarise operation outcomes for each defect"),
         ("overview", "draw the observation matrix as an SVG picture"),
     ):
@@ -268,6 +270,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "overview":
             write_overview(args.directory, args.out, compact=args.compact)
             print(f"Wrote overview to {args.out}")
+        elif args.command == "repairs":
+            write_repairs(args.directory, args.out)
+            print(f"Wrote repairs to {args.out}")
         elif args.command == "summary":
             write_summary(args.directory, args.out)
             print(f"Wrote summary to {args.out}")

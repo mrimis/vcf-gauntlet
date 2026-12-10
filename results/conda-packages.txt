@@ -21,7 +21,9 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   fonts-conda-forge          1              hc364b38_1            conda-forge
   freetype                   2.15.0         ha770c72_0            conda-forge
   gatk4                      4.6.2.0        py310hdfd78af_0       bioconda   
+  gawk                       5.4.2          h3da4d68_0            conda-forge
   giflib                     5.2.2          ha257d8a_1            conda-forge
+  gmp                        6.3.0          hfd2156b_3            conda-forge
   graphite2                  1.3.15         h54a6638_1            conda-forge
   gsl                        2.6            he838d99_2            conda-forge
   harfbuzz                   12.2.0         h15599e2_0            conda-forge
@@ -33,6 +35,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   lcms2                      2.20           h9073bf1_0            conda-forge
   ld_impl_linux-64           2.46.1         default_hbd61a6d_103  conda-forge
   lerc                       4.3.0          he78707d_0            conda-forge
+  libasprintf                1.0            h0e23cf9_1            conda-forge
   libblas                    3.11.0         12_h4a7cf45_openblas  conda-forge
   libboost                   1.84.0         h6c02f8c_7            conda-forge
   libcblas                   3.11.0         12_h0358290_openblas  conda-forge
@@ -47,6 +50,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   libfreetype6               2.15.0         h5e6c136_0            conda-forge
   libgcc                     16.2.0         ha9f2e26_7            conda-forge
   libgcc-ng                  16.2.0         h69a702a_7            conda-forge
+  libgettextpo               1.0            h0e23cf9_1            conda-forge
   libgfortran                16.2.0         h69a702a_7            conda-forge
   libgfortran5               16.2.0         h6b99dfc_7            conda-forge
   libglib                    2.90.2         hb382ddc_0            conda-forge
@@ -71,6 +75,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   libxcb                     1.17.0         hb83e432_3            conda-forge
   libxcrypt                  4.4.38         h280c20c_0            conda-forge
   libzlib                    1.3.2          hc0fcb76_4            conda-forge
+  mpfr                       4.2.2          ha2cb11d_1            conda-forge
   ncurses                    6.6            hdb14827_1            conda-forge
   numpy                      2.4.6          py311h2e04523_0       conda-forge
   openjdk                    17.0.17        h777afb3_0            conda-forge

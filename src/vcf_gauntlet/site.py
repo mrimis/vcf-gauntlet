@@ -5,13 +5,21 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from . import CITATION_AUTHOR, CITATION_TITLE, CONCEPT_DOI, __version__, front_page
+from . import (
+    CITATION_AUTHOR,
+    CITATION_TITLE,
+    CONCEPT_DOI,
+    __version__,
+    front_page,
+    repair_pages,
+)
 from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
-from .catalogue import Defect, bundled_catalogue
+from .catalogue import FIXABLE_IDS, Defect, bundled_catalogue
 from .check_report import example_report
 from .fixer import example_fix_report
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .messages import render_messages
+from .repair_results import RepairPair, RepairRow, load_repairs
 from .results import (
     CORE_DESCRIPTION,
     GROUP_LABELS,
@@ -139,6 +147,8 @@ def _index(
     base_counts: dict[str, int],
     report: str,
     fix_report: str,
+    pairs: tuple[RepairPair, ...],
+    repair_coverage: str,
 ) -> str:
     summary = summary_rows(matrix, entries)
     counts = (
@@ -157,13 +167,19 @@ def _index(
 <p class="entry-links"><a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>""",
         front_page.render_introduction(
-            matrix, summary, base_counts, report, fix_report
+            matrix, summary, base_counts, report, fix_report, repair_coverage
         ),
         front_page.render_reading(matrix, entries),
-        '<section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts.</p>',
+        '<section id="defects"><h2>Defect summary</h2><p>Counts show operations per defect. The non-zero exit group includes signals and timeouts. The last column counts the recorded repairs with other tools.</p>',
     ]
     rows = []
     for entry, totals in summary:
+        count = sum(
+            pair.on_file["equals_base"] for pair in pairs if pair.defect_id == entry.id
+        )
+        repairs_link = (
+            f'<a href="defects/{entry.id}.html#repairs">{count}</a>' if count else "0"
+        )
         rows.append(
             _row(
                 _defect_link(entry),
@@ -172,13 +188,14 @@ def _index(
                     escape(entry.category),
                     escape(entry.spec_validity),
                     *(str(total) for total in totals),
+                    repairs_link,
                 ],
                 f'data-defect="{escape(entry.id)}"',
             )
         )
     body.append(
         _table(
-            ("ID", "Title", "Category", "Spec validity", *GROUP_LABELS),
+            ("ID", "Title", "Category", "Spec validity", *GROUP_LABELS, "Repairs"),
             rows,
             "Defect summary",
             'id="summary"',
@@ -327,8 +344,77 @@ def _changes(before: bytes, after: bytes) -> str:
     )
 
 
+def _repair_result(row: RepairRow) -> str:
+    if row["status"] != "exit0":
+        return _badge(row["status"], row["status"])
+    return escape(repair_pages.result_label(row))
+
+
+def _file_repairs(entry: Defect, filename: str, pairs: tuple[RepairPair, ...]) -> str:
+    parts = ['<section id="repairs"><h2>Repairs</h2>']
+    if entry.id in FIXABLE_IDS:
+        parts.extend(
+            (
+                "<p>The fixer of vcf-gauntlet gives back the clean base from this file, byte for byte. A test of the project checks that on every change.</p>",
+                f"<pre><code>vcf-gauntlet fix {escape(Path(filename).name)} --out fixed.vcf --reference reference.fa</code></pre>",
+            )
+        )
+    if pairs:
+        parts.append(
+            "<p>Each command below is a command of another tool. It was run on this file and on the clean base with the pinned tools.</p>"
+        )
+    else:
+        parts.append("<p>No repair with another tool is recorded for this defect.</p>")
+    for pair in pairs:
+        row = pair.on_file
+        parts.append(
+            f'<article class="observation" id="repair-{escape(row["repair"])}"><h3>{escape(row["title"])}</h3>'
+            f'{_commands(row["steps"])}<p class="version">{escape(row["tool"])} · {escape(row["tool_version"])}</p>'
+            f'<dl class="field-list"><div><dt>On this file</dt><dd>{_repair_result(row)}</dd></div>'
+            f"<div><dt>On the clean base</dt><dd>{_repair_result(pair.on_base)}</dd></div></dl>"
+        )
+        if row["stderr_tail"]:
+            lines = "\n".join(row["stderr_tail"])
+            parts.append(f"<h4>Stderr tail</h4><pre><code>{escape(lines)}</code></pre>")
+        parts.append("</article>")
+    return "".join(parts) + "</section>"
+
+
+def _repairs_table(entries: tuple[Defect, ...], pairs: tuple[RepairPair, ...]) -> str:
+    titles = {entry.id: entry.title for entry in entries}
+    rows = []
+    for pair in pairs:
+        row = pair.on_file
+        rows.append(
+            _row(
+                escape(pair.defect_id),
+                [
+                    escape(titles[pair.defect_id]),
+                    f'<a href="{escape(repair_pages.block_link(pair))}">{escape(row["title"])}</a>',
+                    escape(row["tool"]),
+                    _repair_result(row),
+                    _repair_result(pair.on_base),
+                ],
+            )
+        )
+    intro = repair_pages.introduction('<a href="index.html#fix">its own section</a>')
+    body = f"<h1>{repair_pages.TITLE}</h1><p>{intro}</p>" + _table(
+        repair_pages.COLUMNS, rows, repair_pages.TITLE, 'id="repair-runs"'
+    )
+    return _page(
+        repair_pages.TITLE,
+        "Recorded repair commands on each defect file and the clean base.",
+        body,
+    )
+
+
 def _defect(
-    entry: Defect, filename: str, contents: bytes, base: bytes, matrix: Results
+    entry: Defect,
+    filename: str,
+    contents: bytes,
+    base: bytes,
+    matrix: Results,
+    pairs: tuple[RepairPair, ...],
 ) -> str:
     facts = (
         ("Category", entry.category),
@@ -362,6 +448,7 @@ def _defect(
         f"<section><h2>What the checker looks for</h2><p>{escape(entry.check)}</p></section>"
         f"<section><h2>What the fixer does</h2><p>{escape(entry.fix)}</p></section>"
     )
+    body.append(_file_repairs(entry, filename, pairs))
     body.append(_changes(base, contents))
     body.append(_observations(filename, matrix))
     return _page(
@@ -463,16 +550,21 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
     payloads.update(data_downloads(results, entries, matrix))
     base = payloads["corpus/base.vcf"]
     headers, base_counts = _base_details(base)
+    pairs = load_repairs(results)
+    repair_coverage = repair_pages.coverage(entries, pairs)
     report = example_report()
     fix_report = example_fix_report()
     pages = {
         "base.html": _base(headers, base_counts, matrix),
-        "index.html": _index(matrix, entries, base_counts, report, fix_report),
+        "index.html": _index(
+            matrix, entries, base_counts, report, fix_report, pairs, repair_coverage
+        ),
         "use.html": _page(
             "Use the corpus",
             "Get the corpus, use it in your own tests and read the published observations.",
-            render_usage_html(report, fix_report),
+            render_usage_html(report, fix_report, repair_coverage),
         ),
+        "repairs.html": _repairs_table(entries, pairs),
         "messages.html": _page(
             "Find by message",
             "Look up a recorded tool message and open the observations that printed it.",
@@ -484,7 +576,12 @@ def write_site(results: Path, corpus: Path, out: Path) -> None:
     for entry in entries:
         filename = f"defects/{entry.id}-{entry.slug}.vcf"
         pages[f"defects/{entry.id}.html"] = _defect(
-            entry, filename, payloads["corpus/" + filename], base, matrix
+            entry,
+            filename,
+            payloads["corpus/" + filename],
+            base,
+            matrix,
+            tuple(pair for pair in pairs if pair.defect_id == entry.id),
         )
     payloads.update((name, page.encode("utf-8")) for name, page in pages.items())
     stylesheet = Path(__file__).with_name("site.css").read_text(encoding="utf-8")
