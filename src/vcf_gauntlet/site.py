@@ -69,7 +69,7 @@ def _page(
     if checker_runtime is not None:
         policy = (
             '<meta http-equiv="Content-Security-Policy" content="'
-            "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; "
+            "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
             "connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; "
             """form-action 'none'">"""
         )

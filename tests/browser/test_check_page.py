@@ -47,7 +47,12 @@ def compare(site, action, vcf, refs, folder, group, *, fixed_name=None):
     assert data == json.loads(json_file.read_bytes()), vcf.name
     if action == "fix":
         name, content = site.download("fixed")
-        assert name == output.name and content == output.read_bytes(), vcf.name
+        assert name == output.name, vcf.name
+        expected_bytes = output.read_bytes()
+        if output.suffix in {".gz", ".bgz"}:
+            assert gzip.decompress(content) == gzip.decompress(expected_bytes), vcf.name
+        else:
+            assert content == expected_bytes, vcf.name
     return data
 
 
@@ -276,6 +281,9 @@ def test_earlier_download_urls_revoked(chromium, session):
     };
     """
     with session(init_script=watch_urls) as site:
+        bootstrap = site.page.workers[0].url
+        at_ready = site.page.evaluate("() => window.browserTestUrls")
+        assert at_ready == {"created": [bootstrap], "revoked": [bootstrap]}
         site.select(next((CORPUS / "defects").glob("VG008-*.vcf")))
         site.run("check", "download lifetime check")
         check_url = site.page.locator("#download-json").get_attribute("href")
@@ -286,7 +294,8 @@ def test_earlier_download_urls_revoked(chromium, session):
             for link in ("fixed", "json")
         }
         assert len(fixed_urls) == 2 and fixed_urls == set(prior["created"]) - {
-            check_url
+            check_url,
+            bootstrap,
         }
         assert check_url in prior["revoked"] and fixed_urls.isdisjoint(prior["revoked"])
         site.run("check", "download lifetime check")

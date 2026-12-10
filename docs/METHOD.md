@@ -123,19 +123,25 @@ release pin lives in [pyodide.toml](../src/vcf_gauntlet/web/pyodide.toml).
 | `python_stdlib.zip` | `2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28` |
 | `pyodide-lock.json` | `5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010` |
 
-The checker page sets this Content Security Policy.
+The checker page sets this Content Security Policy. It starts its worker from
+a blob URL so the worker inherits the page’s policy. The blob contains a
+single import of the site’s worker module. The page revokes the URL when the
+worker is ready or its startup fails.
 
 ```text
-default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'
 ```
 
 The browser tests compare exit status, report text, JSON and repaired VCF bytes
-with the command line. They record the page state and check the origin, path,
+with the command line. For a BGZF output the tests compare the unpacked text, because the compressed bytes depend on the zlib library of the Python that wrote them.
+The tests record the page state and check the origin, path,
 method, query string and body of each request. Only GET requests for the
 page's own files are allowed, with no query string or body. The tests cover
 loading the three demo files, processing a file larger than 20 MB without a
 request, and restarting after Stop. They also check that the page revokes
-download URLs from the previous result.
+download URLs from the previous result. From both the page and its worker, the
+tests attempt two POSTs, a module import and a WebSocket connection to a second
+local server. They check that all four fail and the server receives nothing.
 
 These timings were measured by the reviewer on 2026-12-10 in Chrome 158 with 2 CPU cores.
 The prototype was ready in about 2.5 seconds from a local server. For one million

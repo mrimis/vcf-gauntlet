@@ -115,12 +115,18 @@ def serve(directory):
 
 
 class Session:
-    def __init__(self, page, origin, received, counts):
+    def __init__(self, page, origin, received, counts, runtime):
         self.page = page
         self.origin = origin
         self.received = received
         self.counts = counts
         self.requests = []
+        self.blobs = []
+        self.worker_urls = []
+        self.download_urls = set()
+        self.expected_workers = int(runtime)
+        page.on("worker", lambda worker: self.worker_urls.append(worker.url))
+        page.on("download", lambda item: self.download_urls.add(item.url))
         self.trace = []
         self.errors = []
         self.messages = []
@@ -145,7 +151,8 @@ class Session:
 
     def request(self, req):
         if req.url.startswith("blob:" + self.origin + "/"):
-            return  # A local download handle does not make an HTTP request.
+            self.blobs.append((req.method, req.url, req.post_data_buffer))
+            return  # Worker bootstrap and download handles do not go on the wire.
         self.requests.append((req.method, req.url, req.post_data_buffer))
 
     def inspect_route(self, route):
@@ -197,6 +204,20 @@ class Session:
         return f"Status: {status}\nConsole: {self.messages}\nPage errors: {self.errors}"
 
     def private(self):
+        assert (
+            len(set(self.worker_urls)) == len(self.worker_urls) == self.expected_workers
+        )
+        assert all(
+            url.startswith("blob:" + self.origin + "/") for url in self.worker_urls
+        )
+        used = Counter()
+        for method, url, body in self.blobs:
+            assert method == "GET" and body is None
+            if url in self.worker_urls:
+                used[url] += 1
+            else:
+                assert url in self.download_urls, url
+        assert all(count == 1 for count in used.values()), used
         for method, url, body in self.requests:
             assert (
                 method == "GET"
@@ -237,6 +258,8 @@ class Session:
         assert self.page.locator("#fix-button").is_disabled()
 
     def click(self, selector):
+        if selector == "#stop-button":
+            self.expected_workers += 1
         control = self.page.locator(selector)
         assert control.is_visible() and control.is_enabled(), selector
         # Dispatch a real pointer click without Playwright's animation-frame
@@ -279,7 +302,7 @@ def session(browser, counts):
                 context.add_init_script(init_script)
             page = context.new_page()
             page.set_default_timeout(120_000)
-            site = Session(page, origin, received, counts)
+            site = Session(page, origin, received, counts, runtime)
             try:
                 page.goto(origin + "/check.html")
                 if runtime:
@@ -299,3 +322,10 @@ def session(browser, counts):
                 raise
 
     return open_site
+
+
+@pytest.fixture
+def site_origin():
+    directory = Path(os.environ["VCF_GAUNTLET_BROWSER_SITE"]).resolve()
+    with serve(directory) as (origin, _):
+        yield origin

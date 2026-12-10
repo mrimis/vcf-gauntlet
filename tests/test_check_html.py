@@ -9,7 +9,7 @@ from vcf_gauntlet import web_assets
 from vcf_gauntlet.site import write_site
 
 POLICY = (
-    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; "
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
     "connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
 )
 INTRO = (
@@ -19,8 +19,8 @@ INTRO = (
 PRIVACY = (
     "This page reads the file here and does not upload it. The only requests it makes are downloads of its own program files "
     "from this site, about 7 MB on the first visit, and of the three small demo files. It asks for the program files when the "
-    "page opens and again after Stop. It makes no request while it works on a file. The content policy of the page forbids "
-    "every request to another site. A browser test of the project checks all of this on every change."
+    "page opens and again after Stop. It makes no request while it works on a file. The content policy forbids every "
+    "request to another site, for the page and for the worker that reads the file. A browser test of the project checks all of this on every change."
 )
 LIMITS = (
     "The page runs the same Python code as the command line, compiled for the browser, and it is slower. "

@@ -63,25 +63,51 @@ async function fetched(path, signal) {
 function startWorker() {
     available = false;
     worker?.terminate();
-    const next = new Worker(new URL("./worker.js", import.meta.url), {type: "module"});
-    worker = next;
-    next.onerror = (event) => {
-        if (worker !== next) return;
-        available = false;
-        state("error", event.message || "Could not start the checker.");
-    };
-    next.onmessage = ({data}) => {
-        if (worker !== next) return;
-        if (data.type === "ready") {
-            available = true;
-            state("ready", "Ready.");
-        } else if (available) {
-            finish(data);
-        } else {
-            state("error", data.text);
+    worker = undefined;
+    let next;
+    let bootstrapUrl;
+
+    function releaseBootstrap() {
+        if (bootstrapUrl) {
+            URL.revokeObjectURL(bootstrapUrl);
+            bootstrapUrl = undefined;
         }
-    };
-    next.postMessage({type: "initialize", ...program});
+    }
+
+    function failed(message) {
+        releaseBootstrap();
+        if (worker !== next) return;
+        next?.terminate();
+        worker = undefined;
+        available = false;
+        state("error", message || "Could not start the checker.");
+    }
+
+    try {
+        // A blob worker inherits this page's CSP. The import stays relative
+        // to check.js so the same site also works under a path prefix.
+        const moduleUrl = new URL("./worker.js", import.meta.url).href;
+        const source = "import " + JSON.stringify(moduleUrl) + ";\n";
+        bootstrapUrl = URL.createObjectURL(new Blob([source], {type: "text/javascript"}));
+        next = new Worker(bootstrapUrl, {type: "module"});
+        worker = next;
+        next.onerror = (event) => failed(event.message);
+        next.onmessage = ({data}) => {
+            if (worker !== next) return;
+            if (data.type === "ready") {
+                releaseBootstrap();
+                available = true;
+                state("ready", "Ready.");
+            } else if (available) {
+                finish(data);
+            } else {
+                failed(data.text);
+            }
+        };
+        next.postMessage({type: "initialize", ...program});
+    } catch (error) {
+        failed(error.message);
+    }
 }
 
 function finish(data) {
