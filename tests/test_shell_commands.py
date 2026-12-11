@@ -6,7 +6,7 @@ import tomllib
 import pytest
 from test_site import ROOT, build, page_at
 
-from vcf_gauntlet.site import _argument
+from vcf_gauntlet.operations import shell_argument
 
 
 @pytest.mark.parametrize(
@@ -29,7 +29,7 @@ from vcf_gauntlet.site import _argument
     ],
 )
 def test_shell_argument(argument, shown):
-    assert _argument(argument) == shown
+    assert shell_argument(argument) == shown
     assert shlex.split(shown, posix=True) == [argument]
 
 

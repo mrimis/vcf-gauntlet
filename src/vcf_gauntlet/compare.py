@@ -168,3 +168,10 @@ def compare_output(
         "contigs_vs_clean_run": contigs_clean,
         "comparison_sha256": actual.digest(),
     }
+
+
+def input_record_count(contents: bytes) -> int:
+    """Count record lines in a corpus VCF for reports and file pages."""
+    return sum(
+        1 for line in contents.splitlines() if line and not line.startswith(b"#")
+    )

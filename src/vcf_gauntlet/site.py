@@ -1,7 +1,6 @@
 """Render an offline website from the catalogue, corpus and observations."""
 
 import difflib
-import re
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -19,9 +18,11 @@ from ._site_files import GENERATOR, corpus_downloads, data_downloads, publish
 from .catalogue import FIXABLE_IDS, Defect, bundled_catalogue
 from .check_page import render_check_page
 from .check_report import example_report
+from .compare import input_record_count
 from .fixer import example_fix_report
 from .manifest import BASE_PATHS, MANIFEST_PATH
 from .messages import render_messages
+from .operations import command_lines
 from .repair_results import RepairPair, RepairRow, load_repairs
 from .results import (
     CORE_DESCRIPTION,
@@ -285,25 +286,9 @@ def _index(
     )
 
 
-def _argument(value: str) -> str:
-    if re.fullmatch(r"[a-zA-Z0-9_@%+=:,./{}-]+", value):
-        return value
-    return "'" + value.replace("'", r"'\''") + "'"
-
-
 def _commands(steps: list[dict[str, object]]) -> str:
-    commands = []
-    for step in steps:
-        args = step["args"]
-        if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
-            raise ValueError("Operation command arguments must be strings")
-        line = " ".join(_argument(arg) for arg in args)
-        if isinstance(target := step.get("stdout"), str):
-            line += " > " + _argument(target)
-        commands.append(line)
-    return (
-        '<pre class="commands"><code>' + escape("\n".join(commands)) + "</code></pre>"
-    )
+    lines = "\n".join(command_lines(steps))
+    return '<pre class="commands"><code>' + escape(lines) + "</code></pre>"
 
 
 def _operations(matrix: Results) -> str:
@@ -482,9 +467,7 @@ def _defect(
     )
     body.append(_file_repairs(entry, filename, pairs))
     body.append(_changes(base, contents))
-    input_count = sum(
-        1 for line in contents.splitlines() if line and not line.startswith(b"#")
-    )
+    input_count = input_record_count(contents)
     body.append(_observations(filename, matrix, input_count))
     return _page(
         f"{entry.id} · {entry.title}", entry.summary, "".join(body), nested=True

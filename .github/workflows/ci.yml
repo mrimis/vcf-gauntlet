@@ -62,6 +62,10 @@ jobs:
           diff -u checkout.txt installed.txt
           wheel-env/bin/vcf-gauntlet fix "$GITHUB_WORKSPACE/corpus/defects/VG009-chrom-unprefixed-in-records.vcf" --out fixed.vcf.gz --reference "$GITHUB_WORKSPACE/corpus/reference.fa" > installed-fix.txt
           diff -u checkout-fix.txt installed-fix.txt
+          status=0
+          wheel-env/bin/vcf-gauntlet rerun --tool pysam > installed-rerun.txt || status=$?
+          test "$status" -eq 2
+          grep -Fx "  pysam: The program python is on PATH, but the version command ended with status 1." installed-rerun.txt
 
       - name: Compare the browser package with the built wheel
         run: |
@@ -115,6 +119,9 @@ jobs:
       - name: Create the R environment
         id: r_environment
         run: micromamba create --yes --name vcf-gauntlet-r --file tools/environment-r.yml
+      - name: Create the environment of the rerun example
+        id: rerun_environment
+        run: micromamba create --yes --name vcf-gauntlet-rerun --file tools/environment-rerun.yml
       - run: python -m pip install .
         id: install
       - name: Record packages
@@ -126,12 +133,26 @@ jobs:
         run: |
           r_prefix=$(micromamba run --name vcf-gauntlet-r printenv CONDA_PREFIX)
           vcf-gauntlet observe --operations tools/operations.toml --repairs tools/repairs.toml --env "r=$r_prefix" --corpus corpus --out "$RUNNER_TEMP/observed" --require-clean-exit0
+      - name: Rerun the record with the pinned tools and with the example versions
+        id: rerun
+        run: |
+          observed="$RUNNER_TEMP/observed"
+          vcf-gauntlet rerun --recorded "$observed" --json "$observed/rerun-pinned.json" > "$observed/rerun-pinned.txt"
+          grep -Fx "RESULT: all 384 runs gave the recorded result." "$observed/rerun-pinned.txt"
+          python -c "import json, sys; runs = json.load(open(sys.argv[1]))['results']; assert len(runs) == 384 and all(r['same_output'] and r['same_messages'] for r in runs)" "$observed/rerun-pinned.json"
+          r_prefix=$(micromamba run --name vcf-gauntlet-r printenv CONDA_PREFIX)
+          PATH="$r_prefix/bin:$PATH" vcf-gauntlet rerun --recorded "$observed" --tool vcfR > "$observed/rerun-vcfr.txt"
+          grep -Fx "RESULT: all 24 runs gave the recorded result." "$observed/rerun-vcfr.txt"
+          example_prefix=$(micromamba run --name vcf-gauntlet-rerun printenv CONDA_PREFIX)
+          status=0
+          PATH="$example_prefix/bin:$PATH" vcf-gauntlet rerun --recorded "$observed" --tool bcftools --tool htslib > "$observed/rerun-example.txt" || status=$?
+          test "$status" -eq 1
       - name: Retain bootstrap failure details
         if: failure()
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/observed"
-          printf '%s\n' 'Environment: ${{ steps.environment.outcome }}' 'R environment: ${{ steps.r_environment.outcome }}' 'Installation: ${{ steps.install.outcome }}' 'Observations: ${{ steps.observations.outcome }}' > "$RUNNER_TEMP/observed/failure.txt"
+          printf '%s\n' 'Environment: ${{ steps.environment.outcome }}' 'R environment: ${{ steps.r_environment.outcome }}' 'Rerun environment: ${{ steps.rerun_environment.outcome }}' 'Installation: ${{ steps.install.outcome }}' 'Observations: ${{ steps.observations.outcome }}' 'Rerun: ${{ steps.rerun.outcome }}' > "$RUNNER_TEMP/observed/failure.txt"
       - name: Upload observations
         if: always()
         uses: actions/upload-artifact@v7
@@ -139,11 +160,6 @@ jobs:
           name: tool-observations
           path: ${{ runner.temp }}/observed/
           if-no-files-found: warn
-      - name: Compare observations and environment with committed results
-        run: |
-          cmp "$RUNNER_TEMP/observed/observations.jsonl" results/observations.jsonl
-          cmp "$RUNNER_TEMP/observed/environment.json" results/environment.json
-          cmp "$RUNNER_TEMP/observed/repairs.jsonl" results/repairs.jsonl
       - name: Verify repaired BGZF with HTSlib and bcftools
         run: |
           fixed="$RUNNER_TEMP/fixed.vcf.gz"
@@ -153,6 +169,13 @@ jobs:
           bcftools view --no-header "$fixed" > "$RUNNER_TEMP/fixed-records.vcf"
           grep -v '^#' corpus/base.vcf > "$RUNNER_TEMP/clean-records.vcf"
           cmp "$RUNNER_TEMP/fixed-records.vcf" "$RUNNER_TEMP/clean-records.vcf"
+      - name: Compare observations and environment with committed results
+        run: |
+          cmp "$RUNNER_TEMP/observed/observations.jsonl" results/observations.jsonl
+          cmp "$RUNNER_TEMP/observed/environment.json" results/environment.json
+          cmp "$RUNNER_TEMP/observed/repairs.jsonl" results/repairs.jsonl
+          filter() { grep -v -e '^vcf-gauntlet rerun, version ' -e '^Cite: ' -e '^For a methods section: ' "$1"; }
+          diff <(filter "$RUNNER_TEMP/observed/rerun-example.txt") <(filter results/rerun-example.txt)
 
   browser:
     name: browser

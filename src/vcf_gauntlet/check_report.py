@@ -1,6 +1,7 @@
 """Join findings about one input with the published observations of the corpus."""
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import TypedDict
@@ -92,11 +93,15 @@ def none_found_text(total: int, skipped: int) -> str:
     return f"none of the {total} catalogued defects."
 
 
+def cite_text() -> str:
+    return f"{CITATION_AUTHOR}. {CITATION_TITLE}. Version {__version__}. Zenodo. {CITATION_URL}"
+
+
 def citation(sentences: list[str], total: int, skipped: int) -> Citation:
     if skipped:
         sentences = [*sentences, f"{skipped} of its {total} checks did not run."]
     return Citation(
-        cite=f"{CITATION_AUTHOR}. {CITATION_TITLE}. Version {__version__}. Zenodo. {CITATION_URL}",
+        cite=cite_text(),
         methods=" ".join(sentences),
     )
 
@@ -258,7 +263,7 @@ def render_report(report: Report) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_json(report: Report, out: Path, inputs: list[Path]) -> None:
+def write_json(report: Mapping[str, object], out: Path, inputs: list[Path]) -> None:
     if out.exists() and any(out.samefile(source) for source in inputs):
         raise ValueError("Choose a JSON output file separate from the input files.")
     payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"

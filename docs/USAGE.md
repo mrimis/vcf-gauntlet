@@ -150,6 +150,30 @@ What the fixer does for each defect:
 - VG022 Genotype with an allele number that the record does not have: The fixer leaves this defect alone. The file does not say which allele was meant.
 - VG023 INFO field with another number of values than declared: The fixer leaves this defect alone. The file does not say which values are right.
 
+## Run the recorded commands with your own tools
+
+<a id="rerun"></a>
+
+The results of this project were recorded with one version of each tool. Your versions may behave differently. The command rerun runs the recorded commands again with the tools on your computer and compares every run with the record.
+
+The command rerun is newer than release 0.2.0. Until the next release, install the development version to use it:
+
+```sh
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+```
+
+```sh
+vcf-gauntlet rerun
+vcf-gauntlet rerun --tool bcftools --tool htslib
+vcf-gauntlet rerun --json rerun.json
+```
+
+The command builds the test files itself, so it needs no download. It takes every tool from your PATH. The option --tool limits the run to the tools that you name, by their names in the results tables. A tool that is not found is listed under NOT RUN with the reason. pysam, cyvcf2 and scikit-allel run with the program named python, and vcfR runs with Rscript.
+
+For each run the command compares four facts with the record: the status, the exit code, the step that failed and the output class. If one of them differs, the run counts as another result. A run with the recorded result is compared in two more ways: by the contig lines and the records of its output, and by the message lines that the record keeps. The report counts both. The JSON report holds every run with its recorded values and its new values.
+
+The command ends with status 0 when every run gave the recorded result, with 1 when at least one run gave another result and with 2 when no command was run. Each command runs once. Another result does not say which of the two results is right.
+
 ## Get the corpus
 
 To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine.

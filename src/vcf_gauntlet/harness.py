@@ -74,7 +74,7 @@ class Corpus:
     support: dict[Path, bytes]
 
 
-def _inputs(corpus: Path) -> Corpus:
+def read_corpus(corpus: Path) -> Corpus:
     manifest = json.loads((corpus / "manifest.json").read_bytes())
     if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
         raise ValueError("manifest.json must contain a files list")
@@ -111,28 +111,38 @@ def _inputs(corpus: Path) -> Corpus:
     return Corpus(base, tuple(files[name] for name in sorted(files)), support)
 
 
-def _version(operation: Operation, tools: Path, env: dict[str, str] | None) -> str:
+def read_version_command(
+    operation: Operation, tools: Path, env: dict[str, str] | None
+) -> tuple[int, str | None]:
+    """Return the exit status and the first matching line of the version command."""
     args = [arg.replace("{tools}", str(tools)) for arg in operation.version_command]
-    try:
-        completed = subprocess.run(
-            args,
-            env=env,
-            executable=_executable(args[0], env),
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            timeout=60,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise ValueError(f"{operation.id}: version command failed: {error}") from error
+    completed = subprocess.run(
+        args,
+        env=env,
+        executable=_executable(args[0], env),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=60,
+        check=False,
+    )
     for line in completed.stdout.decode("utf-8", errors="replace").splitlines():
         if line.strip() and (
             operation.version_pattern is None or operation.version_pattern.search(line)
         ):
-            return line.strip()
+            return completed.returncode, line.strip()
+    return completed.returncode, None
+
+
+def _version(operation: Operation, tools: Path, env: dict[str, str] | None) -> str:
+    try:
+        code, version = read_version_command(operation, tools, env)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise ValueError(f"{operation.id}: version command failed: {error}") from error
+    if version is not None:
+        return version
     raise ValueError(
-        f"{operation.id}: version command produced no matching version line (exit {completed.returncode})"
+        f"{operation.id}: version command produced no matching version line (exit {code})"
     )
 
 
@@ -203,7 +213,7 @@ def _report_lines(operation: Operation, workdir: Path, tools: Path) -> list[str]
     return lines
 
 
-def _run(
+def run_once(
     operation: Operation,
     version: str,
     case: CorpusVCF,
@@ -212,8 +222,10 @@ def _run(
     workdir: Path,
     tools: Path,
     timeout: float,
-    repair: Repair | None,
-    env: dict[str, str] | None,
+    repair: Repair | None = None,
+    env: dict[str, str] | None = None,
+    *,
+    executables: dict[str, str] | None = None,
 ) -> tuple[dict[str, object], bytes | None]:
     (workdir / "input.vcf").write_bytes(case.data)
     for name, data in corpus.support.items():
@@ -238,7 +250,9 @@ def _run(
                 completed = subprocess.run(
                     args,
                     env=env,
-                    executable=_executable(args[0], env),
+                    executable=executables[args[0]]
+                    if executables is not None
+                    else _executable(args[0], env),
                     cwd=workdir,
                     stdin=subprocess.DEVNULL,
                     stdout=destination if destination is not None else subprocess.PIPE,
@@ -395,7 +409,7 @@ def _collect(
             pair: list[dict[str, object]] = []
             for run in range(2):
                 with TemporaryDirectory(prefix="vcf-gauntlet-") as scratch:
-                    row, produced = _run(
+                    row, produced = run_once(
                         operation,
                         first_version,
                         case,
@@ -440,6 +454,11 @@ def _json_lines(rows: list[dict[str, object]], key: str) -> str:
     return "".join(json.dumps(row, ensure_ascii=True) + "\n" for row in ordered)
 
 
+def validate_timeout(timeout: float) -> None:
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite positive number of seconds")
+
+
 def observe(
     operations: Path,
     corpus: Path,
@@ -452,8 +471,7 @@ def observe(
     env_options: Sequence[str] = (),
 ) -> None:
     """Write sorted observations after both runs agree, then check any supplied baseline."""
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError("timeout must be a finite positive number of seconds")
+    validate_timeout(timeout)
     if check is not None and check.resolve() == out.resolve():
         raise ValueError("--out and --check must be different directories")
     source = operations.read_bytes()
@@ -464,7 +482,7 @@ def observe(
     environments = _tool_environments(
         env_options, plan + tuple(r.operation for r in repairs)
     )
-    inputs = _inputs(corpus)
+    inputs = read_corpus(corpus)
     rows, versions = _collect(
         plan, inputs, tools, timeout, require_clean_exit0, environments
     )

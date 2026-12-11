@@ -3,6 +3,7 @@
 import re
 import tomllib
 from dataclasses import dataclass
+from pathlib import Path
 
 from .catalogue import bundled_catalogue
 
@@ -213,3 +214,29 @@ def parse_repairs(data: bytes) -> tuple[Repair, ...]:
             raise ValueError(f"duplicate repair id: {operation.id}")
         by_id[operation.id] = Repair(operation, title, tuple(ids))
     return tuple(by_id.values())
+
+
+def bundled_tools_directory() -> Path:
+    module = Path(__file__).resolve()
+    packaged = module.with_name("_tools")
+    return packaged if packaged.is_dir() else module.parents[2] / "tools"
+
+
+def shell_argument(value: str) -> str:
+    if re.fullmatch(r"[a-zA-Z0-9_@%+=:,./{}-]+", value):
+        return value
+    return "'" + value.replace("'", r"'\''") + "'"
+
+
+def command_lines(steps: list[dict[str, object]]) -> list[str]:
+    """Format the recorded steps as POSIX shell command lines."""
+    commands = []
+    for step in steps:
+        args = step["args"]
+        if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
+            raise ValueError("Operation command arguments must be strings")
+        line = " ".join(shell_argument(arg) for arg in args)
+        if isinstance(target := step.get("stdout"), str):
+            line += " > " + shell_argument(target)
+        commands.append(line)
+    return commands
