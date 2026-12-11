@@ -18,6 +18,7 @@ EXAMPLES = (
 )
 SECTIONS = [
     "Check your own VCF",
+    "Check many files",
     "Fix what can be fixed",
     "Look up an error message",
     "Run the recorded commands with your own tools",
@@ -176,7 +177,7 @@ def test_development_install_note_follows_the_latest_release(
     rendered = usage._render(html, report="", fix_report="", repair_coverage="")
     install = 'python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"'
     assert ((escape(install) if html else install) in rendered) is shown
-    for command in ("explain", "rerun"):
+    for command in ("check-many", "explain", "rerun"):
         section = rendered.split(f'id="{command}"', 1)[1]
         section = section.split("</section>" if html else "\n## ", 1)[0]
         note = f"The command {command} is newer than release 0.2.0. Until the next release, install the development version to use it:"
@@ -210,3 +211,45 @@ def test_explain_example_in_both_guides_matches_the_command(guide, capsys):
     assert "".join(intro.itertext()).endswith(
         "To look up a message of your own in these lines, use the command vcf-gauntlet explain."
     )
+
+
+def test_many_example_in_both_guides_matches_the_command(
+    guide, tmp_path, monkeypatch, capsys
+):
+    markdown, _, page = guide
+    section = page.find(".//section[@id='check-many']")
+    commands, report, multiqc = [code.text for code in section.findall("pre/code")][-3:]
+    assert commands.splitlines() == [
+        "vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet",
+        "vcf-gauntlet check-many --list files.txt --out gauntlet",
+    ]
+    assert multiqc.splitlines() == [
+        "vcf-gauntlet check sample1.vcf.gz --multiqc sample1.vcf-gauntlet_mqc.json",
+        "multiqc .",
+    ]
+    assert (
+        section.find("p/a[@href='https://docs.seqera.io/multiqc/custom_content/']").text
+        == "custom content"
+    )
+    monkeypatch.chdir(tmp_path)
+    corpus = ROOT / "corpus"
+    files = [corpus / "base.vcf"]
+    for defect in ("VG001", "VG004", "VG015"):
+        (file,) = (corpus / "defects").glob(f"{defect}-*.vcf")
+        files.append(file)
+    assert (
+        main(
+            [
+                "check-many",
+                *(str(file) for file in files),
+                "--reference",
+                str(corpus / "reference.fa"),
+                "--out",
+                "gauntlet",
+            ]
+        )
+        == 1
+    )
+    assert capsys.readouterr().out == report
+    excerpt = markdown.split("## Check many files\n", 1)[1].split("\n## ", 1)[0]
+    assert "```text\n" + report + "```" in excerpt

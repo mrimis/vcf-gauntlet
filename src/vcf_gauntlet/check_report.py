@@ -2,13 +2,15 @@
 
 import json
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import TypedDict
 
 from . import CITATION_AUTHOR, CITATION_TITLE, CITATION_URL, __version__
-from .catalogue import FIXABLE_IDS, bundled_catalogue
+from .catalogue import FIXABLE_IDS, Defect, bundled_catalogue
 from .checker import scan
+from .checker_reference import IndexedFasta
 from .repair_results import bundled_results_directory, load_repairs
 from .results import GROUP_COUNT_LABELS, GROUP_TITLES, load_results, summary_group
 
@@ -106,14 +108,15 @@ def citation(sentences: list[str], total: int, skipped: int) -> Citation:
     )
 
 
-def check_file(
-    path: Path,
-    reference: Path | None = None,
-    *,
-    scratch: Path | None = None,
-    decompressed: bool = False,
-) -> Report:
-    checked = scan(path, reference, scratch=scratch, decompressed=decompressed)
+@dataclass
+class ReportData:
+    entries: list[Defect]
+    recorded: dict[str, dict[str, list[str]]]
+    versions: list[str]
+    repairs: dict[str, list[RepairSummary]]
+
+
+def load_report_data() -> ReportData:
     directory = bundled_results_directory()
     entries = sorted(bundled_catalogue(), key=lambda entry: int(entry.id[2:]))
     recorded: dict[str, dict[str, list[str]]] = {
@@ -134,8 +137,22 @@ def check_file(
             repairs_by_defect.setdefault(pair.defect_id, []).append(
                 RepairSummary(id=run["repair"], title=run["title"], tool=run["tool"])
             )
+    return ReportData(entries, recorded, list(versions.values()), repairs_by_defect)
+
+
+def check_file(
+    path: Path,
+    reference: Path | IndexedFasta | None = None,
+    *,
+    scratch: Path | None = None,
+    decompressed: bool = False,
+    data: ReportData | None = None,
+) -> Report:
+    checked = scan(path, reference, scratch=scratch, decompressed=decompressed)
+    if data is None:
+        data = load_report_data()
     defects: list[DefectReport] = []
-    for entry in entries:
+    for entry in data.entries:
         finding = checked.findings[entry.id]
         status = (
             "found"
@@ -155,10 +172,10 @@ def check_file(
                 unit=_UNITS[entry.id],
                 evidence=finding.evidence,
                 url=f"https://mrimis.github.io/vcf-gauntlet/defects/{entry.id}.html",
-                recorded=recorded[entry.id],
+                recorded=data.recorded[entry.id],
                 fixable=entry.id in FIXABLE_IDS,
                 fix=entry.fix,
-                repairs=repairs_by_defect.get(entry.id, []),
+                repairs=data.repairs.get(entry.id, []),
             )
         )
     found = [d["id"] for d in defects if d["status"] == "found"]
@@ -180,7 +197,7 @@ def check_file(
         unreadable_lines=checked.unreadable_lines,
         found=len(found),
         defects=defects,
-        recorded_with=list(versions.values()),
+        recorded_with=data.versions,
         citation=citation(methods, total, skipped),
     )
 

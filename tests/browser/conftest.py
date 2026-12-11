@@ -8,9 +8,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from time import time_ns
-from typing import NamedTuple
 
 import pytest
+from wire_arrivals import Arrival, during_runs, judged_by_time
 
 # Match paths including their query component; only these exact targets are allowed.
 RUNTIME_FILES = {
@@ -50,13 +50,6 @@ new MutationObserver(records => {
 }).observe(document, {attributes: true, attributeOldValue: true,
     attributeFilter: ["data-state"], subtree: true});
 """
-
-
-class Arrival(NamedTuple):
-    method: str
-    path: str
-    body_size: int
-    time_ms: float
 
 
 def body_size(handler):
@@ -147,6 +140,7 @@ class Session:
         self.blob_events = 0
         self.expected_runs = 0
         self.trace = []
+        self.failed_site_paths = []
         self.errors = []
         self.messages = []
         context = page.context
@@ -159,12 +153,7 @@ class Session:
             "console", lambda msg: self.messages.append(f"{msg.type}: {msg.text}")
         )
         context.on("weberror", lambda error: self.errors.append(str(error.error)))
-        context.on(
-            "requestfailed",
-            lambda req: self.messages.append(
-                f"request failed: {req.url}: {req.failure}"
-            ),
-        )
+        context.on("requestfailed", self.request_failed)
         page.on("crash", lambda _: self.errors.append("The page crashed."))
         page.on("websocket", lambda sock: self.errors.append(f"WebSocket: {sock.url}"))
 
@@ -175,6 +164,14 @@ class Session:
                 self.errors.append("Own-origin blob event was not a bodyless GET")
             return
         self.requests.append((req.method, req.url, req.post_data_buffer))
+
+    def request_failed(self, req):
+        self.messages.append(f"request failed: {req.url}: {req.failure}")
+        if req.url.startswith(self.origin + "/"):
+            self.failed_site_paths.append(req.url.removeprefix(self.origin))
+
+    def paused_paths(self):
+        return [path for _, _, _, path in self.trace]
 
     def inspect_route(self, route):
         req = route.request
@@ -210,9 +207,13 @@ class Session:
         print("Whole-session requests (state | method | path)", flush=True)
         for state, _, method, path in self.trace:
             print(f"{state} | {method} | {path}", flush=True)
+        by_time = judged_by_time(
+            self.received, self.paused_paths(), self.failed_site_paths
+        )
         print(
             f"Whole-session requests ({engine}): site server={len(self.received)}, "
-            f"during runs={len(self.wire_during_runs())}, Playwright blob events={self.blob_events}",
+            f"judged by arrival time={len(by_time)}, during runs={len(self.wire_during_runs())}, "
+            f"Playwright blob events={self.blob_events}",
             flush=True,
         )
 
@@ -222,11 +223,9 @@ class Session:
         assert all(end is not None and end >= start for start, end in intervals), (
             intervals
         )
-        return [
-            request
-            for request in self.received
-            if any(start <= request.time_ms < end for start, end in intervals)
-        ]
+        return during_runs(
+            self.received, self.paused_paths(), self.failed_site_paths, intervals
+        )
 
     def wait(self, state):
         selectors = [f'main[data-state="{state}"]']
@@ -255,11 +254,12 @@ class Session:
                 and request.body_size == 0
             ), request
         during = self.wire_during_runs()
-        assert not during, during
-        assert all(state != "working" for state, *_ in self.trace), self.trace
-        assert Counter(path for _, _, _, path in self.trace) == Counter(
-            self.network()[0]
+        assert not during, (
+            during,
+            self.page.evaluate("() => window.browserTestIntervals"),
         )
+        assert all(state != "working" for state, *_ in self.trace), self.trace
+        assert Counter(self.paused_paths()) == Counter(self.network()[0])
         assert not self.errors, self.diagnostics()
 
     def network(self):

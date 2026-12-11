@@ -2,6 +2,7 @@
 
 import argparse
 import io
+import os
 import shutil
 import signal
 import sys
@@ -15,6 +16,7 @@ from types import FrameType
 from . import __version__
 from .base import build_base, build_psam
 from .catalogue import bundled_catalogue, render_catalogue
+from .check_many import check_many
 from .check_report import check_file, render_report, write_json
 from .defects import INJECTORS
 from .explain import explain
@@ -23,6 +25,7 @@ from .fix_report import FixReport, render_fix_report
 from .fixer import fix_file, storage_is_full
 from .harness import EnvironmentOptionError, observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
+from .many_report import checked_row, multiqc_table
 from .operations import bundled_tools_directory
 from .overview import write_overview
 from .reference import build_reference, write_reference
@@ -157,7 +160,7 @@ def verify_corpus(directory: Path) -> int:
     return len(paths)
 
 
-def _write_fix_report(report: FixReport) -> None:
+def _write_text(text: str) -> None:
     stdout = sys.stdout
     # Give the terminal report its own buffer. A failed flush on redirected
     # stdout must not be retried by the interpreter when it exits.
@@ -172,8 +175,12 @@ def _write_fix_report(report: FixReport) -> None:
         if stdout is sys.__stdout__ and isinstance(stdout, io.TextIOWrapper)
         else nullcontext(stdout)
     ) as stream:
-        stream.write(render_fix_report(report))
+        stream.write(text)
         stream.flush()
+
+
+def _write_fix_report(report: FixReport) -> None:
+    _write_text(render_fix_report(report))
 
 
 def _message_text(words: Sequence[str], path: str | None) -> str:
@@ -219,6 +226,31 @@ def _stop_handlers() -> Iterator[None]:
         yield
 
 
+def _run_check(
+    path: Path, reference: Path | None, report: Path | None, table: Path | None
+) -> int:
+    if table is not None:
+        if not table.name.endswith("_mqc.json"):
+            raise ValueError("The name of the MultiQC file must end with _mqc.json.")
+        if report is not None and (
+            os.path.abspath(report) == os.path.abspath(table)
+            or (report.exists() and table.exists() and report.samefile(table))
+        ):
+            raise ValueError("Choose different files for --json and --multiqc.")
+
+    checked = check_file(path, reference)
+    inputs = [path]
+    if reference is not None:
+        inputs.extend((reference, Path(str(reference) + ".fai")))
+    if report is not None:
+        write_json(checked, report, inputs)
+    if table is not None:
+        row = checked_row(checked["file"], str(path), checked)
+        write_json(multiqc_table([row]), table, inputs)
+    sys.stdout.write(render_report(checked))
+    return int(checked["found"] > 0)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vcf-gauntlet", description=__doc__)
     parser.add_argument(
@@ -242,6 +274,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         if command == "fix":
             vcf_parser.add_argument("--out", required=True, type=Path, metavar="OUT")
+        else:
+            vcf_parser.add_argument(
+                "--multiqc",
+                type=Path,
+                metavar="TABLE",
+                help="also write the result as a table for MultiQC",
+            )
+    batch_help = "check many VCF files and write one table"
+    batch = commands.add_parser("check-many", help=batch_help, description=batch_help)
+    batch.add_argument("files", nargs="*", metavar="FILE", help="VCF files to check")
+    batch.add_argument(
+        "--list",
+        metavar="LIST",
+        help="text file with one path per line, or - for the standard input",
+    )
+    batch.add_argument(
+        "--reference",
+        type=Path,
+        metavar="FASTA",
+        help="plain FASTA with a matching .fai index",
+    )
+    batch.add_argument(
+        "--out",
+        required=True,
+        type=Path,
+        metavar="DIR",
+        help="new folder for the table and the reports",
+    )
     explain_help = "look up a message of a tool in the recorded lines"
     lookup = commands.add_parser("explain", help=explain_help, description=explain_help)
     lookup.add_argument(
@@ -338,11 +398,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     site.add_argument("--out", required=True, type=Path, metavar="DIR")
     args = parser.parse_args(argv)
-    if args.command in ("check", "fix", "rerun", "explain"):
+    if args.command in ("check", "check-many", "fix", "rerun", "explain"):
         try:
             with _stop_handlers():
                 if isinstance(sys.stdout, io.TextIOWrapper):
                     sys.stdout.reconfigure(errors="backslashreplace")
+                if args.command == "check-many":
+                    summary = check_many(
+                        args.files,
+                        args.list,
+                        args.reference,
+                        args.out,
+                        write_report=_write_text,
+                    )
+                    return (
+                        2 if summary["not_read"] else int(bool(summary["with_defects"]))
+                    )
                 if args.command == "explain":
                     text = _message_text(args.message, args.file)
                     explained = explain(
@@ -391,16 +462,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         write_report=_write_fix_report,
                     )
                     return int(bool(repaired["not_fixed"]))
-                checked = check_file(args.file, args.reference)
-                if args.json is not None:
-                    inputs = [args.file]
-                    if args.reference is not None:
-                        inputs.extend(
-                            (args.reference, Path(str(args.reference) + ".fai"))
-                        )
-                    write_json(checked, args.json, inputs)
-                sys.stdout.write(render_report(checked))
-                return int(checked["found"] > 0)
+                return _run_check(args.file, args.reference, args.json, args.multiqc)
         except (_StopSignal, KeyboardInterrupt) as stop:
             print("vcf-gauntlet: Stopped before the end.", file=sys.stderr)
             return 128 + (

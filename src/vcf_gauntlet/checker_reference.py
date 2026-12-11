@@ -5,7 +5,7 @@ import json
 import os
 from collections import Counter
 from collections.abc import Iterator
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -44,8 +44,10 @@ def index_rows(index: Path) -> Iterator[tuple[str, _IndexEntry]]:
             yield name, _IndexEntry(rank, int(n), int(offset), int(bases), int(width))
 
 
-class _Fasta:
-    def __init__(self, stream: BinaryIO, index: Path) -> None:
+class IndexedFasta:
+    def __init__(self, stream: BinaryIO, path: Path) -> None:
+        self.name = path.name
+        index = Path(str(path) + ".fai")
         self.stream = stream
         self.entries: dict[str, _IndexEntry] = {}
         try:
@@ -108,6 +110,22 @@ class _Fasta:
         return self.sequence[: end - start]
 
 
+@contextmanager
+def open_reference(path: Path | IndexedFasta | None) -> Iterator[IndexedFasta | None]:
+    """Reuse an open FASTA, or own the stream for this context."""
+    if not isinstance(path, Path):
+        yield path
+        return
+    with ExitStack() as stack:
+        try:
+            stream = stack.enter_context(path.open("rb"))
+            if stream.read(2) == b"\x1f\x8b":
+                raise ValueError("The reference must be a plain FASTA file.")
+        except OSError as exc:
+            raise ValueError("The reference FASTA could not be read.") from exc
+        yield IndexedFasta(stream, path)
+
+
 @dataclass
 class _Order:
     previous: str | None = None
@@ -144,16 +162,15 @@ class _Comparison:
 class ReferenceChecks:
     def __init__(
         self,
-        path: Path | None,
+        fasta: IndexedFasta | None,
         findings: dict[str, Finding],
         *,
         scratch: Path | None = None,
     ) -> None:
         self.scratch = scratch
-        self.path = path
         self.findings = findings
         self.resources = ExitStack()
-        self.fasta: _Fasta | None = None
+        self.fasta = fasta
         self.candidates: BinaryIO | None = None
         self.comparisons: dict[str, _Comparison] = {}
         self.header_order = _Order()
@@ -164,16 +181,6 @@ class ReferenceChecks:
         self.record_names = Finding()
 
     def __enter__(self) -> "ReferenceChecks":
-        if self.path is not None:
-            with ExitStack() as opening:
-                try:
-                    stream = opening.enter_context(self.path.open("rb"))
-                    if stream.read(2) == b"\x1f\x8b":
-                        raise ValueError("The reference must be a plain FASTA file.")
-                except OSError as exc:
-                    raise ValueError("The reference FASTA could not be read.") from exc
-                self.fasta = _Fasta(stream, Path(str(self.path) + ".fai"))
-                self.resources = opening.pop_all()
         return self
 
     def __exit__(

@@ -71,6 +71,9 @@ jobs:
           diff -u checkout-explain.txt installed-explain.txt
           grep -Fx "RESULT: the record has a match for this line." installed-explain.txt
           grep -Fx "    VG004 Two neighbouring records out of order" installed-explain.txt
+          wheel-env/bin/vcf-gauntlet check-many "$GITHUB_WORKSPACE/corpus/base.vcf" --out installed-many > installed-many.txt
+          grep -Fx "RESULT: no known defect found in the file." installed-many.txt
+          test -f installed-many/vcf-gauntlet_mqc.json
 
       - name: Compare the browser package with the built wheel
         run: |
@@ -106,6 +109,51 @@ jobs:
       - run: python -m pytest -q examples/test_with_vcf_gauntlet.py
         env:
           VCF_GAUNTLET_CORPUS: vcf-gauntlet-corpus
+
+  multiqc-table:
+    name: MultiQC table
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the package and MultiQC
+        run: |
+          python -m pip install -e .
+          python -m pip install "multiqc==1.35"
+      - name: Read the table of many files with MultiQC
+        run: |
+          status=0
+          vcf-gauntlet check-many corpus/base.vcf corpus/defects/*.vcf --reference corpus/reference.fa --out "$RUNNER_TEMP/many" > "$RUNNER_TEMP/many.txt" || status=$?
+          test "$status" -eq 1
+          multiqc "$RUNNER_TEMP/many" --no-version-check --outdir "$RUNNER_TEMP/mqc-short"
+          python tests/compare_multiqc.py "$RUNNER_TEMP/mqc-short/multiqc_data/multiqc_vcf_gauntlet_table.txt" "$RUNNER_TEMP/many/vcf-gauntlet_mqc.json"
+          multiqc "$RUNNER_TEMP/many" --no-version-check --fullnames --outdir "$RUNNER_TEMP/mqc-full"
+          python tests/compare_multiqc.py --fullnames "$RUNNER_TEMP/mqc-full/multiqc_data/multiqc_vcf_gauntlet_table.txt" "$RUNNER_TEMP/many/vcf-gauntlet_mqc.json"
+      - name: Join the tables of two single checks with MultiQC
+        run: |
+          mkdir -p "$RUNNER_TEMP/single/a" "$RUNNER_TEMP/single/b"
+          vcf-gauntlet check corpus/base.vcf --reference corpus/reference.fa --multiqc "$RUNNER_TEMP/single/a/base.vcf-gauntlet_mqc.json" > /dev/null
+          status=0
+          vcf-gauntlet check corpus/defects/VG015-positions-zero-based.vcf --reference corpus/reference.fa --multiqc "$RUNNER_TEMP/single/b/VG015.vcf-gauntlet_mqc.json" > /dev/null || status=$?
+          test "$status" -eq 1
+          multiqc "$RUNNER_TEMP/single" --no-version-check --outdir "$RUNNER_TEMP/mqc-single"
+          python tests/compare_multiqc.py "$RUNNER_TEMP/mqc-single/multiqc_data/multiqc_vcf_gauntlet_table.txt" "$RUNNER_TEMP/single/a/base.vcf-gauntlet_mqc.json" "$RUNNER_TEMP/single/b/VG015.vcf-gauntlet_mqc.json"
+          grep -c "vcf-gauntlet" "$RUNNER_TEMP/mqc-single/multiqc_report.html"
+      - name: Two files of one name in MultiQC
+        run: |
+          mkdir -p "$RUNNER_TEMP/twins/a" "$RUNNER_TEMP/twins/b"
+          cp corpus/base.vcf "$RUNNER_TEMP/twins/a/base.vcf"
+          cp corpus/base.vcf "$RUNNER_TEMP/twins/b/base.vcf"
+          vcf-gauntlet check "$RUNNER_TEMP/twins/a/base.vcf" --multiqc "$RUNNER_TEMP/twins/a/a.vcf-gauntlet_mqc.json" > /dev/null
+          vcf-gauntlet check "$RUNNER_TEMP/twins/b/base.vcf" --multiqc "$RUNNER_TEMP/twins/b/b.vcf-gauntlet_mqc.json" > /dev/null
+          multiqc "$RUNNER_TEMP/twins" --no-version-check --outdir "$RUNNER_TEMP/mqc-twins"
+          test "$(wc -l < "$RUNNER_TEMP/mqc-twins/multiqc_data/multiqc_vcf_gauntlet_table.txt")" -eq 2
+          vcf-gauntlet check-many "$RUNNER_TEMP/twins/a/base.vcf" "$RUNNER_TEMP/twins/b/base.vcf" --out "$RUNNER_TEMP/twins-many" > /dev/null
+          multiqc "$RUNNER_TEMP/twins-many" --no-version-check --outdir "$RUNNER_TEMP/mqc-twins-many"
+          python tests/compare_multiqc.py "$RUNNER_TEMP/mqc-twins-many/multiqc_data/multiqc_vcf_gauntlet_table.txt" "$RUNNER_TEMP/twins-many/vcf-gauntlet_mqc.json"
+          test "$(wc -l < "$RUNNER_TEMP/mqc-twins-many/multiqc_data/multiqc_vcf_gauntlet_table.txt")" -eq 3
 
   observe:
     name: Linux tool observations

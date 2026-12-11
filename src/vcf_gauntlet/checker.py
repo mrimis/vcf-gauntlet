@@ -10,7 +10,7 @@ from io import BufferedReader
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .checker_reference import ReferenceChecks
+from .checker_reference import IndexedFasta, ReferenceChecks, open_reference
 from .checker_sites import SiteRecord, Sites
 from .checker_types import Finding, Scan, plain, twin
 from .checker_values import (
@@ -296,7 +296,7 @@ def vcf_lines(
 
 def scan(
     path: Path,
-    reference: Path | None = None,
+    reference: Path | IndexedFasta | None = None,
     *,
     scratch: Path | None = None,
     decompressed: bool = False,
@@ -308,8 +308,9 @@ def scan(
             lines = stack.enter_context(
                 closing(vcf_lines(path, decompressed=decompressed))
             )
+            fasta = stack.enter_context(open_reference(reference))
             checks = stack.enter_context(
-                ReferenceChecks(reference, result.findings, scratch=scratch)
+                ReferenceChecks(fasta, result.findings, scratch=scratch)
             )
             database: str | Path = ""
             if scratch is not None:

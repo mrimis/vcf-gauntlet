@@ -79,6 +79,67 @@ The command ends with status 0 when it finds nothing, with 1 when it finds a def
 
 The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples.
 
+## Check many files
+
+<a id="check-many"></a>
+
+The command check-many checks every VCF file that you name and writes one table. A row is a file, and every defect of the catalogue has a column.
+
+The command check-many is newer than release 0.2.0. Until the next release, install the development version to use it:
+
+```sh
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+```
+
+```sh
+vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet
+vcf-gauntlet check-many --list files.txt --out gauntlet
+```
+
+The files can be named on the command line or in a text file with one path in each line. With --list - the command reads the paths from the standard input. A file that is named twice is checked once. The option --reference works as in check and holds for all files.
+
+The command writes a new folder, here gauntlet. The folder must not exist yet. It holds four things. summary.tsv is the table. summary.json holds the same for programs. The folder reports holds the report of check for each file, as text. vcf-gauntlet_mqc.json is a table for MultiQC.
+
+Here is the report for the clean file and three test files of the corpus.
+
+```text
+vcf-gauntlet check-many, version 0.3.0.dev0
+Files: 4
+Reference: reference.fa
+
+RESULT: known defects found in 3 of 4 files.
+
+DEFECTS FOUND (3)
+  VG001  Contig names without the chr prefix: 1 file
+  VG004  Two neighbouring records out of order: 1 file
+  VG015  Positions one too small on one contig: 1 file
+
+FILES WITH A DEFECT (3)
+  VG001-contig-names-unprefixed.vcf: VG001
+  VG004-positions-unsorted.vcf: VG004
+  VG015-positions-zero-based.vcf: VG015
+
+Written to gauntlet: summary.tsv, summary.json, vcf-gauntlet_mqc.json and 4 reports in the folder reports
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: 4 VCF files were checked with vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). 3 files had at least one of its 23 catalogued defects.
+Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems.
+```
+
+A row carries the name of its file. When two files have the same name, the names of their folders are put in front, as many as it takes to tell the files apart. A file that cannot be read gets a row with the reason, and the other files are still checked.
+
+The command ends with status 0 when no file has a defect, with 1 when at least one file has one and with 2 when at least one file could not be read.
+
+MultiQC reads vcf-gauntlet_mqc.json when it searches the folder. Its report then has a section vcf-gauntlet with one row for each file. MultiQC shortens file names in its own way, for example base.vcf to base. Two files with the same short name share one row there. Its option --fullnames keeps the full names.
+
+A pipeline often checks one file in each step. For that, the option --multiqc of check writes the same kind of table for one file. The name of the table file must end with _mqc.json. MultiQC joins the tables of all steps into one.
+
+```sh
+vcf-gauntlet check sample1.vcf.gz --multiqc sample1.vcf-gauntlet_mqc.json
+multiqc .
+```
+
+The hosted workflow of this project reads both kinds of table with MultiQC 1.35 and compares every cell. The table file has the format that MultiQC calls [custom content](https://docs.seqera.io/multiqc/custom_content/).
+
 ## Fix what can be fixed
 
 The fixer writes a repaired copy of your VCF. Your own file stays as it is.

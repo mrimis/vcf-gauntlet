@@ -127,3 +127,35 @@ The record keeps the last three stderr lines of a run. For pysam and cyvcf2 thes
 ## 2026-12-10 · Read the end of a long input
 
 The command explain reads at most the last 10,000 lines of its input and the first 2,000 characters of a line. The lines that the record keeps are the last lines of a run, so the end of a log is the part to read.
+
+## 2026-12-10 · Give many files a command of their own
+
+The command check reads one file, and its report describes that file. A run over many files needs another report, which is one table. So check-many is a command of its own, and check keeps its form. It runs the same check on each file.
+
+## 2026-12-10 · Write the table for MultiQC as custom content
+
+MultiQC reads a file whose name ends in _mqc.json as custom content (https://docs.seqera.io/multiqc/custom_content/). So the table needs no plugin. It is a table with the id vcf_gauntlet. MultiQC joins files with the same id, so a pipeline can write one file for each VCF with check --multiqc. On 2026-12-10 the reviewer read the table with MultiQC 1.14, 1.21 and 1.35. All three gave the same rows and cells.
+
+## 2026-12-10 · Name a row after its file
+
+MultiQC shortens file names in its own way, and other tools in the same report get the same short names. So a row is named after its file. When two files have the same name, folder names are put in front until the names differ. MultiQC can still give two files the same short name. On 2026-12-10 the reviewer saw 1,359 public test files become 1,346 rows in MultiQC 1.35. With its option --fullnames it kept all 1,359.
+
+## 2026-12-10 · Keep one text report for each file
+
+The JSON report of check has about 31,000 bytes for one file, because it holds the recorded results for every defect. The text report has about 3,500. So check-many writes the text report of each file and one summary.json for all. The JSON report of one file comes from check --json.
+
+## 2026-12-10 · Go on after a file that cannot be read
+
+One unreadable file should not cost the results of the others. check-many writes the reason into the row of the file and goes on. It ends with status 2, so that a pipeline notices.
+
+## 2026-12-10 · Give no count of skipped checks for many files
+
+The report of check says how many checks need a reference. That number belongs to the file at hand. The report of check-many covers many files, so its Reference line says only that the checks that need a reference did not run. The table has the number for each file in the column not_checked.
+
+## 2026-12-10 · Carry the unreadable lines into the table
+
+The report of check counts the lines after the header that it could not read as records. A file with such lines can have no finding and still be damaged. So the table of check-many has the column unreadable_lines, and its report says in how many files such lines were seen. On 2026-12-10 the reviewer saw such lines in 9 of 1,355 public test files.
+
+## 2026-12-10 · Judge a request by the page state at the moment it is sent
+
+The browser tests compared the time at which the test server received a request with the times of the runs on the page. These are two clocks. At 2026-12-11 04:41 UTC the Firefox step failed once on main and passed in a second attempt on the same commit (https://github.com/mrimis/vcf-gauntlet/actions/runs/48714899415). It reported the download of the demo index as a request during a run, while the trace showed the state loading for that request. On 2026-12-10 the reviewer measured 2 to 5 ms between the arrival of that file and the start of the run in Chromium, Firefox and WebKit. With the page clock set back by 10 ms the comparison failed in all three browsers. So a request that the browser reported is now judged by the page state at the moment before it is sent, which needs no clock. An arrival that no reported request accounts for is still judged by its arrival time.
