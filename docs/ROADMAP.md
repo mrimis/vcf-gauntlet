@@ -2,6 +2,7 @@
 
 Version 0.1.0 is the first public release.
 Version 0.2.0 adds the checker, the fixer, the recorded repairs and the page that runs the checker and the fixer in the browser.
+Version 0.3.0 adds three defects, two tools, and the commands check-many, explain and rerun, with a table for MultiQC.
 
 ## Corpus and catalogue
 
