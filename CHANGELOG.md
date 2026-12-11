@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.0
+
+Three more defects, two more tools, and the commands check-many, explain and rerun, with a table for MultiQC.
+
 - Added the command check-many. It checks many VCF files and writes a folder with one table of files and defects, as summary.tsv and summary.json, the text report of each file and a table for MultiQC.
 - Added the option --multiqc to check. It writes the result of one file as a table for MultiQC.
 - The hosted workflow reads both tables with MultiQC 1.35 and compares every cell.

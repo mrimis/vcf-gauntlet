@@ -90,20 +90,8 @@ def _new_folder(out: Path) -> Iterator[Path]:
         stage.mkdir()
     except OSError as error:
         raise ValueError("The output folder cannot be made.") from error
-    owned = stage.stat()
     try:
         yield stage
-    except BaseException:
-        # A failed stdout write or stop may come just after publication. Only
-        # remove the folder we staged, even if someone has replaced its name.
-        try:
-            published = out.lstat()
-        except FileNotFoundError:
-            pass
-        else:
-            if os.path.samestat(owned, published):
-                shutil.rmtree(out)
-        raise
     finally:
         if stage.exists():
             shutil.rmtree(stage)
@@ -169,8 +157,8 @@ def check_many(
         write_json(table, stage / "summary.json", [])
         write_json(multiqc_table(table["results"]), stage / "vcf-gauntlet_mqc.json", [])
         _publish(stage, out)
-        if write_report is not None:
-            write_report(render_many(table, out))
+    if write_report is not None:
+        write_report(render_many(table, out))
     return table
 
 

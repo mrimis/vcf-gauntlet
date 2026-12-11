@@ -21,7 +21,7 @@ Some checks compare the file with a reference genome. Give the FASTA that the fi
 Here is the report for the test file VG015 with the reference of the corpus.
 
 ```text
-vcf-gauntlet check, version 0.3.0.dev0
+vcf-gauntlet check, version 0.3.0
 File: VG015-positions-zero-based.vcf (60 records, 3 samples)
 Reference: reference.fa
 
@@ -68,8 +68,8 @@ NOT FOUND (22)
   VG023  INFO field with another number of values than declared
 
 Recorded with: bcftools 1.25, cyvcf2 0.35.0, The Genome Analysis Toolkit (GATK) v4.6.2.0, tabix (htslib) 1.25, PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026), pysam 0.24.1, scikit-allel 1.3.13, vcfR 1.16.0 (R version 4.5.3 (2026-03-11)), vcf-assembly-checker version 0.10.2, vcf_validator version 0.10.2, VCFtools (0.1.17)
-Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
-For a methods section: The VCF file was checked with vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The check found 1 of the 23 catalogued defects: VG015.
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: The VCF file was checked with vcf-gauntlet 0.3.0 (https://doi.org/10.5281/zenodo.25027971). The check found 1 of the 23 catalogued defects: VG015.
 Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems. The tool results describe the test files of the corpus, each with one defect. Your file may behave differently.
 ```
 
@@ -103,7 +103,7 @@ The command writes a new folder, here gauntlet. The folder must not exist yet. I
 Here is the report for the clean file and three test files of the corpus.
 
 ```text
-vcf-gauntlet check-many, version 0.3.0.dev0
+vcf-gauntlet check-many, version 0.3.0
 Files: 4
 Reference: reference.fa
 
@@ -120,8 +120,8 @@ FILES WITH A DEFECT (3)
   VG015-positions-zero-based.vcf: VG015
 
 Written to gauntlet: summary.tsv, summary.json, vcf-gauntlet_mqc.json and 4 reports in the folder reports
-Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
-For a methods section: 4 VCF files were checked with vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). 3 files had at least one of its 23 catalogued defects.
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: 4 VCF files were checked with vcf-gauntlet 0.3.0 (https://doi.org/10.5281/zenodo.25027971). 3 files had at least one of its 23 catalogued defects.
 Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems.
 ```
 
@@ -158,7 +158,7 @@ Four fixes need the reference genome that the file was made with: contig names, 
 Here is the report for the test file VG009 with the reference of the corpus.
 
 ```text
-vcf-gauntlet fix, version 0.3.0.dev0
+vcf-gauntlet fix, version 0.3.0
 File: VG009-chrom-unprefixed-in-records.vcf (60 records, 3 samples)
 Reference: reference.fa
 Output: fixed.vcf.gz (BGZF, 60 records)
@@ -172,8 +172,8 @@ VG009  CHROM values without the chr prefix, header unchanged
   Done: 60 records got the contig name that the ##contig lines use.
 
 Verified: the fixer read its output back. Apart from the fixes listed above, every record line is the same as in the input.
-Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
-For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 23 catalogued defects: VG009. The check of the output file found none of the 23 catalogued defects.
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.3.0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 23 catalogued defects: VG009. The check of the output file found none of the 23 catalogued defects.
 Limits: the fixer repairs only what it can repair without changing a position, an allele or a genotype. The check after the fix looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems.
 ```
 
@@ -236,7 +236,7 @@ The command compares lines by their words. It leaves out what changes from file 
 Here is the report for the second command above.
 
 ```text
-vcf-gauntlet explain, version 0.3.0.dev0
+vcf-gauntlet explain, version 0.3.0
 
 RESULT: the record has a match for this line.
 
@@ -253,7 +253,7 @@ MESSAGE
   More: https://mrimis.github.io/vcf-gauntlet/messages.html#message-b666cf4a316436172061a9251d2d903d4541eb75ba9dcd688bede5d9ac0d4f6e
 
 Next step: vcf-gauntlet check YOUR.vcf looks for these defects in your own file.
-Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
 Limits: the record keeps the last three stderr lines and the first three report lines of each run, on small test files with one defect each. The same message, and still more a similar one, can have another cause in your file. Most messages of a tool are not in the record.
 ```
 
@@ -666,4 +666,4 @@ The record comparison values are `identical`, `equivalent`, `core` and `differen
 
 Pin v0.2.0 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
 
-Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.2.0. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
+Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)

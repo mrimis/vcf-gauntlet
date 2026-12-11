@@ -159,3 +159,11 @@ The report of check counts the lines after the header that it could not read as 
 ## 2026-12-10 · Judge a request by the page state at the moment it is sent
 
 The browser tests compared the time at which the test server received a request with the times of the runs on the page. These are two clocks. At 2026-12-11 04:41 UTC the Firefox step failed once on main and passed in a second attempt on the same commit (https://github.com/mrimis/vcf-gauntlet/actions/runs/48714899415). It reported the download of the demo index as a request during a run, while the trace showed the state loading for that request. On 2026-12-10 the reviewer measured 2 to 5 ms between the arrival of that file and the start of the run in Chromium, Firefox and WebKit. With the page clock set back by 10 ms the comparison failed in all three browsers. So a request that the browser reported is now judged by the page state at the moment before it is sent, which needs no clock. An arrival that no reported request accounts for is still judged by its arrival time.
+
+## 2026-12-11 · Show new commands in the README after their release
+
+The install line of the README names the latest release, and it moves to a new tag only after that tag exists. The commands rerun, explain and check-many are not in release 0.2.0. So the README and the front page describe them in the change that follows release 0.3.0, together with the new install line. Until then the usage guide describes them, each with a note on how to install the development version.
+
+## 2026-12-11 · Keep the finished folder when the report cannot be printed
+
+check-many prints its report after the output folder has its final name. The first form of the command removed that folder again when the printing failed, for example into a pipe whose reader had gone. The folder is complete at that moment, and the table in it says what the report says. So the folder now stays, and the command still ends with status 2 and the error line. The command check has always kept its JSON report in the same case. Before the folder has its final name, an error or a stop signal still leaves nothing behind.

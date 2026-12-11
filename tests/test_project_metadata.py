@@ -6,6 +6,10 @@ from pathlib import Path
 import pytest
 
 from vcf_gauntlet import CITED_VERSION, LATEST_RELEASE, __version__
+from vcf_gauntlet.catalogue import bundled_catalogue
+from vcf_gauntlet.repair_pages import coverage
+from vcf_gauntlet.repair_results import load_repairs
+from vcf_gauntlet.web_assets import runtime_pin
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
@@ -116,3 +120,68 @@ def test_release_notes_preserve_readme_limits():
     expected = readme.split(delimiter, 1)[1].split("\n\n", 1)[0]
     actual = notes.split(delimiter, 1)[1].split("\n\n", 1)[0]
     assert actual == expected
+
+
+@pytest.fixture
+def release_notes():
+    return (ROOT / "docs" / "releases" / f"{__version__}.md").read_text(
+        encoding="utf-8"
+    )
+
+
+@requires_release_preparation
+def test_release_notes_section_order(release_notes):
+    assert re.findall(r"^## (.+)$", release_notes, re.MULTILINE) == [
+        "What is new",
+        "Install and run",
+        "Get and verify the corpus",
+        "Limits",
+        "How to cite",
+        "Licences",
+    ]
+
+
+@requires_release_preparation
+def test_release_notes_name_their_own_version_and_tag(release_notes):
+    tag = f"v{__version__}"
+    repo = "https://github.com/mrimis/vcf-gauntlet"
+    lines = release_notes.splitlines()
+    assert lines[0] == f"# vcf-gauntlet {__version__}"
+    assert f'python -m pip install "vcf-gauntlet @ git+{repo}@{tag}"' in lines
+    assert f"git clone --branch {tag} --depth 1 {repo}.git" in lines
+    licences = release_notes.split("## Licences\n", 1)[1]
+    for name in ("LICENSE", "LICENSE-DATA"):
+        assert f"({repo}/blob/{tag}/{name})" in licences
+    cite = release_notes.split("## How to cite\n\n", 1)[1].splitlines()[0]
+    assert f"Dataset, version {__version__}. Zenodo." in cite
+    assert set(re.findall(rf"v{RELEASE_VERSION}", release_notes)) == {tag}
+
+
+@requires_release_preparation
+def test_release_notes_match_repair_coverage_and_tool_versions(release_notes):
+    assert (
+        coverage(bundled_catalogue(), load_repairs(ROOT / "results")) in release_notes
+    )
+    assert f"runs on Pyodide {runtime_pin().version}," in release_notes
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    (multiqc_version,) = re.findall(
+        r'python -m pip install "multiqc==([^"]+)"', workflow
+    )
+    assert (
+        f"reads both with MultiQC {multiqc_version} and compares every cell."
+        in release_notes
+    )
+
+
+@requires_release_preparation
+def test_release_notes_match_added_corpus_files(release_notes):
+    baseline = json.loads((ROOT / "tests/data/corpus-files-0.2.0.json").read_bytes())
+    files = json.loads((ROOT / "corpus/manifest.json").read_bytes())["files"]
+    assert all(entry in files for entry in baseline)
+    added = [entry["defect_id"] for entry in files if entry not in baseline]
+    assert sorted(added) == ["VG021", "VG022", "VG023"]
+    assert set(re.findall(r"VG[0-9]+", release_notes)) == set(added)
+    assert (
+        "The release adds three test files. Every corpus file of release 0.2.0 "
+        "is still there, byte for byte." in release_notes
+    )

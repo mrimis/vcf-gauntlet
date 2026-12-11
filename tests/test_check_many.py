@@ -234,16 +234,34 @@ def test_competing_output_survives_publication(tmp_path, monkeypatch, capsys):
     assert list(tmp_path.iterdir()) == [dest]
 
 
-def test_failed_report_write_removes_published_folder(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("stop", [False, True], ids=["stdout-error", "sigterm"])
+def test_interrupted_report_keeps_published_folder(tmp_path, monkeypatch, capsys, stop):
     dest = tmp_path / "table"
+    files = [
+        "summary.tsv",
+        "summary.json",
+        "vcf-gauntlet_mqc.json",
+        "reports/base.vcf.txt",
+    ]
+    complete = tmp_path / "complete"
+    args = ["check-many", str(CORPUS / "base.vcf"), "--out"]
+    assert main([*args, str(complete)]) == 0
+    capsys.readouterr()
 
-    class FullStream:
+    class InterruptedStream:
         def write(self, text):
             assert (dest / "reports/base.vcf.txt").is_file()
+            if stop:
+                handler = signal.getsignal(signal.SIGTERM)
+                assert callable(handler)
+                handler(signal.SIGTERM, None)
             raise OSError("could not write report")
 
     with monkeypatch.context() as patch:
-        patch.setattr(sys, "stdout", FullStream())
-        assert main(["check-many", str(CORPUS / "base.vcf"), "--out", str(dest)]) == 2
-    assert capsys.readouterr().err.endswith("vcf-gauntlet: could not write report.\n")
-    assert not list(tmp_path.iterdir())
+        patch.setattr(sys, "stdout", InterruptedStream())
+        assert main([*args, str(dest)]) == (128 + signal.SIGTERM if stop else 2)
+    expected = "Stopped before the end." if stop else "could not write report."
+    assert capsys.readouterr().err.endswith(f"vcf-gauntlet: {expected}\n")
+    assert set(tmp_path.iterdir()) == {dest, complete}
+    for name in files:
+        assert (dest / name).read_bytes() == (complete / name).read_bytes()
