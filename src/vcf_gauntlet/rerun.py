@@ -42,7 +42,9 @@ def _find_tool(
         # of a relative program name or a relative directory supplied on PATH.
         executables[program] = str(Path(path).absolute())
     try:
-        code, version = harness.read_version_command(first, directory, None)
+        code, version = harness.read_version_command(
+            first, directory, None, executable=executables[name]
+        )
     except OSError:
         return None, f"The program {name} could not be started."
     except subprocess.TimeoutExpired:

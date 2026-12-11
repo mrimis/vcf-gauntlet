@@ -112,14 +112,18 @@ def read_corpus(corpus: Path) -> Corpus:
 
 
 def read_version_command(
-    operation: Operation, tools: Path, env: dict[str, str] | None
+    operation: Operation,
+    tools: Path,
+    env: dict[str, str] | None,
+    *,
+    executable: str | None = None,
 ) -> tuple[int, str | None]:
     """Return the exit status and the first matching line of the version command."""
     args = [arg.replace("{tools}", str(tools)) for arg in operation.version_command]
     completed = subprocess.run(
         args,
         env=env,
-        executable=_executable(args[0], env),
+        executable=executable if executable is not None else _executable(args[0], env),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

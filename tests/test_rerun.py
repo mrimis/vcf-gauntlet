@@ -397,6 +397,35 @@ def test_unavailable_version_skips_commands(sample, settings, detail):
     assert sample.log() == ["version:fake"]
 
 
+def test_path_executable_is_used_for_the_version_and_each_step(sample, monkeypatch):
+    interpreter = Path(sys.executable)
+    name = interpreter.name
+    commands = definition().replace(json.dumps(sys.executable), json.dumps(name))
+    monkeypatch.setenv(
+        "PATH", str(interpreter.parent) + os.pathsep + os.environ["PATH"]
+    )
+    sample.record(commands)
+
+    monkeypatch.chdir(interpreter.parent.parent)
+    monkeypatch.setenv(
+        "PATH", interpreter.parent.name + os.pathsep + os.environ["PATH"]
+    )
+    launched = []
+    run = subprocess.run
+
+    def track(args, **kwargs):
+        launched.append((args[0], kwargs.get("executable")))
+        return run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", track)
+    status, _, _, report = sample.rerun()
+    assert status == 0 and report["runs"] == 2
+    selected = str(Path(shutil.which(name)).absolute())
+    assert Path(selected).samefile(interpreter)
+    assert launched == [(name, selected)] * 3
+    assert sample.log() == ["version:fake", "read:base", "read:VG004"]
+
+
 def test_missing_step_program_skips_even_the_version_command(sample, monkeypatch):
     executable = Path(sys.executable)
     name = executable.name

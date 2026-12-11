@@ -15,7 +15,7 @@ from .catalogue import bundled_catalogue
 from .check_report import example_report
 from .fixer import example_fix_report
 from .repair_pages import coverage
-from .repair_results import load_repairs
+from .repair_results import bundled_results_directory, load_repairs
 
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
@@ -329,6 +329,15 @@ def _render(
     )
     guide.paragraph(
         "For each run the command compares four facts with the record: the status, the exit code, the step that failed and the output class. If one of them differs, the run counts as another result. A run with the recorded result is compared in two more ways: by the contig lines and the records of its output, and by the message lines that the record keeps. The report counts both. The JSON report holds every run with its recorded values and its new values."
+    )
+    guide.paragraph(
+        "Here is the report of a run with bcftools 1.21 and HTSlib 1.21. The hosted workflow of this project made it."
+    )
+    guide.listing(
+        (bundled_results_directory() / "rerun-example.txt")
+        .read_bytes()
+        .decode("utf-8"),
+        "text",
     )
     guide.paragraph(
         "The command ends with status 0 when every run gave the recorded result, with 1 when at least one run gave another result and with 2 when no command was run. Each command runs once. Another result does not say which of the two results is right."

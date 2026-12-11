@@ -178,3 +178,14 @@ def test_development_install_note_follows_the_latest_release(
     assert (note in rendered) is shown
     install = 'python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"'
     assert ((escape(install) if html else install) in rendered) is shown
+
+
+def test_rerun_example_in_both_guides_matches_the_hosted_report(guide):
+    markdown, _, page = guide
+    example = (ROOT / "results/rerun-example.txt").read_bytes().decode("utf-8")
+    section = page.find(".//section[@id='rerun']")
+    assert section.findall("pre/code")[-1].text == example
+    excerpt = markdown.split("## Run the recorded commands with your own tools", 1)[
+        1
+    ].split("\n## ", 1)[0]
+    assert "```text\n" + example + "```" in excerpt
