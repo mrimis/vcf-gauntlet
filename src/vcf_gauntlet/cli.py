@@ -21,9 +21,13 @@ from .fix_report import FixReport, render_fix_report
 from .fixer import fix_file, storage_is_full
 from .harness import EnvironmentOptionError, observe
 from .manifest import BASE_PATHS, MANIFEST_PATH, file_sha256, read_seed, write_manifest
+from .operations import bundled_tools_directory
 from .overview import write_overview
 from .reference import build_reference, write_reference
 from .repair_pages import write_repairs
+from .repair_results import bundled_results_directory
+from .rerun import exit_status, rerun
+from .rerun_report import render_rerun
 from .results import write_results, write_summary
 from .site import write_site
 from .usage import write_usage
@@ -215,6 +219,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         if command == "fix":
             vcf_parser.add_argument("--out", required=True, type=Path, metavar="OUT")
+    rerun_help = (
+        "run the recorded commands with your own tools and compare with the record"
+    )
+    rerun_parser = commands.add_parser("rerun", help=rerun_help, description=rerun_help)
+    rerun_parser.add_argument(
+        "--tool",
+        action="append",
+        metavar="NAME",
+        help="limit the run to this tool (repeatable)",
+    )
+    rerun_parser.add_argument(
+        "--json", type=Path, metavar="REPORT", help="also write the report as JSON"
+    )
+    rerun_parser.add_argument(
+        "--timeout",
+        type=float,
+        default=60.0,
+        metavar="SECONDS",
+        help="time limit per step in seconds (default: 60)",
+    )
+    rerun_parser.add_argument(
+        "--recorded",
+        type=Path,
+        metavar="DIR",
+        help="compare with the record in DIR instead of the bundled record",
+    )
     build = commands.add_parser("build", help="generate a corpus directory")
     build.add_argument("--out", required=True, type=Path, metavar="DIR")
     build.add_argument("--seed", default=DEFAULT_SEED)
@@ -272,11 +302,36 @@ def main(argv: Sequence[str] | None = None) -> int:
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     site.add_argument("--out", required=True, type=Path, metavar="DIR")
     args = parser.parse_args(argv)
-    if args.command in ("check", "fix"):
+    if args.command in ("check", "fix", "rerun"):
         try:
             with _stop_handlers():
                 if isinstance(sys.stdout, io.TextIOWrapper):
                     sys.stdout.reconfigure(errors="backslashreplace")
+                if args.command == "rerun":
+                    operations_file = bundled_tools_directory() / "operations.toml"
+                    recorded = args.recorded or bundled_results_directory()
+                    with TemporaryDirectory(prefix="vcf-gauntlet-") as scratch:
+                        corpus = Path(scratch)
+                        build_corpus(corpus)
+                        reran = rerun(
+                            operations_file,
+                            recorded,
+                            corpus,
+                            tools=args.tool,
+                            timeout=args.timeout,
+                        )
+                    if args.json is not None:
+                        write_json(
+                            reran,
+                            args.json,
+                            [
+                                operations_file,
+                                recorded / "environment.json",
+                                recorded / "observations.jsonl",
+                            ],
+                        )
+                    sys.stdout.write(render_rerun(reran))
+                    return exit_status(reran)
                 if args.command == "fix":
                     repaired = fix_file(
                         args.file,
@@ -302,6 +357,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 stop.number if isinstance(stop, _StopSignal) else signal.SIGINT
             )
         except (ValueError, OSError, EOFError) as error:
+            if args.command == "rerun":
+                print(f"vcf-gauntlet: {error}", file=sys.stderr)
+                return 2
             if args.command == "fix" and storage_is_full(error):
                 message = (
                     "There is not enough free disk space. The fixer needs about three times "

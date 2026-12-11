@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the command rerun. It runs the recorded commands again with the tools on your PATH and compares every run with the record. The option --tool limits the run to named tools, and --json writes every run with its recorded and its new values.
+- The package now holds the recorded commands and their scripts.
+- The usage guide shows a recorded rerun with bcftools 1.21 and HTSlib 1.21. The hosted workflow makes it again in every run and compares it.
+
 - Added three defects: genotypes written as dates (VG021), a genotype with an allele number that the record does not have (VG022) and an INFO field with another number of values than declared (VG023). The checker looks for all three. The results hold 408 observations.
 - Recorded two more repairs. One turns the dates back into genotypes. One keeps one of two equal DP values.
 - The message index no longer lists the report lines that one of the project's own scripts writes. The page of a file shows them as a script report.

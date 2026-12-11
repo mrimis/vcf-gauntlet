@@ -15,7 +15,7 @@ from .catalogue import bundled_catalogue
 from .check_report import example_report
 from .fixer import example_fix_report
 from .repair_pages import coverage
-from .repair_results import load_repairs
+from .repair_results import bundled_results_directory, load_repairs
 
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
@@ -147,6 +147,19 @@ class _Guide:
             self.in_section = True
         else:
             self.blocks.append(f"## {title}")
+            if anchor and anchor != title.lower().replace(" ", "-"):
+                self.blocks.append(f'<a id="{escape(anchor)}"></a>')
+
+    def development_install(self, command: str, introduced: str) -> None:
+        latest = LATEST_RELEASE.removeprefix("v")
+        if tuple(map(int, latest.split("."))) < tuple(map(int, introduced.split("."))):
+            self.paragraph(
+                f"The command {command} is newer than release {latest}. "
+                "Until the next release, install the development version to use it:"
+            )
+            self.listing(
+                f'python -m pip install "vcf-gauntlet @ git+{_REPO}@main"\n', "sh"
+            )
 
     def link(self, label: str, address: str, local: str | None = None) -> str:
         if self.html:
@@ -298,6 +311,36 @@ def _render(
             f"{entry.id} {entry.title}: {entry.fix}"
             for entry in sorted(bundled_catalogue(), key=lambda item: int(item.id[2:]))
         ]
+    )
+
+    guide.section("Run the recorded commands with your own tools", anchor="rerun")
+    guide.paragraph(
+        "The results of this project were recorded with one version of each tool. Your versions may behave differently. The command rerun runs the recorded commands again with the tools on your computer and compares every run with the record."
+    )
+    guide.development_install("rerun", "0.3.0")
+    guide.listing(
+        "vcf-gauntlet rerun\n"
+        "vcf-gauntlet rerun --tool bcftools --tool htslib\n"
+        "vcf-gauntlet rerun --json rerun.json\n",
+        "sh",
+    )
+    guide.paragraph(
+        "The command builds the test files itself, so it needs no download. It takes every tool from your PATH. The option --tool limits the run to the tools that you name, by their names in the results tables. A tool that is not found is listed under NOT RUN with the reason. pysam, cyvcf2 and scikit-allel run with the program named python, and vcfR runs with Rscript."
+    )
+    guide.paragraph(
+        "For each run the command compares four facts with the record: the status, the exit code, the step that failed and the output class. If one of them differs, the run counts as another result. A run with the recorded result is compared in two more ways: by the contig lines and the records of its output, and by the message lines that the record keeps. The report counts both. The JSON report holds every run with its recorded values and its new values."
+    )
+    guide.paragraph(
+        "Here is the report of a run with bcftools 1.21 and HTSlib 1.21. The hosted workflow of this project made it."
+    )
+    guide.listing(
+        (bundled_results_directory() / "rerun-example.txt")
+        .read_bytes()
+        .decode("utf-8"),
+        "text",
+    )
+    guide.paragraph(
+        "The command ends with status 0 when every run gave the recorded result, with 1 when at least one run gave another result and with 2 when no command was run. Each command runs once. Another result does not say which of the two results is right."
     )
 
     guide.section("Get the corpus")

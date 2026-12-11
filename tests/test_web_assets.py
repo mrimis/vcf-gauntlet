@@ -234,3 +234,24 @@ def test_site_runtime_files_and_notice_from_stand_in_pin(tmp_path, monkeypatch, 
         stderr = capsys.readouterr().err
         assert len(stderr.splitlines()) == 1 and bad in stderr
         assert snapshot() == full
+
+
+def test_bundled_operations_match_the_record_and_include_each_script():
+    with ZipFile(io.BytesIO(web_assets.package_zip())) as archive:
+        tools = "vcf_gauntlet/_tools/"
+        data = archive.read(tools + "operations.toml")
+        env = json.loads(archive.read("vcf_gauntlet/_results/environment.json"))
+        assert hashlib.sha256(data).hexdigest() == env["operations_sha256"]
+        versions = {}
+        for operation in tomllib.loads(data.decode())["operation"]:
+            command = operation["version_command"]
+            assert versions.setdefault(operation["tool"], command) == command
+            for step in operation["steps"]:
+                for arg in step["args"]:
+                    if arg.startswith("{tools}/"):
+                        path = arg.removeprefix("{tools}/")
+                        assert (
+                            archive.read(tools + path)
+                            == (ROOT / "tools" / path).read_bytes()
+                        )
+        assert set(versions) == set(env["tool_versions"])

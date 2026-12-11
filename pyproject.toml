@@ -48,6 +48,14 @@ packages = ["src/vcf_gauntlet"]
 "examples/run_all.sh" = "vcf_gauntlet/_examples/run_all.sh"
 "examples/github-actions.yml" = "vcf_gauntlet/_examples/github-actions.yml"
 
+"tools/operations.toml" = "vcf_gauntlet/_tools/operations.toml"
+"tools/scripts/read_allel.py" = "vcf_gauntlet/_tools/scripts/read_allel.py"
+"tools/scripts/roundtrip_cyvcf2.py" = "vcf_gauntlet/_tools/scripts/roundtrip_cyvcf2.py"
+"tools/scripts/roundtrip_pysam.py" = "vcf_gauntlet/_tools/scripts/roundtrip_pysam.py"
+"tools/scripts/roundtrip_vcfr.R" = "vcf_gauntlet/_tools/scripts/roundtrip_vcfr.R"
+
+"results/rerun-example.txt" = "vcf_gauntlet/_results/rerun-example.txt"
+
 [tool.ruff]
 target-version = "py311"
 

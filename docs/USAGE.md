@@ -150,6 +150,78 @@ What the fixer does for each defect:
 - VG022 Genotype with an allele number that the record does not have: The fixer leaves this defect alone. The file does not say which allele was meant.
 - VG023 INFO field with another number of values than declared: The fixer leaves this defect alone. The file does not say which values are right.
 
+## Run the recorded commands with your own tools
+
+<a id="rerun"></a>
+
+The results of this project were recorded with one version of each tool. Your versions may behave differently. The command rerun runs the recorded commands again with the tools on your computer and compares every run with the record.
+
+The command rerun is newer than release 0.2.0. Until the next release, install the development version to use it:
+
+```sh
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+```
+
+```sh
+vcf-gauntlet rerun
+vcf-gauntlet rerun --tool bcftools --tool htslib
+vcf-gauntlet rerun --json rerun.json
+```
+
+The command builds the test files itself, so it needs no download. It takes every tool from your PATH. The option --tool limits the run to the tools that you name, by their names in the results tables. A tool that is not found is listed under NOT RUN with the reason. pysam, cyvcf2 and scikit-allel run with the program named python, and vcfR runs with Rscript.
+
+For each run the command compares four facts with the record: the status, the exit code, the step that failed and the output class. If one of them differs, the run counts as another result. A run with the recorded result is compared in two more ways: by the contig lines and the records of its output, and by the message lines that the record keeps. The report counts both. The JSON report holds every run with its recorded values and its new values.
+
+Here is the report of a run with bcftools 1.21 and HTSlib 1.21. The hosted workflow of this project made it.
+
+```text
+vcf-gauntlet rerun, version 0.3.0.dev0
+Test files: 24 (the clean file and 23 defect files)
+Tools found: 2 of 2 named with --tool
+
+RESULT: 2 of 120 runs gave another result than the record.
+
+TOOLS
+bcftools
+  Yours: bcftools 1.21
+  Recorded: bcftools 1.25
+  96 runs: 94 with the recorded result, 2 with another result.
+  Of the 94: 0 wrote other output, 48 printed other messages.
+htslib
+  Yours: tabix (htslib) 1.21
+  Recorded: tabix (htslib) 1.25
+  24 runs: 24 with the recorded result, 0 with another result.
+
+ANOTHER RESULT (2)
+bcftools-norm on VG021 Genotypes written as dates
+  Command: bcftools norm -f {reference} {input}
+  Recorded: Stopped with an error (exit code 255)
+  Yours: Finished, other output (differs). Records: 60 in the input, 1 in the output
+  Last lines of your run:
+    [E::vcf_parse_format_fill5] Invalid character '-' in 'GT' FORMAT field at chr1:292
+    [E::vcf_parse_format_fill5] Invalid character '-' in 'GT' FORMAT field at chr1:466
+    Lines   total/split/joined/realigned/removed/skipped:	1/0/0/0/0/0
+  More: https://mrimis.github.io/vcf-gauntlet/defects/VG021.html#bcftools-norm
+bcftools-norm-join on VG021 Genotypes written as dates
+  Command: bcftools norm -m +any {input}
+  Recorded: Stopped with an error (exit code 255)
+  Yours: Finished, other output (differs). Records: 60 in the input, 1 in the output
+  Last lines of your run:
+    [E::vcf_parse_format_fill5] Invalid character '-' in 'GT' FORMAT field at chr1:292
+    [E::vcf_parse_format_fill5] Invalid character '-' in 'GT' FORMAT field at chr1:466
+    Lines   total/split/joined/realigned/removed/skipped:	1/0/0/0/0/0
+  More: https://mrimis.github.io/vcf-gauntlet/defects/VG021.html#bcftools-norm-join
+
+SAME RESULT, OTHER MESSAGES (48)
+  The JSON report lists the recorded lines and your lines for every run. Write it with --json.
+
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: The recorded commands of vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971) were run again with bcftools 1.21 and tabix (htslib) 1.21 on its 24 test files. 118 of 120 runs gave the recorded result.
+Limits: each command ran once, on the small test files of the corpus. Another result does not say which of the two results is right. The record was made on Linux. Your own files may behave differently.
+```
+
+The command ends with status 0 when every run gave the recorded result, with 1 when at least one run gave another result and with 2 when no command was run. Each command runs once. Another result does not say which of the two results is right.
+
 ## Get the corpus
 
 To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine.

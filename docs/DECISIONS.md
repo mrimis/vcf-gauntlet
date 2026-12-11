@@ -78,8 +78,28 @@ The hts-specs test suite lists a file under passed in which a String field decla
 
 ## 2026-12-10 · Screen the sample columns as whole text
 
-VG021 and VG022 need the genotype of every sample. Splitting every record into samples would slow the checker on files with many samples. So the checker first screens the sample columns of a record as one text and splits only a record that the screen flags. On 2026-12-10 the reviewer measured the screen on a file with 50,000 records and 500 samples: the check took 0.8 seconds before, and the screen added 0.2 seconds.
+VG021 and VG022 need the genotype of every sample. Splitting every record into samples would slow the checker on files with many samples. So the checker first screens the sample columns of a record as one text and splits only a record that the screen flags. On 2026-12-10 the reviewer timed the scan before and after this change: 0.3 and 0.5 seconds for a file with 50,000 records and 500 samples, and 2.9 and 3.7 seconds for a file with 1,000,000 records and 3 samples.
 
 ## 2026-12-10 · Keep script reports out of the message index and machine paths out of the results
 
 The operation scikit-allel-read runs a script of this project, and the script writes the report. So the message index leaves that report out, and the page of a file shows it as a script report. scikit-allel prints its warnings with the path of its installation and with a NUL character after the contig name. The operation keeps only the warning lines and removes the path and the NUL character, so that a recorded line is the same on every machine.
+
+## 2026-12-10 · Compare a rerun with the record at three levels
+
+A rerun compares each run with its recorded row. Status, exit code, failed step and output class decide whether the run counts as another result, and only they set the exit status of the command. The output detail and the message lines are compared as well and are counted in the report. Message lines change often between versions: in the recorded example with bcftools 1.21, 48 of the 94 runs with the recorded result printed other messages (results/rerun-example.txt).
+
+## 2026-12-10 · Run each command once in a rerun
+
+The harness runs every command twice and stops when the two runs differ. A rerun compares with a record that has passed that test. So it runs each command once.
+
+## 2026-12-10 · Take every tool of a rerun from PATH
+
+The record uses a second environment for vcfR, because R cannot be installed next to the other pinned tools. A user's tools are where the user put them. So the command rerun has no option for environments and takes every program from PATH. A tool counts as found when its version command starts, ends with status 0 and prints a version line.
+
+## 2026-12-10 · Keep one recorded rerun with older versions as the example
+
+The usage guide shows a real report. The hosted workflow makes it with bcftools 1.21 and HTSlib 1.21 in an environment of its own, tools/environment-rerun.yml, and compares it with results/rerun-example.txt. The comparison leaves out the three lines that hold the version of vcf-gauntlet.
+
+## 2026-12-10 · Put the recorded commands and their scripts into the package
+
+The command rerun needs tools/operations.toml and the four scripts of tools/scripts. The wheel now holds them in the folder _tools. The command stops when the SHA-256 of the operations file differs from operations_sha256 of the record.

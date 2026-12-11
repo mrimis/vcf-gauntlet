@@ -98,6 +98,10 @@ The fixer applies a fix only for a defect that the checker found, so a file with
 
 A repair is a command of another tool, or a short chain of commands. It is run twice on the clean base and twice on each defect file that it lists. Its output equals the clean base when the command exits zero, the records are identical or equivalent to those of the clean base, the contig lines are identical and the output ends with a line feed. The check does not compare the other header lines. A result for one file makes no promise for another file. The fixer of vcf-gauntlet is not recorded this way. Tests check it on every change.
 
+## Rerun with your own tools
+
+The command rerun builds the corpus in a temporary folder and runs the recorded commands with the programs on PATH, each command once on each test file. A tool counts as found when every program of its commands is on PATH and its version command ends with status 0 and prints a version line. A run has the recorded result when its status, its exit code, its failed step and its output class equal the recorded row. For a run with the recorded result the command also compares the output detail, which holds a SHA-256 of the contig lines and the records of the output, and the kept lines of the messages and of the report. The record was made on Linux. A rerun does not say which of two results is right.
+
 ## The page in the browser
 
 The page loads a module worker, the pinned Pyodide runtime and an archive of

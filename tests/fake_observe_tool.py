@@ -1,6 +1,7 @@
 """Subprocess used by the harness tests on Linux, macOS and Windows."""
 
 import hashlib
+import json
 import os
 import signal
 import sys
@@ -19,6 +20,27 @@ def chr2_in_order(data: bytes) -> bool:
 
 def main() -> int:
     mode, *args = sys.argv[1:]
+    if mode in ("rerun-version", "rerun-step"):
+        label = args.pop(0)
+        if mode == "rerun-version":
+            key = f"version:{label}"
+        else:
+            clean = chr2_in_order(Path(args[0]).read_bytes())
+            key = f"{label}:{'base' if clean else 'VG004'}"
+        settings = json.loads(Path(os.environ["FAKE_VCF_SETTINGS"]).read_bytes())
+        config = settings.get(key, {})
+        with Path(os.environ["FAKE_VCF_CALLS"]).open("a", encoding="utf-8") as calls:
+            print(key, file=calls)
+        if mode == "rerun-version":
+            print(config.get("version", f"{label} version 1"))
+            return config.get("exit", 0)
+        if "stderr" in config:
+            print(config["stderr"], file=sys.stderr)
+        if "report" in config:
+            Path("kept.report").write_text(config["report"], encoding="utf-8")
+        if "exit" in config:
+            return config["exit"]
+        mode = config.get("mode", "copy")
     if mode == "version":
         print("\nFake VCF tool 2.1", file=sys.stderr, flush=True)
         print("additional version details", flush=True)
@@ -44,6 +66,11 @@ def main() -> int:
             )
         )
         sys.stdout.buffer.write(b"".join(headers + rows))
+    elif mode == "omit-first":
+        rows = Path(args[0]).read_bytes().splitlines(keepends=True)
+        first = next(i for i, row in enumerate(rows) if not row.startswith(b"#"))
+        del rows[first]
+        sys.stdout.buffer.write(b"".join(rows))
     elif mode == "omit-last":
         rows = Path(args[0]).read_bytes().splitlines(keepends=True)
         sys.stdout.buffer.write(b"".join(rows[:-1]))

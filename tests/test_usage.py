@@ -19,6 +19,7 @@ EXAMPLES = (
 SECTIONS = [
     "Check your own VCF",
     "Fix what can be fixed",
+    "Run the recorded commands with your own tools",
     "Get the corpus",
     "Check what you got",
     "Test your tool with pytest",
@@ -161,3 +162,30 @@ def test_documented_fields_match_published_data(guide):
         md_rows = re.findall(r"^\| `([^`]+)` \| (.+) \|$", section, re.M)
         assert definitions == md_rows
         assert sorted(key for key, _ in definitions) == sorted(actual), name
+
+
+@pytest.mark.parametrize("html", [False, True])
+@pytest.mark.parametrize("release,shown", [("v0.2.0", True), ("v0.3.0", False)])
+def test_development_install_note_follows_the_latest_release(
+    monkeypatch, html, release, shown
+):
+    from vcf_gauntlet import usage
+
+    monkeypatch.setattr(usage, "LATEST_RELEASE", release)
+    rendered = usage._render(html, report="", fix_report="", repair_coverage="")
+    assert 'id="rerun"' in rendered
+    note = "The command rerun is newer than release 0.2.0. Until the next release, install the development version to use it:"
+    assert (note in rendered) is shown
+    install = 'python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"'
+    assert ((escape(install) if html else install) in rendered) is shown
+
+
+def test_rerun_example_in_both_guides_matches_the_hosted_report(guide):
+    markdown, _, page = guide
+    example = (ROOT / "results/rerun-example.txt").read_bytes().decode("utf-8")
+    section = page.find(".//section[@id='rerun']")
+    assert section.findall("pre/code")[-1].text == example
+    excerpt = markdown.split("## Run the recorded commands with your own tools", 1)[
+        1
+    ].split("\n## ", 1)[0]
+    assert "```text\n" + example + "```" in excerpt

@@ -1,0 +1,7 @@
+name: vcf-gauntlet-rerun
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bcftools=1.21
+  - htslib=1.21
