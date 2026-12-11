@@ -13,9 +13,11 @@ from . import (
 )
 from .catalogue import bundled_catalogue
 from .check_report import example_report
+from .explain import explain, render_report
 from .fixer import example_fix_report
 from .repair_pages import coverage
 from .repair_results import bundled_results_directory, load_repairs
+from .results import load_results
 
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
@@ -28,6 +30,9 @@ CHECK_VCF_COMMANDS = (
 FIX_VCF_COMMANDS = (
     "vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz\n"
     "vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa\n"
+)
+EXAMPLE_MESSAGE = (
+    "Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'"
 )
 GET_CORPUS_COMMANDS = (
     f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
@@ -311,6 +316,41 @@ def _render(
             f"{entry.id} {entry.title}: {entry.fix}"
             for entry in sorted(bundled_catalogue(), key=lambda item: int(item.id[2:]))
         ]
+    )
+
+    guide.section("Look up an error message", anchor="explain")
+    guide.paragraph(
+        "A tool has stopped on your VCF, and its message says little about the file. The record of this project holds the lines that the tools printed for the test files. The command explain looks your message up in those lines and names the test files that gave the same message."
+    )
+    guide.development_install("explain", "0.3.0")
+    guide.listing(
+        "vcf-gauntlet explain --file error.log\n"
+        f'vcf-gauntlet explain "{EXAMPLE_MESSAGE}"\n'
+        "vcf-gauntlet explain --file error.log --json explain.json\n",
+        "sh",
+    )
+    guide.paragraph(
+        "A message often holds quotes and brackets, and a shell reads those in its own way. So the safe way is a file with the lines that the tool printed. With --file - the command reads the standard input. It reads at most the last 10,000 lines."
+    )
+    guide.paragraph(
+        "The command compares lines by their words. It leaves out what changes from file to file: file names, quoted names, contig names, positions, bases and numbers. It reports the strongest of three kinds of match. The same message: the words are the same, and the names and numbers stand in the same places. A longer or shorter form: one line holds all words of the other in one unbroken run of at least four words. A similar message: the two lists of words reach a score of 0.7 or more, on a scale where 1 means the same words in the same order."
+    )
+    guide.paragraph("Here is the report for the second command above.")
+    guide.listing(
+        render_report(
+            explain(
+                EXAMPLE_MESSAGE,
+                load_results(bundled_results_directory()),
+                bundled_catalogue(),
+            )
+        ),
+        "text",
+    )
+    guide.paragraph(
+        "A match names the recorded line, the tools that printed it and the test files that gave it. Each test file has one defect, so the list names the defects that are worth a look. The command check looks for them in your file. A line that a tool printed for the clean file as well does not point to a defect, and the report says so."
+    )
+    guide.paragraph(
+        "The command ends with status 0 when the record has a match for at least one line, with 1 when it has none and with 2 when it was given no line with a word. The record keeps only the last three stderr lines and the first three report lines of each run. Most messages of a tool are not in it. The same message can have another cause in your file."
     )
 
     guide.section("Run the recorded commands with your own tools", anchor="rerun")

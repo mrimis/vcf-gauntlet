@@ -25,8 +25,11 @@ def main() -> int:
         if mode == "rerun-version":
             key = f"version:{label}"
         else:
-            clean = chr2_in_order(Path(args[0]).read_bytes())
-            key = f"{label}:{'base' if clean else 'VG004'}"
+            data = Path(args[0]).read_bytes()
+            case = "base" if chr2_in_order(data) else "VG004"
+            if b"##INFO=<ID=DP," not in data:
+                case = "VG011"
+            key = f"{label}:{case}"
         settings = json.loads(Path(os.environ["FAKE_VCF_SETTINGS"]).read_bytes())
         config = settings.get(key, {})
         with Path(os.environ["FAKE_VCF_CALLS"]).open("a", encoding="utf-8") as calls:

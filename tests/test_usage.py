@@ -19,6 +19,7 @@ EXAMPLES = (
 SECTIONS = [
     "Check your own VCF",
     "Fix what can be fixed",
+    "Look up an error message",
     "Run the recorded commands with your own tools",
     "Get the corpus",
     "Check what you got",
@@ -173,11 +174,14 @@ def test_development_install_note_follows_the_latest_release(
 
     monkeypatch.setattr(usage, "LATEST_RELEASE", release)
     rendered = usage._render(html, report="", fix_report="", repair_coverage="")
-    assert 'id="rerun"' in rendered
-    note = "The command rerun is newer than release 0.2.0. Until the next release, install the development version to use it:"
-    assert (note in rendered) is shown
     install = 'python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"'
     assert ((escape(install) if html else install) in rendered) is shown
+    for command in ("explain", "rerun"):
+        section = rendered.split(f'id="{command}"', 1)[1]
+        section = section.split("</section>" if html else "\n## ", 1)[0]
+        note = f"The command {command} is newer than release 0.2.0. Until the next release, install the development version to use it:"
+        assert (note in section) is shown
+        assert ((escape(install) if html else install) in section) is shown
 
 
 def test_rerun_example_in_both_guides_matches_the_hosted_report(guide):
@@ -189,3 +193,20 @@ def test_rerun_example_in_both_guides_matches_the_hosted_report(guide):
         1
     ].split("\n## ", 1)[0]
     assert "```text\n" + example + "```" in excerpt
+
+
+def test_explain_example_in_both_guides_matches_the_command(guide, capsys):
+    markdown, site, page = guide
+    section = page.find(".//section[@id='explain']")
+    commands, report = [code.text for code in section.findall("pre/code")][-2:]
+    message = "Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'"
+    assert commands.splitlines()[1] == f'vcf-gauntlet explain "{message}"'
+    assert main(["explain", message]) == 0
+    assert capsys.readouterr().out == report
+    excerpt = markdown.split("## Look up an error message\n", 1)[1].split("\n## ", 1)[0]
+    assert "```text\n" + report + "```" in excerpt
+    intro = page_at(site, "messages.html").find(".//main/div/p")
+    assert intro.find("a[@href='use.html#explain']").text == "vcf-gauntlet explain"
+    assert "".join(intro.itertext()).endswith(
+        "To look up a message of your own in these lines, use the command vcf-gauntlet explain."
+    )

@@ -4,13 +4,22 @@ import hashlib
 import json
 from collections.abc import Callable
 from html import escape
+from typing import Any
 from urllib.parse import quote
 
 from .catalogue import Defect
 from .results import Results, has_script_report
 
 
-def _message_id(tool: str, line: str) -> str:
+def retained_lines(row: dict[str, Any]) -> set[str]:
+    """Return the distinct lines of this observation that belong in the message index."""
+    lines: set[str] = set(row["stderr_tail"])
+    if not has_script_report(row):
+        lines.update(row["report_head"])
+    return lines
+
+
+def message_id(tool: str, line: str) -> str:
     pair = json.dumps([tool, line], ensure_ascii=False, separators=(",", ":"))
     return "message-" + hashlib.sha256(pair.encode("utf-8")).hexdigest()
 
@@ -24,9 +33,7 @@ def render_messages(
     base_lines: dict[str, set[str]] = {tool: set() for tool in matrix.versions}
     for (file, op), row in matrix.rows.items():
         tool = row["tool"]
-        lines = set(row["stderr_tail"])
-        if not has_script_report(row):
-            lines.update(row["report_head"])
+        lines = retained_lines(row)
         defect_id = matrix.files[file]
         if defect_id is None:
             base_lines[tool].update(lines)
@@ -49,7 +56,8 @@ def render_messages(
         "For each run, the harness keeps only the last three stderr lines and the first "
         "three report lines. A line printed for the clean base as well does not point "
         "to a defect. A report that one of this project's own scripts writes is left out. "
-        "The page of the file shows it.</p></div>"
+        "The page of the file shows it. To look up a message of your own in these lines, "
+        'use the command <a href="use.html#explain">vcf-gauntlet explain</a>.</p></div>'
     ]
     tool_ids = {tool: "tool-" + quote(tool, safe="") for tool in by_tool}
     links = " ".join(
@@ -66,7 +74,7 @@ def render_messages(
         for heading, group in groups:
             body.append(f'<h3>{heading}</h3><ul class="message-list">')
             for line in sorted(group):
-                anchor = _message_id(tool, line)
+                anchor = message_id(tool, line)
                 body.append(
                     f'<li id="{anchor}"><pre><a href="#{anchor}" title="Link to this message">'
                     f'<code>{escape(line)}</code></a></pre><ul class="message-runs">'

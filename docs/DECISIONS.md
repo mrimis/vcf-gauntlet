@@ -86,7 +86,7 @@ The operation scikit-allel-read runs a script of this project, and the script wr
 
 ## 2026-12-10 · Compare a rerun with the record at three levels
 
-A rerun compares each run with its recorded row. Status, exit code, failed step and output class decide whether the run counts as another result, and only they set the exit status of the command. The output detail and the message lines are compared as well and are counted in the report. Message lines change often between versions: in the recorded example with bcftools 1.21, 48 of the 94 runs with the recorded result printed other messages (results/rerun-example.txt).
+A rerun compares each run with its recorded row. Status, exit code, failed step and output class decide whether the run counts as another result, and only they set the exit status of the command. The SHA-256 of the output and the message lines are compared as well and are counted in the report. Message lines change often between versions: in the recorded example with bcftools 1.21, 48 of the 94 runs with the recorded result printed other messages (results/rerun-example.txt).
 
 ## 2026-12-10 · Run each command once in a rerun
 
@@ -103,3 +103,27 @@ The usage guide shows a real report. The hosted workflow makes it with bcftools 
 ## 2026-12-10 · Put the recorded commands and their scripts into the package
 
 The command rerun needs tools/operations.toml and the four scripts of tools/scripts. The wheel now holds them in the folder _tools. The command stops when the SHA-256 of the operations file differs from operations_sha256 of the record.
+
+## 2026-12-10 · Compare the outputs of a rerun by their digest
+
+The first form of the rerun compared the whole output detail of a run with the recorded one. The detail also holds the comparison with the output of the clean file. So a run on a defect file could count as other output when only the output of the clean file had changed. A rerun now compares the comparison_sha256 of the two outputs, which covers the contig lines and the records of that output alone.
+
+## 2026-12-10 · Match messages by their words
+
+A message of a tool holds names and numbers of the file at hand. The command explain replaces them by a mark before it compares two lines: file names, quoted texts, alleles, dates as a spreadsheet writes them, positions, contig names that start with chr, single bases and numbers. Digits at the end of a name are dropped, so that tbx_index_build3 and tbx_index_build count as one name. The rules are regular expressions in the module of the command, and tests hold the forms of the recorded lines.
+
+## 2026-12-10 · Report three kinds of match and name the kind
+
+A line matches a recorded kind of line in one of three ways: by the same form, as a longer or shorter form with at least four words in one run, or by a score of 0.7 or more. Only the strongest way is reported. On 2026-12-10 the reviewer ran 23,227 text strings from the sources of the eleven recorded tools through the matcher. 17 had the form of a recorded line, 45 were a longer or shorter form of one, 24 were similar to one and 23,141 had no match. About half of the 24 similar ones are a recorded message in other words. The others belong to a neighbouring case, such as the FORMAT form of a recorded INFO message. So the report names the kind of match, shows the recorded line and gives the score.
+
+## 2026-12-10 · Leave traceback lines out of the lookup
+
+The record keeps the last three stderr lines of a run. For pysam and cyvcf2 these can be lines of a Python traceback. They start with white space and show code of a script or of a library. The command explain leaves a recorded line that starts with a space or a tab out of the lookup. The message index still lists it.
+
+## 2026-12-10 · List no test file for a line of the clean file
+
+14 of the 67 recorded kinds of lines were printed for the clean file as well. Such a line does not point to a defect. For a match with such a kind the report says so and lists no test file, as the message index says on its page.
+
+## 2026-12-10 · Read the end of a long input
+
+The command explain reads at most the last 10,000 lines of its input and the first 2,000 characters of a line. The lines that the record keeps are the last lines of a run, so the end of a log is the part to read.

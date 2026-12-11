@@ -150,6 +150,56 @@ What the fixer does for each defect:
 - VG022 Genotype with an allele number that the record does not have: The fixer leaves this defect alone. The file does not say which allele was meant.
 - VG023 INFO field with another number of values than declared: The fixer leaves this defect alone. The file does not say which values are right.
 
+## Look up an error message
+
+<a id="explain"></a>
+
+A tool has stopped on your VCF, and its message says little about the file. The record of this project holds the lines that the tools printed for the test files. The command explain looks your message up in those lines and names the test files that gave the same message.
+
+The command explain is newer than release 0.2.0. Until the next release, install the development version to use it:
+
+```sh
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
+```
+
+```sh
+vcf-gauntlet explain --file error.log
+vcf-gauntlet explain "Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'"
+vcf-gauntlet explain --file error.log --json explain.json
+```
+
+A message often holds quotes and brackets, and a shell reads those in its own way. So the safe way is a file with the lines that the tool printed. With --file - the command reads the standard input. It reads at most the last 10,000 lines.
+
+The command compares lines by their words. It leaves out what changes from file to file: file names, quoted names, contig names, positions, bases and numbers. It reports the strongest of three kinds of match. The same message: the words are the same, and the names and numbers stand in the same places. A longer or shorter form: one line holds all words of the other in one unbroken run of at least four words. A similar message: the two lists of words reach a score of 0.7 or more, on a scale where 1 means the same words in the same order.
+
+Here is the report for the second command above.
+
+```text
+vcf-gauntlet explain, version 0.3.0.dev0
+
+RESULT: the record has a match for this line.
+
+MESSAGE
+  Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'
+  The record holds this message, apart from names and numbers.
+  Recorded line: Reference allele mismatch at chr2:122 .. REF_SEQ:'C' vs VCF:'G'
+  Printed by: bcftools 1.25 (bcftools-norm)
+  Test files with this message:
+    VG005 REF and ALT exchanged at one site
+    VG006 REF matches neither the reference nor ALT
+    VG014 REF and ALT on the opposite strand at one site
+    VG015 Positions one too small on one contig
+  More: https://mrimis.github.io/vcf-gauntlet/messages.html#message-b666cf4a316436172061a9251d2d903d4541eb75ba9dcd688bede5d9ac0d4f6e
+
+Next step: vcf-gauntlet check YOUR.vcf looks for these defects in your own file.
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+Limits: the record keeps the last three stderr lines and the first three report lines of each run, on small test files with one defect each. The same message, and still more a similar one, can have another cause in your file. Most messages of a tool are not in the record.
+```
+
+A match names the recorded line, the tools that printed it and the test files that gave it. Each test file has one defect, so the list names the defects that are worth a look. The command check looks for them in your file. A line that a tool printed for the clean file as well does not point to a defect, and the report says so.
+
+The command ends with status 0 when the record has a match for at least one line, with 1 when it has none and with 2 when it was given no line with a word. The record keeps only the last three stderr lines and the first three report lines of each run. Most messages of a tool are not in it. The same message can have another cause in your file.
+
 ## Run the recorded commands with your own tools
 
 <a id="rerun"></a>

@@ -51,6 +51,7 @@ jobs:
           test "$status" -eq 1
           mkdir -p "$RUNNER_TEMP/checkout-fix"
           vcf-gauntlet fix corpus/defects/VG009-chrom-unprefixed-in-records.vcf --out "$RUNNER_TEMP/checkout-fix/fixed.vcf.gz" --reference corpus/reference.fa > "$RUNNER_TEMP/checkout-fix.txt"
+          vcf-gauntlet explain "tbx_index_build failed: my.vcf.gz" > "$RUNNER_TEMP/checkout-explain.txt"
       - name: Compare the installed wheel outside the checkout
         working-directory: ${{ runner.temp }}
         run: |
@@ -66,6 +67,10 @@ jobs:
           wheel-env/bin/vcf-gauntlet rerun --tool pysam > installed-rerun.txt || status=$?
           test "$status" -eq 2
           grep -Fx "  pysam: The program python is on PATH, but the version command ended with status 1." installed-rerun.txt
+          wheel-env/bin/vcf-gauntlet explain "tbx_index_build failed: my.vcf.gz" > installed-explain.txt
+          diff -u checkout-explain.txt installed-explain.txt
+          grep -Fx "RESULT: the record has a match for this line." installed-explain.txt
+          grep -Fx "    VG004 Two neighbouring records out of order" installed-explain.txt
 
       - name: Compare the browser package with the built wheel
         run: |

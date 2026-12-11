@@ -20,6 +20,7 @@ from test_observe import (
 )
 
 from vcf_gauntlet import CITATION_URL, __version__, cli
+from vcf_gauntlet.rerun import _same_output
 
 TITLE = "Two neighbouring records out of order"
 SITE = "https://mrimis.github.io/vcf-gauntlet/"
@@ -45,9 +46,9 @@ def definition(name="read", tool="fake", steps=None, **options):
 
 
 class SmallRecord:
-    def __init__(self, directory, monkeypatch, capsys):
+    def __init__(self, directory, monkeypatch, capsys, *, extra_ids=()):
         self.directory = directory
-        self.corpus = sample_corpus(directory, include_defect=True)
+        self.corpus = sample_corpus(directory, include_defect=True, extra_ids=extra_ids)
         self.operations = directory / "operations.toml"
         self.recorded = directory / "recorded"
         self.settings = directory / "settings.json"
@@ -277,6 +278,42 @@ def test_output_class_uses_this_runs_clean_output(sample):
         in out
     )
     assert changed["yours"]["output_detail"]["record_count"] == 60
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "same"),
+    [
+        (None, None, True),
+        (None, {"missing_output": True}, False),
+        ({"missing_output": True}, {"missing_output": True}, True),
+        ({"missing_output": True}, {"comparison_sha256": "a" * 64}, False),
+        (None, {"comparison_sha256": "a" * 64}, False),
+    ],
+)
+def test_absent_and_missing_outputs(old, new, same):
+    assert _same_output(old, new) is same
+    assert _same_output(new, old) is same
+
+
+def test_changed_clean_run_leaves_unchanged_defect_output_out_of_other_output(
+    tmp_path, monkeypatch, capsys
+):
+    sample = SmallRecord(tmp_path, monkeypatch, capsys, extra_ids=("VG011",))
+    sample.record()
+    status, out, _, report = sample.rerun({"read:base": {"mode": "omit-last"}})
+    base, _, header_only = report["results"]
+    assert status == 1 and not base["same_result"]
+    assert header_only["defect_id"] == "VG011"
+    old = header_only["recorded"]["output_detail"]
+    new = header_only["yours"]["output_detail"]
+    assert old["records_vs_clean_run"] == "identical"
+    assert new["records_vs_clean_run"] == "different"
+    assert header_only["same_result"] and header_only["same_output"]
+    assert header_only["same_messages"]
+    assert (
+        report["tools"][0]["other_output"] == report["tools"][0]["other_messages"] == 0
+    )
+    assert "SAME RESULT, OTHER OUTPUT" not in out
 
 
 def test_other_output_with_same_class_and_same_number_of_records(sample):

@@ -17,6 +17,8 @@ from .base import build_base, build_psam
 from .catalogue import bundled_catalogue, render_catalogue
 from .check_report import check_file, render_report, write_json
 from .defects import INJECTORS
+from .explain import explain
+from .explain import render_report as render_explanation
 from .fix_report import FixReport, render_fix_report
 from .fixer import fix_file, storage_is_full
 from .harness import EnvironmentOptionError, observe
@@ -28,11 +30,12 @@ from .repair_pages import write_repairs
 from .repair_results import bundled_results_directory
 from .rerun import exit_status, rerun
 from .rerun_report import render_rerun
-from .results import write_results, write_summary
+from .results import load_results, write_results, write_summary
 from .site import write_site
 from .usage import write_usage
 
 DEFAULT_SEED = "vcf-gauntlet"
+MAX_MESSAGE_BYTES = 64 * 1024 * 1024
 
 
 def _payloads() -> dict[str, str | None]:
@@ -173,6 +176,26 @@ def _write_fix_report(report: FixReport) -> None:
         stream.flush()
 
 
+def _message_text(words: Sequence[str], path: str | None) -> str:
+    if path is None:
+        if not words:
+            raise ValueError("Give a message as words, or a file of lines with --file.")
+        return " ".join(words)
+    if words:
+        raise ValueError("Give the message as words or with --file, not both.")
+    try:
+        with (
+            nullcontext(sys.stdin.buffer) if path == "-" else Path(path).open("rb")
+        ) as stream:
+            data = stream.read(MAX_MESSAGE_BYTES + 1)
+    except OSError as error:
+        raise ValueError("The file could not be read.") from error
+    if len(data) > MAX_MESSAGE_BYTES:
+        raise ValueError("The input is larger than 64 MiB. Give only its last lines.")
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    return data.decode(encoding, errors="replace")
+
+
 class _StopSignal(BaseException):
     def __init__(self, number: int) -> None:
         self.number = number
@@ -219,6 +242,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         if command == "fix":
             vcf_parser.add_argument("--out", required=True, type=Path, metavar="OUT")
+    explain_help = "look up a message of a tool in the recorded lines"
+    lookup = commands.add_parser("explain", help=explain_help, description=explain_help)
+    lookup.add_argument(
+        "message", metavar="MESSAGE", nargs="*", help="the message, in quotes"
+    )
+    lookup.add_argument(
+        "--file",
+        metavar="FILE",
+        help="read the lines from FILE, or from the standard input with -",
+    )
+    lookup.add_argument(
+        "--json", metavar="REPORT", type=Path, help="also write the report as JSON"
+    )
     rerun_help = (
         "run the recorded commands with your own tools and compare with the record"
     )
@@ -302,11 +338,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     site.add_argument("--corpus", required=True, type=Path, metavar="DIR")
     site.add_argument("--out", required=True, type=Path, metavar="DIR")
     args = parser.parse_args(argv)
-    if args.command in ("check", "fix", "rerun"):
+    if args.command in ("check", "fix", "rerun", "explain"):
         try:
             with _stop_handlers():
                 if isinstance(sys.stdout, io.TextIOWrapper):
                     sys.stdout.reconfigure(errors="backslashreplace")
+                if args.command == "explain":
+                    text = _message_text(args.message, args.file)
+                    explained = explain(
+                        text,
+                        load_results(bundled_results_directory()),
+                        bundled_catalogue(),
+                    )
+                    if args.json is not None:
+                        inputs = (
+                            [Path(args.file)] if args.file not in (None, "-") else []
+                        )
+                        write_json(explained, args.json, inputs)
+                    sys.stdout.write(render_explanation(explained))
+                    return 0 if explained["matched"] else 1
                 if args.command == "rerun":
                     operations_file = bundled_tools_directory() / "operations.toml"
                     recorded = args.recorded or bundled_results_directory()
