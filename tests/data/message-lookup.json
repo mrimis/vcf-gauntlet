@@ -1,0 +1,652 @@
+{
+  "forms": [
+    {
+      "case": "F01",
+      "line": "tbx_index_build3 failed: /data/run7/cohort.chr5.vcf.gz",
+      "form": "tbx_index_build failed <v>"
+    },
+    {
+      "case": "F02",
+      "line": "Could not read ~/calls/x.vcf, ./y.bcf, ../z.fa or C:\\data\\w.vcf.gz",
+      "form": "could not read <v> or <v>"
+    },
+    {
+      "case": "F03",
+      "line": "open \\\\server\\share\\cohort.vcf failed",
+      "form": "open <v> failed"
+    },
+    {
+      "case": "F04",
+      "line": "Failed to open sample.vcf.gz: No such file or directory",
+      "form": "failed to open <v> no such file or directory"
+    },
+    {
+      "case": "F05",
+      "line": "see site-packages/allel/io/vcf_read.py:322 and htsjdk/samtools/util/Log",
+      "form": "see <v> and htsjdk samtools util log"
+    },
+    {
+      "case": "F06",
+      "line": "INFO/AC and REF/ALT at total/split/joined: 60/0/0",
+      "form": "info ac and ref alt at total split joined <v>"
+    },
+    {
+      "case": "F07",
+      "line": "Contig 'chr1' and \"22\" and `htslib::bcf_read` but not \"java.util.Map.get(Object)\"",
+      "form": "contig <v> and <v> and <v> but not java util map get object"
+    },
+    {
+      "case": "F08",
+      "line": "It isn't 'a b' and CAN'T be",
+      "form": "it isn t a b and can t be"
+    },
+    {
+      "case": "F09",
+      "line": "Duplicated variant chr3:117:G>C found, ACGT>A too",
+      "form": "duplicated variant <v> found <v> too"
+    },
+    {
+      "case": "F10",
+      "line": "Index=2-Jan and 15-Dec but 2-January and 123-Jan",
+      "form": "index <v> and <v> but <v> january and <v> jan"
+    },
+    {
+      "case": "F11",
+      "line": "at X:134, MT:492, NC_000001.11:12345, scaffold_12:500 and 2L:1000",
+      "form": "at <v> and <v>"
+    },
+    {
+      "case": "F12",
+      "line": "at chr2:122 and chrUn_KI270742v1 and Chr1 and ChrC",
+      "form": "at <v> and <v> and <v> and <v>"
+    },
+    {
+      "case": "F13",
+      "line": "the chr prefix, chromosome 7, Chromosome/contig, chrom",
+      "form": "the chr prefix chromosome <v> chromosome contig chrom"
+    },
+    {
+      "case": "F14",
+      "line": "fasta says C vs. VCF says G, N/A, GT and AC stay",
+      "form": "fasta says <v> vs vcf says <v> gt and ac stay"
+    },
+    {
+      "case": "F15",
+      "line": "A USER ERROR has occurred",
+      "form": "<v> user error has occurred"
+    },
+    {
+      "case": "F16",
+      "line": "id=0 Errno 22 exit -2 version 1.25 and 4.2",
+      "form": "id <v> errno <v> exit <v> version <v> and <v>"
+    },
+    {
+      "case": "F17",
+      "line": "faidx_fetch_seq64, hts_idx_load3, sha256, GRCh38, hg19, b37, plink2",
+      "form": "faidx_fetch_seq hts_idx_load sha grch hg b plink"
+    },
+    {
+      "case": "F18",
+      "line": "1000G 123abc 0x1f 1e-5 12_3 S3:GT NA12878",
+      "form": "1000g 123abc 0x1f 1e <v> 12_ s gt na"
+    },
+    {
+      "case": "F19",
+      "line": "genotypes 0/1:35:4 and ./. and 1|2",
+      "form": "genotypes <v> and <v> and <v>"
+    },
+    {
+      "case": "F20",
+      "line": "14:02:11.532 WARN  IndexFeatureFile - done",
+      "form": "<v> warn indexfeaturefile done"
+    },
+    {
+      "case": "F21",
+      "line": "Lines   total/split/joined/realigned/removed/skipped:\t60/0/0/0/0/0",
+      "form": "lines total split joined realigned removed skipped <v>"
+    },
+    {
+      "case": "F22",
+      "line": "{workdir}/input.vcf.gz and {workdir}/out and {reference}",
+      "form": "<v> and <v> and reference"
+    },
+    {
+      "case": "F23",
+      "line": "file:///data/x.vcf and http://example.org/a/b.html",
+      "form": "file <v> and http <v>"
+    },
+    {
+      "case": "F24",
+      "line": "<v> AND <V> are kept as marks",
+      "form": "<v> and <v> are kept as marks"
+    },
+    {
+      "case": "F25",
+      "line": "12345 67 'x' chr1 A",
+      "form": "<v>"
+    },
+    {
+      "case": "F26",
+      "line": "a-/b.txt x and x.vcf.idx, y.bed.gz, notes.txt (see /tmp/x)",
+      "form": "<v> x and <v> see <v>"
+    },
+    {
+      "case": "F27",
+      "line": "value 'a(b)' kept, 'ab' not, 'a b' kept",
+      "form": "value a b kept <v> not a b kept"
+    },
+    {
+      "case": "F28",
+      "line": "Merging 1 temporary files",
+      "form": "merging <v> temporary files"
+    }
+  ],
+  "matches": [
+    {
+      "case": "M01",
+      "line": "[E::faidx_adjust_position] The sequence \"22\" was not found",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG001",
+        "VG009"
+      ]
+    },
+    {
+      "case": "M02",
+      "line": "A USER ERROR has occurred: Input files reference and features have incompatible contigs: No overlapping contigs found.",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG001"
+      ]
+    },
+    {
+      "case": "M03",
+      "line": "Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG005",
+        "VG006",
+        "VG014",
+        "VG015"
+      ]
+    },
+    {
+      "case": "M04",
+      "line": "[E::hts_idx_push] Unsorted positions on sequence #5: 1203456 followed by 1203400",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG004"
+      ]
+    },
+    {
+      "case": "M05",
+      "line": "tbx_index_build3 failed: /data/run7/cohort.chr5.vcf.gz",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG004",
+        "VG012"
+      ]
+    },
+    {
+      "case": "M06",
+      "line": "tbx_index_build failed: C:\\data\\cohort.vcf.gz",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG004",
+        "VG012"
+      ]
+    },
+    {
+      "case": "M07",
+      "line": "Line 1047: Duplicated variant chr7:5590:G>A found.",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG013"
+      ]
+    },
+    {
+      "case": "M08",
+      "line": "A USER ERROR has occurred: Input my.vcf fails strict validation of type REF: the REF allele is incorrect for the record at position chr2:21012603, fasta says T vs. VCF says C",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG005",
+        "VG006",
+        "VG014",
+        "VG015"
+      ]
+    },
+    {
+      "case": "M09",
+      "line": "Line 12: Chromosome 7 is not present in FASTA file",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG001",
+        "VG009"
+      ]
+    },
+    {
+      "case": "M10",
+      "line": "[W::vcf_parse] Contig 'chrUn_KI270742v1' is not defined in the header. (Quick workaround: index the file with tabix.)",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG002",
+        "VG009"
+      ]
+    },
+    {
+      "case": "M11",
+      "line": "Error: Line 4821 of --vcf file has an invalid GT field.",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG022"
+      ]
+    },
+    {
+      "case": "M12",
+      "line": "Line 88: INFO 'CSQ' is not listed in a valid meta-data INFO entry. (warning)",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG011"
+      ]
+    },
+    {
+      "case": "M13",
+      "line": "[W::vcf_parse_info] INFO 'AF' at scaffold_12:1234 is not defined in the header, assuming Type=String",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG011"
+      ]
+    },
+    {
+      "case": "M14",
+      "line": "OSError: unable to parse next record",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M15",
+      "line": "Line 12: Allele must be a non-negative integer number. Index=5-Mar.",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M16",
+      "line": "Error encountered while parsing the input at X:5",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG002",
+        "VG009",
+        "VG011"
+      ]
+    },
+    {
+      "case": "M17",
+      "line": "faidx_fetch_seq64 failed at NC_000001.11:12345",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG001",
+        "VG009"
+      ]
+    },
+    {
+      "case": "M18",
+      "line": "/home/me/env/lib/python3.12/site-packages/allel/io/vcf_read.py:1732: UserWarning: not all characters parsed for integer value; field: CALLDATA; variant: 4 (chr1:100); sample: 0:1 (NA12878:GT)",
+      "match": "similar",
+      "score": 0.93,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M19",
+      "line": "Done",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": true,
+      "defects": []
+    },
+    {
+      "case": "M20",
+      "line": "[info] According to the VCF specification, the input file is valid",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": true,
+      "defects": []
+    },
+    {
+      "case": "M21",
+      "line": "java.lang.IllegalArgumentException: java.lang.AssertionError: SAM dictionaries are not the same",
+      "match": "part",
+      "score": 0.56,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG001",
+        "VG003",
+        "VG010"
+      ]
+    },
+    {
+      "case": "M22",
+      "line": "bcftools norm: Reference allele mismatch at 17:43044295 .. REF_SEQ:'G' vs VCF:'A'",
+      "match": "part",
+      "score": 0.88,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG005",
+        "VG006",
+        "VG014",
+        "VG015"
+      ]
+    },
+    {
+      "case": "M23",
+      "line": "[main_vcfnorm] Error: VCF parse error",
+      "match": "part",
+      "score": 0.89,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M24",
+      "line": "Error: mydata.pvar.zst has a split chromosome. Use --make-pgen + --sort-vars",
+      "match": "part",
+      "score": 0.57,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG012"
+      ]
+    },
+    {
+      "case": "M25",
+      "line": "is not defined in the header",
+      "match": "part",
+      "score": 0.63,
+      "matches": 2,
+      "clean": false,
+      "defects": [
+        "VG011"
+      ]
+    },
+    {
+      "case": "M26",
+      "line": "Error: Contig is not sorted by position. Contig chr5 position 1203400 found after 1203456.",
+      "match": "similar",
+      "score": 0.91,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG004"
+      ]
+    },
+    {
+      "case": "M27",
+      "line": "[E::vcf_parse_format] Invalid character 'J' in 'GT' FORMAT field at 7:117559590",
+      "match": "similar",
+      "score": 0.88,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M28",
+      "line": "14:02:11.532 WARN  IndexFeatureFile - A USER ERROR has occurred: Error while trying to create index for /data/run7/cohort.vcf. Error was: htsjdk.tribble.TribbleException.MalformedFeatureFile: Input file is not sorted by start position.",
+      "match": "part",
+      "score": 0.96,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG004"
+      ]
+    },
+    {
+      "case": "M29",
+      "line": "VCF parse error",
+      "match": "similar",
+      "score": 0.86,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M30",
+      "line": "Merging temporary files",
+      "match": "similar",
+      "score": 1.0,
+      "matches": 1,
+      "clean": true,
+      "defects": []
+    },
+    {
+      "case": "M31",
+      "line": "Lines   total/split/joined/realigned/removed/skipped:\t60/0/0/0/0/0",
+      "match": "similar",
+      "score": 0.8,
+      "matches": 1,
+      "clean": true,
+      "defects": []
+    },
+    {
+      "case": "M32",
+      "line": "Lines   total/split/realigned/skipped:\t60/0/3/0",
+      "match": "similar",
+      "score": 0.77,
+      "matches": 1,
+      "clean": true,
+      "defects": []
+    },
+    {
+      "case": "M33",
+      "line": "[E::vcf_parse_format] Invalid character '-' in 'GT' FORMAT field at chr1:292",
+      "match": "similar",
+      "score": 0.88,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG021"
+      ]
+    },
+    {
+      "case": "M34",
+      "line": "[W::vcf_parse] Contig 'X' is not defined in the header. (Quick workaround: index the file with tabix.)",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG002",
+        "VG009"
+      ]
+    },
+    {
+      "case": "M35",
+      "line": "[W::vcf_parse] INFO 'DP' is not defined in the header, assuming Type=String",
+      "match": "similar",
+      "score": 0.88,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG011"
+      ]
+    },
+    {
+      "case": "M36",
+      "line": "[W::vcf_parse_info] INFO 'DP' is not defined in the header, assuming Type=String",
+      "match": "similar",
+      "score": 0.96,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG011"
+      ]
+    },
+    {
+      "case": "M37",
+      "line": "[flush_buffer] Error: cannot write to -",
+      "match": "similar",
+      "score": 0.8,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG002",
+        "VG009",
+        "VG011"
+      ]
+    },
+    {
+      "case": "M38",
+      "line": "tbx_index_build failed: {workdir}/input.vcf.gz",
+      "match": "same",
+      "score": 1.0,
+      "matches": 1,
+      "clean": false,
+      "defects": [
+        "VG004",
+        "VG012"
+      ]
+    },
+    {
+      "case": "M39",
+      "line": "Segmentation fault (core dumped)",
+      "match": "none"
+    },
+    {
+      "case": "M40",
+      "line": "bash: bcftools: command not found",
+      "match": "none"
+    },
+    {
+      "case": "M41",
+      "line": "java.lang.OutOfMemoryError: Java heap space",
+      "match": "none"
+    },
+    {
+      "case": "M42",
+      "line": "[E::hts_open_format] Failed to open file \"sample.vcf.gz\" : No such file or directory",
+      "match": "none"
+    },
+    {
+      "case": "M43",
+      "line": "[E::bgzf_read_block] Invalid BGZF header at offset 2948323",
+      "match": "none"
+    },
+    {
+      "case": "M44",
+      "line": "A USER ERROR has occurred: Fasta index file /ref/hg38.fa.fai for reference /ref/hg38.fa does not exist.",
+      "match": "none"
+    },
+    {
+      "case": "M45",
+      "line": "[E::vcf_parse_info] Invalid character '.' in INFO/AC at chr1:1234",
+      "match": "none"
+    },
+    {
+      "case": "M46",
+      "line": "[W::vcf_parse_filter] FILTER 'LowQual' is not defined in the header",
+      "match": "none"
+    },
+    {
+      "case": "M47",
+      "line": "Error: Duplicate sample ID in --vcf file.",
+      "match": "none"
+    },
+    {
+      "case": "M48",
+      "line": "Line 5: Position must be a positive number.",
+      "match": "none"
+    },
+    {
+      "case": "M49",
+      "line": "Line 10: Sample #3, field GT. Allele index 3 is greater than the maximum allowed 2",
+      "match": "none"
+    },
+    {
+      "case": "M50",
+      "line": "java.lang.NullPointerException: Cannot invoke \"htsjdk.variant.variantcontext.Allele.getBases()\" because \"allele\" is null",
+      "match": "none"
+    },
+    {
+      "case": "M51",
+      "line": "for record in source:",
+      "match": "none"
+    },
+    {
+      "case": "M52",
+      "line": "File \"pysam/libcbcf.pyx\", line 4817, in pysam.libcbcf.VariantFile.__next__",
+      "match": "none"
+    },
+    {
+      "case": "M53",
+      "line": "failed",
+      "match": "none"
+    }
+  ]
+}

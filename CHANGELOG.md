@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the command explain. It looks up a message of a tool in the recorded lines and names the test files that gave the same message, a longer or shorter form of it or a similar one. It takes the message as words, from a file or from the standard input, and --json writes the report for programs.
+- Corrected the count of other output in rerun. A run on a defect file was counted when only the output of the clean file had changed.
+
 - Added the command rerun. It runs the recorded commands again with the tools on your PATH and compares every run with the record. The option --tool limits the run to named tools, and --json writes every run with its recorded and its new values.
 - The package now holds the recorded commands and their scripts.
 - The usage guide shows a recorded rerun with bcftools 1.21 and HTSlib 1.21. The hosted workflow makes it again in every run and compares it.

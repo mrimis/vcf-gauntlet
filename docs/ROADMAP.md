@@ -39,6 +39,7 @@ Version 0.2.0 adds the checker, the fixer, the recorded repairs and the page tha
 - [x] Check and fix a VCF in the browser.
 - [x] Repair a user's own VCF where a repair changes no position, allele or genotype.
 - [x] Compare a user's own tool versions with the record.
+- [x] Look up a message of a tool in the recorded lines.
 - [ ] Expand the catalogue to 60 defects.
 - [ ] Expand to 12 configured tools (11 of 12 configured).
 - [ ] Schedule re-runs.

@@ -59,6 +59,17 @@ def _find_tool(
     return None, f"The program {name} is on PATH, but the version command {reason}."
 
 
+def _same_output(recorded: object, yours: object) -> bool:
+    if recorded is None or yours is None:
+        return recorded is yours
+    if not isinstance(recorded, dict) or not isinstance(yours, dict):
+        return False
+    if recorded.get("missing_output") and yours.get("missing_output"):
+        return True
+    digest = recorded.get("comparison_sha256")
+    return isinstance(digest, str) and digest == yours.get("comparison_sha256")
+
+
 def _result(
     operation: Operation,
     commands: list[str],
@@ -80,7 +91,7 @@ def _result(
         "commands": commands,
         "input_records": records,
         "same_result": all(recorded[k] == yours[k] for k in _RESULT),
-        "same_output": recorded["output_detail"] == yours["output_detail"],
+        "same_output": _same_output(recorded["output_detail"], yours["output_detail"]),
         "same_messages": all(recorded[k] == yours[k] for k in _MESSAGES),
         "recorded": {k: recorded[k] for k in _FIELDS},
         "yours": {k: yours[k] for k in _FIELDS},
