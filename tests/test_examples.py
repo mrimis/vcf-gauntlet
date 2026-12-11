@@ -39,17 +39,10 @@ def run_example_pytest(target, cwd):
     )
 
 
-def test_release_example_on_the_development_corpus(tmp_path):
+def test_release_example_passes_on_all_corpus_vcfs(tmp_path):
     result = run_example_pytest(MODULE, tmp_path)
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert "3 failed, 21 passed" in result.stdout
-    missing = {"VG021", "VG022", "VG023"}
-    failed = re.findall(
-        r"^FAILED .*::test_defect\[(VG\d+)\]", result.stdout, re.MULTILINE
-    )
-    assert set(failed) == missing
-    for defect_id in missing:
-        assert f"Missing decision for {defect_id}" in result.stdout
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "24 passed" in result.stdout
     assert len(MODULE.read_text(encoding="utf-8").splitlines()) < 60
 
 

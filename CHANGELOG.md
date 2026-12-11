@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-## 0.3.0
+- The install lines, the example workflow and the hosted job of the adoption example name release 0.3.0. The pytest example covers all 23 defects.
+- The README and the front page describe the commands check-many, explain and rerun in a new section, More commands.
+
+## 0.3.0 · 2026-12-11
 
 Three more defects, two more tools, and the commands check-many, explain and rerun, with a table for MultiQC.
+Archived at https://doi.org/10.5281/zenodo.25082811.
 
 - Added the command check-many. It checks many VCF files and writes a folder with one table of files and defects, as summary.tsv and summary.json, the text report of each file and a table for MultiQC.
 - Added the option --multiqc to check. It writes the result of one file as a table for MultiQC.

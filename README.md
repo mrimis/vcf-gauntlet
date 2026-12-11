@@ -15,7 +15,7 @@ Try it in the browser, with nothing to install: [Check your VCF](https://mrimis.
 Give the checker a VCF file. It looks for the defects of the catalogue, shows what it saw in your file, and shows what the recorded tools did with the test file that has the same defect.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0"
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0"
 vcf-gauntlet check my.vcf.gz
 vcf-gauntlet check my.vcf.gz --reference genome.fa
 ```
@@ -32,6 +32,20 @@ vcf-gauntlet fix my.vcf.gz --out fixed.vcf.gz --reference genome.fa
 ```
 
 After a fix it reads its output back and compares it with the input, record by record. For 10 of the 12 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](docs/REPAIRS.md) [Usage guide](docs/USAGE.md)
+
+## More commands
+
+These commands come with the same install.
+
+```sh
+vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet
+vcf-gauntlet explain --file error.log
+vcf-gauntlet rerun
+```
+
+- `check-many` checks every VCF file that you name and writes one table, with a row for each file and a column for each defect. It also writes a table for MultiQC. [Check many files](https://mrimis.github.io/vcf-gauntlet/use.html#check-many)
+- `explain` takes an error message of a tool and looks it up in the lines that the tools printed for the test files. It names the test files that gave the same message. [Look up an error message](https://mrimis.github.io/vcf-gauntlet/use.html#explain)
+- `rerun` runs the recorded commands again with the tools on your computer and compares every run with the record. [Run the recorded commands with your own tools](https://mrimis.github.io/vcf-gauntlet/use.html#rerun)
 
 ## What it is for
 

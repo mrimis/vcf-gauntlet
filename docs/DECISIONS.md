@@ -167,3 +167,11 @@ The install line of the README names the latest release, and it moves to a new t
 ## 2026-12-11 · Keep the finished folder when the report cannot be printed
 
 check-many prints its report after the output folder has its final name. The first form of the command removed that folder again when the printing failed, for example into a pipe whose reader had gone. The folder is complete at that moment, and the table in it says what the report says. So the folder now stays, and the command still ends with status 2 and the error line. The command check has always kept its JSON report in the same case. Before the folder has its final name, an error or a stop signal still leaves nothing behind.
+
+## 2026-12-11 · Keep the release version in the change that follows a release
+
+The change that follows release 0.3.0 moves the install lines and the pins to the new tag, records the date and the DOI of the release, and describes the new commands in the README and on the front page. It changes no corpus file and no results file, and the commands check, check-many, fix, explain and rerun report what they report in the release. So the package version stays 0.3.0, and the site and the page in the browser keep naming the release that Zenodo holds. The development version starts with the next change to one of these commands, to the corpus or to the results.
+
+## 2026-12-11 · Show the newer commands in one short section
+
+The README and the front page lead with the checker and the fixer. The commands check-many, explain and rerun follow in one short section, More commands, with one command line each and a link to their section of the guide. The guide stays the one place that describes their options and their reports. The front page no longer says how many things the program does, because that count went out of date with each new command.

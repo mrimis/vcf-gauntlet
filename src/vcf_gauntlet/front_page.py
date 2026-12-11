@@ -5,7 +5,12 @@ from html import escape
 from .catalogue import FIXABLE_IDS, Defect
 from .overview import GROUP_SWATCHES, render_overview
 from .results import GROUP_COUNT_LABELS, GROUP_TITLES, Counts, Results
-from .usage import CHECK_VCF_COMMANDS, FIX_VCF_COMMANDS, GET_CORPUS_COMMANDS
+from .usage import (
+    CHECK_VCF_COMMANDS,
+    COMMAND_EXAMPLES,
+    FIX_VCF_COMMANDS,
+    GET_CORPUS_COMMANDS,
+)
 
 TITLE = "Small VCF files with known defects, and what real tools do with them"
 DESCRIPTION = "Small VCF test files with one known defect each, a record of what widely used tools did with them, and a checker and a fixer for your own VCF."
@@ -83,6 +88,28 @@ def _examples(matrix: Results, summary: list[tuple[Defect, Counts]]) -> str:
     )
 
 
+def _more_commands() -> str:
+    descriptions = {
+        "check-many": "checks every VCF file that you name and writes one table, with a row for each file and a column for each defect. It also writes a table for MultiQC.",
+        "explain": "takes an error message of a tool and looks it up in the lines that the tools printed for the test files. It names the test files that gave the same message.",
+        "rerun": "runs the recorded commands again with the tools on your computer and compares every run with the record.",
+    }
+    cards = []
+    for name, description in descriptions.items():
+        title, command = COMMAND_EXAMPLES[name]
+        cards.append(
+            f"<article><h3>{escape(title)}</h3><p>The command {name} {description}</p>"
+            f"<pre><code>{escape(command)}</code></pre>"
+            f'<a href="use.html#{name}">{name} in the guide</a></article>'
+        )
+    return (
+        '<section id="more"><h2>More commands</h2>'
+        '<p>These commands come with the same install.</p><div class="use-list">'
+        + "".join(cards)
+        + "</div></section>"
+    )
+
+
 def render_introduction(
     matrix: Results,
     summary: list[tuple[Defect, Counts]],
@@ -115,6 +142,7 @@ def render_introduction(
 <p>After a fix the fixer reads its output back and compares it with the input, record by record. If the two differ in more than the fixes, it writes nothing.</p>
 <p>{escape(repair_coverage)} <a href="repairs.html">Repairs with other tools</a></p>
 <p><a href="use.html#fix-what-can-be-fixed">What the fixer does for each defect</a></p></section>
+{_more_commands()}
 <section id="problem"><h2>The problem</h2>
 <p>Two VCF files can both look fine and still differ in small ways. One names a chromosome 1 and the other names it chr1. One counts positions from zero. One was saved by a Windows program.</p>
 <p>When such a file reaches the next program, the program may stop with an error. It may repair the file. Or it may finish and pass the problem on.</p>
@@ -135,7 +163,7 @@ def render_introduction(
 </div></section>
 <section id="program"><h2>Is this a program?</h2>
 <p>Partly. vcf-gauntlet is a set of files and a record of results, and it comes with one small program.</p>
-<p>The program does three things. It checks your own VCF for the defects of the catalogue. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git.</p>
+<p>The program checks your own VCF for the defects of the catalogue, one file or many files in one run. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It looks up an error message of a tool in the recorded lines, and it runs the recorded commands again with the tools on your computer. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git.</p>
 <pre><code>{escape(GET_CORPUS_COMMANDS)}</code></pre>
 <p>The program looks at the format of a file. It does not judge variants or samples.</p></section>"""
 

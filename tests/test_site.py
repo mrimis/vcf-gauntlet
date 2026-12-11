@@ -644,6 +644,7 @@ def test_project_links(website):
         ("Check a VCF in your browser", "check.html"),
         ("Check your own VCF", "#check"),
         ("Fix what can be fixed", "#fix"),
+        ("More commands", "#more"),
         ("Skip to the results", "#defects"),
         ("Words used on this site", "#words"),
         ("Source on GitHub", "https://github.com/mrimis/vcf-gauntlet"),
