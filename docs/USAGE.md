@@ -286,7 +286,7 @@ For each run the command compares four facts with the record: the status, the ex
 Here is the report of a run with bcftools 1.21 and HTSlib 1.21. The hosted workflow of this project made it.
 
 ```text
-vcf-gauntlet rerun, version 0.3.0.dev0
+vcf-gauntlet rerun, version 0.3.0
 Test files: 24 (the clean file and 23 defect files)
 Tools found: 2 of 2 named with --tool
 
@@ -326,8 +326,8 @@ bcftools-norm-join on VG021 Genotypes written as dates
 SAME RESULT, OTHER MESSAGES (48)
   The JSON report lists the recorded lines and your lines for every run. Write it with --json.
 
-Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
-For a methods section: The recorded commands of vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971) were run again with bcftools 1.21 and tabix (htslib) 1.21 on its 24 test files. 118 of 120 runs gave the recorded result.
+Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971
+For a methods section: The recorded commands of vcf-gauntlet 0.3.0 (https://doi.org/10.5281/zenodo.25027971) were run again with bcftools 1.21 and tabix (htslib) 1.21 on its 24 test files. 118 of 120 runs gave the recorded result.
 Limits: each command ran once, on the small test files of the corpus. Another result does not say which of the two results is right. The record was made on Linux. Your own files may behave differently.
 ```
 

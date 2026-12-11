@@ -213,7 +213,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   tzdata                            2026e          h5d301ff_0               conda-forge
   unicodedata2                      18.0.0         py311h0d48ccd_2          conda-forge
   uriparser                         0.9.9          hd2095e1_0               conda-forge
-  vcf-gauntlet                      0.3.0.dev0     pypi_0                   pypi       
+  vcf-gauntlet                      0.3.0          pypi_0                   pypi       
   vcf-validator                     0.10.2         h7a61d87_0               bioconda   
   vcftools                          0.1.17         pl5321h077b44d_0         bioconda   
   wheel                             0.48.0         pyhd8ed1ab_0             conda-forge
