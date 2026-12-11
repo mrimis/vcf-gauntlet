@@ -108,6 +108,12 @@ The command explain compares the lines that it is given with the lines of the me
 
 A line is matched in three ways, and the first that applies is reported. The same message: a recorded kind has the same form. A longer or shorter form: the words of one line stand in the words of the other as one unbroken run, and the shorter list has at least four words. A similar message: the score of the two word lists is 0.7 or more. The score is the ratio of difflib.SequenceMatcher from the Python standard library, with the words of the given line first. For the second and the third way the report gives up to three recorded kinds, the highest score first. A recorded kind that a tool printed for the clean file as well is reported without a list of test files. The command reads at most the last 10,000 lines of its input. A match says that the record holds such a line. It does not say what caused the line in another file.
 
+## Many files and MultiQC
+
+The command check-many runs the check of one file on each file that it is given, one after the other, with one reference for all. A file that cannot be read gets a row with the reason, and the run goes on. A row is named after its file. When two files have the same name, folder names are put in front of it, starting with the folder that holds the file, until the names differ. The output folder is built under a hidden name and gets its final name when everything is written. It holds the table as summary.tsv and summary.json, the text report of check for each file and a table for MultiQC.
+
+The table for MultiQC is a JSON file in the custom content format of MultiQC (https://docs.seqera.io/multiqc/custom_content/). It is a table with the id vcf_gauntlet, one row for each file and one column for each defect of the catalogue. check --multiqc writes the same kind of file for one VCF, and MultiQC joins files with the same id. The hosted workflow reads these files with MultiQC 1.35 and compares every row and every cell with what was written. MultiQC shortens the names of the rows unless it is run with --fullnames.
+
 ## The page in the browser
 
 The page loads a module worker, the pinned Pyodide runtime and an archive of
@@ -149,8 +155,7 @@ with the command line. For a BGZF output the tests compare the unpacked text, be
 The server that serves the test site counts every request it receives and
 records the method, path with query string, and body length. The tests allow
 only GETs for the listed site files with an empty body and no query string.
-They check that the server receives no request during a run. Playwright also
-records the page state at each site request. Some browsers report reads from
+Playwright pauses each request of the site before the browser sends it, and the tests read the page state at that moment. No request may be sent while the page works on a file. The server records when each request arrives. For a path with as many arrivals as paused requests and without a failed request, each arrival is one of the paused requests, so the page state decides. Every other arrival must not lie inside a run by its arrival time. The page and the server use two clocks, so an arrival time cannot place a request exactly at the start or at the end of a run. Some browsers report reads from
 local blob URLs. The tests count those events separately and check that each
 is a GET for a blob of the page’s origin with no body. The session covers the
 three demo downloads, a file larger than 20 MB, Stop, and reuse of the checker

@@ -12,6 +12,7 @@ from . import (
     LATEST_RELEASE,
 )
 from .catalogue import bundled_catalogue
+from .check_many import example_many_report
 from .check_report import example_report
 from .explain import explain, render_report
 from .fixer import example_fix_report
@@ -274,6 +275,50 @@ def _render(
     )
     guide.paragraph(
         "The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples."
+    )
+
+    guide.section("Check many files", anchor="check-many")
+    guide.paragraph(
+        "The command check-many checks every VCF file that you name and writes one table. A row is a file, and every defect of the catalogue has a column."
+    )
+    guide.development_install("check-many", "0.3.0")
+    guide.listing(
+        "vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet\n"
+        "vcf-gauntlet check-many --list files.txt --out gauntlet\n",
+        "sh",
+    )
+    guide.paragraph(
+        "The files can be named on the command line or in a text file with one path in each line. With --list - the command reads the paths from the standard input. A file that is named twice is checked once. The option --reference works as in check and holds for all files."
+    )
+    guide.paragraph(
+        "The command writes a new folder, here gauntlet. The folder must not exist yet. It holds four things. summary.tsv is the table. summary.json holds the same for programs. The folder reports holds the report of check for each file, as text. vcf-gauntlet_mqc.json is a table for MultiQC."
+    )
+    guide.paragraph(
+        "Here is the report for the clean file and three test files of the corpus."
+    )
+    guide.listing(example_many_report(), "text")
+    guide.paragraph(
+        "A row carries the name of its file. When two files have the same name, the names of their folders are put in front, as many as it takes to tell the files apart. A file that cannot be read gets a row with the reason, and the other files are still checked."
+    )
+    guide.paragraph(
+        "The command ends with status 0 when no file has a defect, with 1 when at least one file has one and with 2 when at least one file could not be read."
+    )
+    guide.paragraph(
+        "MultiQC reads vcf-gauntlet_mqc.json when it searches the folder. Its report then has a section vcf-gauntlet with one row for each file. MultiQC shortens file names in its own way, for example base.vcf to base. Two files with the same short name share one row there. Its option --fullnames keeps the full names."
+    )
+    guide.paragraph(
+        "A pipeline often checks one file in each step. For that, the option --multiqc of check writes the same kind of table for one file. The name of the table file must end with _mqc.json. MultiQC joins the tables of all steps into one."
+    )
+    guide.listing(
+        "vcf-gauntlet check sample1.vcf.gz --multiqc sample1.vcf-gauntlet_mqc.json\n"
+        "multiqc .\n",
+        "sh",
+    )
+    custom_content = guide.link(
+        "custom content", "https://docs.seqera.io/multiqc/custom_content/"
+    )
+    guide.paragraph(
+        f"The hosted workflow of this project reads both kinds of table with MultiQC 1.35 and compares every cell. The table file has the format that MultiQC calls {custom_content}."
     )
 
     guide.section("Fix what can be fixed", anchor="fix-what-can-be-fixed")

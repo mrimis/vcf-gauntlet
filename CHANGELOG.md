@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added the command check-many. It checks many VCF files and writes a folder with one table of files and defects, as summary.tsv and summary.json, the text report of each file and a table for MultiQC.
+- Added the option --multiqc to check. It writes the result of one file as a table for MultiQC.
+- The hosted workflow reads both tables with MultiQC 1.35 and compares every cell.
+- The browser tests judge a request by the page state at the moment before the browser sends it. The arrival time decides only for an arrival that no request of the browser accounts for.
+
 - Added the command explain. It looks up a message of a tool in the recorded lines and names the test files that gave the same message, a longer or shorter form of it or a similar one. It takes the message as words, from a file or from the standard input, and --json writes the report for programs.
 - Corrected the count of other output in rerun. A run on a defect file was counted when only the output of the clean file had changed.
 

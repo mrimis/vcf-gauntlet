@@ -330,9 +330,9 @@ def test_checker_in_guide_and_front_page(site, front, checker, capsys):
     fresh = capsys.readouterr().out
     assert guide_report == fresh
     markdown = (ROOT / "docs/USAGE.md").read_text(encoding="utf-8")
-    first_section = markdown.split("## Check your own VCF\n\n", 1)[1].split(
-        "## Fix what can be fixed", 1
-    )[0]
+    first_section = markdown.split("## Check your own VCF\n\n", 1)[1].split("\n## ", 1)[
+        0
+    ]
     block = r"^```[^\n]*\n(.*?)^```$"
     assert re.findall(block, first_section, re.M | re.S) == [commands, fresh]
     md_prose = re.sub(block, "", first_section, flags=re.M | re.S)
