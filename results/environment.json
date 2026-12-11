@@ -1,13 +1,13 @@
 {
   "harness_version": "0.3.0.dev0",
-  "operations_sha256": "89bb790cb8bb373eed2e30b400bb580d721036e62175bdb51cc8207e2fc5b719",
+  "operations_sha256": "40deff7ee3630f8cad2c259f57f29862ef16c59d99521d05498d02969830e845",
   "repair_tool_versions": {
     "awk": "GNU Awk 5.4.2, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)",
     "bcftools": "bcftools 1.25",
     "gatk": "The Genome Analysis Toolkit (GATK) v4.6.2.0",
     "vcftools": "VCFtools (0.1.17)"
   },
-  "repairs_sha256": "cfccbd44768504350f1f62bc0ffaba0b0ab97d2859b62d57d22307cb3dc6cdf6",
+  "repairs_sha256": "c4036f0811afcfdc1aa4cfb6d57e5a28432b0e6e93c020dccbc5b9580b57e362",
   "tool_versions": {
     "bcftools": "bcftools 1.25",
     "cyvcf2": "cyvcf2 0.35.0",

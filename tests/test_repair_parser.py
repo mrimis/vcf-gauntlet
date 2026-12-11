@@ -30,7 +30,7 @@ def test_committed_repairs_preserve_definition_order():
     data = (ROOT / "tools/repairs.toml").read_bytes()
     tables = tomllib.loads(data.decode())["repair"]
     repairs = parse_repairs(data)
-    assert len(repairs) == 18
+    assert len(repairs) == 20
     assert [r.id for r in repairs] == [t["id"] for t in tables]
     for repair, table in zip(repairs, tables, strict=True):
         assert repair.title == table["title"]

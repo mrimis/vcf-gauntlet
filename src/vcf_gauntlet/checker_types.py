@@ -36,5 +36,5 @@ class Scan:
     samples: int = 0
     unreadable_lines: int = 0
     findings: dict[str, Finding] = field(
-        default_factory=lambda: {f"VG{i:03}": Finding() for i in range(1, 21)}
+        default_factory=lambda: {f"VG{i:03}": Finding() for i in range(1, 24)}
     )

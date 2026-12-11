@@ -56,6 +56,14 @@ GROUP_DESCRIPTION = (
 )
 
 
+def has_script_report(row: dict[str, Any]) -> bool:
+    return bool(row["report_head"]) and any(
+        arg.startswith("{tools}/scripts/")
+        for step in row["steps"]
+        for arg in step["args"]
+    )
+
+
 def cell_label(row: dict[str, object]) -> str:
     status = row["status"]
     if status == "exit0":

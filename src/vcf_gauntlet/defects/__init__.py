@@ -261,6 +261,52 @@ def omit_final_lf(base: bytes, reference: dict[str, str]) -> bytes:
     return base.removesuffix(b"\n")
 
 
+def write_genotypes_as_dates(base: bytes, reference: dict[str, str]) -> bytes:
+    """VG021. Write month/day genotypes with an English month abbreviation."""
+    months = b"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    lines = base.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if line.startswith(b"#"):
+            continue
+        fields = line.removesuffix(b"\n").split(b"\t")
+        for column in range(9, len(fields)):
+            match = re.fullmatch(rb"([0-9]+)/([0-9]+)", fields[column])
+            if match:
+                month, day = map(int, match.groups())
+                if 1 <= month <= 12 and 1 <= day <= 28:
+                    fields[column] = str(day).encode("ascii") + b"-" + months[month - 1]
+        lines[index] = b"\t".join(fields) + b"\n"
+    return b"".join(lines)
+
+
+def use_unlisted_allele(base: bytes, reference: dict[str, str]) -> bytes:
+    """VG022. Set the first sample at the first biallelic chr2 SNV to 0/2."""
+    lines = base.splitlines(keepends=True)
+    index, fields = _first_snv(lines, b"chr2")
+    fields[9] = b"0/2"
+    lines[index] = b"\t".join(fields) + b"\n"
+    return b"".join(lines)
+
+
+def duplicate_info_depth(base: bytes, reference: dict[str, str]) -> bytes:
+    """VG023. Give INFO/DP its value twice at the first multi-allelic site."""
+    lines = base.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if line.startswith(b"#"):
+            continue
+        fields = line.split(b"\t")
+        if b"," in fields[4]:
+            info = fields[7].split(b";")
+            for key_index, item in enumerate(info):
+                if item.startswith(b"DP="):
+                    info[key_index] = item + b"," + item.removeprefix(b"DP=")
+                    fields[7] = b";".join(info)
+                    lines[index] = b"\t".join(fields)
+                    return b"".join(lines)
+            break
+    raise ValueError("VG023 requires INFO/DP at the first multi-allelic site")
+
+
 INJECTORS: dict[str, Callable[[bytes, dict[str, str]], bytes]] = {
     "VG001": rename_contigs,
     "VG002": remove_contig_declarations,
@@ -282,4 +328,7 @@ INJECTORS: dict[str, Callable[[bytes, dict[str, str]], bytes]] = {
     "VG018": pad_insertion,
     "VG019": lowercase_snv,
     "VG020": omit_final_lf,
+    "VG021": write_genotypes_as_dates,
+    "VG022": use_unlisted_allele,
+    "VG023": duplicate_info_depth,
 }

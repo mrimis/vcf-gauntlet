@@ -6,6 +6,7 @@ import tomllib
 
 import pytest
 from test_site import CORPUS, FIXABLE, ROOT, build, observations, page_at
+from value_wording import VALUE_CHECKS, VALUE_FIXES
 
 from vcf_gauntlet import LATEST_RELEASE
 from vcf_gauntlet.cli import main
@@ -372,7 +373,7 @@ def test_checker_in_guide_and_front_page(site, front, checker, capsys):
 
 
 def test_published_checks_use_reviewed_catalogue_text(site, checker):
-    expected = dict(line.split(": ", 1) for line in checker["C1"])
+    expected = dict(line.split(": ", 1) for line in checker["C1"]) | VALUE_CHECKS
     published = json.loads((site / "data/catalogue.json").read_bytes())
     assert {entry["id"]: entry["check"] for entry in published} == expected
     for defect, description in expected.items():
@@ -420,7 +421,7 @@ def test_fixer_in_guide_and_front_page(site, front, fixer, tmp_path, capsys):
     assert shown_report == fresh
 
     titles = catalogue_titles()
-    descriptions = dict(line.split(": ", 1) for line in fixer["C1"])
+    descriptions = dict(line.split(": ", 1) for line in fixer["C1"]) | VALUE_FIXES
     items = [
         f"{i} {titles[i]}: {descriptions[i]}"
         for i in sorted(titles, key=lambda value: int(value[2:]))
@@ -476,7 +477,7 @@ def test_fixer_in_guide_and_front_page(site, front, fixer, tmp_path, capsys):
 
 
 def test_published_fixes_use_reviewed_catalogue_text(site, fixer):
-    expected = dict(line.split(": ", 1) for line in fixer["C1"])
+    expected = dict(line.split(": ", 1) for line in fixer["C1"]) | VALUE_FIXES
     data = json.loads((site / "data/catalogue.json").read_bytes())
     assert {entry["id"]: entry["fix"] for entry in data} == expected
     for defect, fix in expected.items():

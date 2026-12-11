@@ -30,6 +30,7 @@ from .results import (
     SUCCESS_LABELS,
     Results,
     cell_label,
+    has_script_report,
     load_results,
     summary_rows,
 )
@@ -513,7 +514,10 @@ def _observations(filename: str, matrix: Results, input_count: int) -> str:
         body.append("</dl>")
         for label, key in (
             ("Stderr tail", "stderr_tail"),
-            ("Report head", "report_head"),
+            (
+                "Script report" if has_script_report(row) else "Report head",
+                "report_head",
+            ),
         ):
             body.append(f"<h4>{label}</h4>")
             body.append(

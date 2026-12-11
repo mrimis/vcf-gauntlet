@@ -18,7 +18,10 @@ def test_each_message_and_all_its_observations(tmp_path):
     for row in rows:
         tool = row["tool"]
         defect_id = row["defect_id"]
-        for field in ("stderr_tail", "report_head"):
+        fields = ["stderr_tail"]
+        if row["operation"] != "scikit-allel-read":
+            fields.append("report_head")
+        for field in fields:
             for line in row[field]:
                 page = f"defects/{defect_id}.html" if defect_id else "base.html"
                 expected[tool][line][page + "#" + row["operation"]] = row
@@ -121,3 +124,37 @@ def test_permalink_stability_escaping_and_duplicate_lines(tmp_path):
         assert original[key] == changed[key]
     assert changed[tools[0], line] != changed[tools[1], line]
     assert changed[tools[0], line] != changed[tools[0], line.rstrip()]
+
+
+def test_script_report_labels_and_indexed_warnings(tmp_path):
+    site = build(tmp_path / "site")
+    index = page_at(site, "messages.html")
+    messages = {entry.text for entry in index.findall(".//li/pre/a/code")}
+    assert "variants 60" not in messages
+    assert not any(line.startswith("fields calldata/GT") for line in messages)
+    assert (
+        "A report that one of this project's own scripts writes is left out. "
+        "The page of the file shows it."
+    ) in index.findtext(".//main/div/p")
+
+    rows = observations()
+    reader = "scikit-allel-read"
+    dates = next(
+        r for r in rows if r["defect_id"] == "VG021" and r["operation"] == reader
+    )
+    section = index.find(".//section[h2='scikit-allel']")
+    warnings = {entry.text for entry in section.findall(".//li/pre/a/code")}
+    assert dates["stderr_tail"] and set(dates["stderr_tail"]) <= warnings
+
+    for defect_id in {row["defect_id"] for row in rows}:
+        path = f"defects/{defect_id}.html" if defect_id else "base.html"
+        cards = page_at(site, path).findall(".//section[@id='observations']/article")
+        labeled = [
+            card for card in cards if card.find("h4[.='Script report']") is not None
+        ]
+        assert [card.attrib["id"] for card in labeled] == [reader]
+        if defect_id == "VG013":
+            headings = list(labeled[0])
+            heading = labeled[0].find("h4[.='Script report']")
+            report = headings[headings.index(heading) + 1].findtext("code")
+            assert "variants 61" in report.splitlines()

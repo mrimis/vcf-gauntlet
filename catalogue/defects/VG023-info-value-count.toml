@@ -1,0 +1,13 @@
+id = "VG023"
+slug = "info-value-count"
+title = "INFO field with another number of values than declared"
+category = "values"
+summary = "At the first multi-allelic site, the INFO field DP holds its value twice: DP=48,48. The ##INFO line declares DP with Number=1."
+check = "An INFO field holds another number of values than its ##INFO line declares. The check reads fields declared with Type Integer or Float and with Number as a whole number, A or R. A value that is a single dot is skipped. So are A and R at a record whose ALT is a dot."
+fix = "The fixer leaves this defect alone. The file does not say which values are right."
+spec_validity = "invalid"
+spec_note = "VCF 4.2 section 1.2.2 says the Number entry gives the number of values that an INFO field can hold. The hts-specs test suite lists a field declared with Number=1 that holds two values under failed."
+needs_reference = false
+repairable = "yes"
+added_in = "0.3"
+sources = ["https://samtools.github.io/hts-specs/VCFv4.2.pdf", "https://github.com/samtools/hts-specs/blob/510c107ba89aa13113818c9e4fa3071283cb7f7b/test/vcf/4.2/failed/failed_body_info_030.vcf"]

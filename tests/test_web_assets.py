@@ -208,7 +208,7 @@ def test_site_runtime_files_and_notice_from_stand_in_pin(tmp_path, monkeypatch, 
 
     assert main(command) == 0
     bare = snapshot()
-    assert len(bare) == 63
+    assert len(bare) == 69
     assert {n for n in bare if n.startswith("app/")} == {
         "app/vcf_gauntlet.zip",
         "app/check.js",
@@ -218,7 +218,7 @@ def test_site_runtime_files_and_notice_from_stand_in_pin(tmp_path, monkeypatch, 
     with_runtime = command + ["--runtime", str(runtime)]
     assert main(with_runtime) == 0
     full = snapshot()
-    assert len(full) == 69
+    assert len(full) == 75
     assert {name: value for name, value in full.items() if name not in bare} == {
         **{"app/pyodide/" + name: data for name, data in files.items()},
         "app/pyodide/NOTICE.txt": b"Pyodide test. Licence: Mozilla Public License 2.0. Source: https://github.com/pyodide/pyodide. These files are unchanged copies from file:///stand-in.tgz.\n",

@@ -22,3 +22,6 @@
 | VG018 | Insertion with a redundant trailing base | representation | valid | yes |
 | VG019 | Lower-case bases at one site | representation | valid | yes |
 | VG020 | No line feed after the last record | encoding | unknown | yes |
+| VG021 | Genotypes written as dates | values | invalid | yes |
+| VG022 | Genotype with an allele number that the record does not have | values | invalid | no |
+| VG023 | INFO field with another number of values than declared | values | invalid | yes |

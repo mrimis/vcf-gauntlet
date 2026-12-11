@@ -84,7 +84,7 @@ def test_cli_seed_and_version(tmp_path: Path) -> None:
     assert (
         json.loads((tmp_path / "manifest.json").read_bytes())["seed"] == "second seed"
     )
-    assert "Verified 26 files" in invoke("verify", str(tmp_path)).stdout
+    assert "Verified 29 files" in invoke("verify", str(tmp_path)).stdout
     invoke("catalogue", "--out", "catalogue.md")
     rendered = (tmp_path / "catalogue.md").read_bytes()
     assert b"VG001" in rendered and b"VG020" in rendered

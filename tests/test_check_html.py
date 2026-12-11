@@ -13,7 +13,7 @@ POLICY = (
     "connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
 )
 INTRO = (
-    "Choose a VCF and press Check. The page looks for the 20 catalogued defects and prints the same report as the command line. "
+    "Choose a VCF and press Check. The page looks for the 23 catalogued defects and prints the same report as the command line. "
     "The fixer then repairs what it can repair without changing a position, an allele or a genotype."
 )
 PRIVACY = (
@@ -90,7 +90,7 @@ def test_built_checker_elements_policy_and_fallbacks(tmp_path, monkeypatch):
         hint = main.find(".//input[@id='reference-files']").get("aria-describedby")
         assert (
             main.findtext(f".//*[@id='{hint}']")
-            == "Seven of the 20 checks need the reference. The index is the file that samtools faidx writes."
+            == "Seven of the 23 checks need the reference. The index is the file that samtools faidx writes."
         )
         assert {button.get("id"): button.text for button in main.iter("button")} == {
             "check-button": "Check",

@@ -25,7 +25,7 @@ vcf-gauntlet check, version 0.3.0.dev0
 File: VG015-positions-zero-based.vcf (60 records, 3 samples)
 Reference: reference.fa
 
-RESULT: 1 of 20 known defects found.
+RESULT: 1 of 23 known defects found.
 
 FOUND
 VG015  Positions one too small on one contig
@@ -43,7 +43,7 @@ VG015  Positions one too small on one contig
   Repairs recorded for the test file: Add one to POS on chr3 (awk)
   More: https://mrimis.github.io/vcf-gauntlet/defects/VG015.html
 
-NOT FOUND (19)
+NOT FOUND (22)
   VG001  Contig names without the chr prefix
   VG002  No ##contig lines in the header
   VG003  Mitochondrial contig first
@@ -63,10 +63,13 @@ NOT FOUND (19)
   VG018  Insertion with a redundant trailing base
   VG019  Lower-case bases at one site
   VG020  No line feed after the last record
+  VG021  Genotypes written as dates
+  VG022  Genotype with an allele number that the record does not have
+  VG023  INFO field with another number of values than declared
 
 Recorded with: bcftools 1.25, cyvcf2 0.35.0, The Genome Analysis Toolkit (GATK) v4.6.2.0, tabix (htslib) 1.25, PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026), pysam 0.24.1, scikit-allel 1.3.13, vcfR 1.16.0 (R version 4.5.3 (2026-03-11)), vcf-assembly-checker version 0.10.2, vcf_validator version 0.10.2, VCFtools (0.1.17)
 Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
-For a methods section: The VCF file was checked with vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The check found 1 of the 20 catalogued defects: VG015.
+For a methods section: The VCF file was checked with vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The check found 1 of the 23 catalogued defects: VG015.
 Limits: the check looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems. The tool results describe the test files of the corpus, each with one defect. Your file may behave differently.
 ```
 
@@ -99,8 +102,8 @@ File: VG009-chrom-unprefixed-in-records.vcf (60 records, 3 samples)
 Reference: reference.fa
 Output: fixed.vcf.gz (BGZF, 60 records)
 
-BEFORE: 1 of 20 known defects found.
-AFTER: none of the 20 defects that were checked was found in the output.
+BEFORE: 1 of 23 known defects found.
+AFTER: none of the 23 defects that were checked was found in the output.
 
 FIXED
 VG009  CHROM values without the chr prefix, header unchanged
@@ -109,7 +112,7 @@ VG009  CHROM values without the chr prefix, header unchanged
 
 Verified: the fixer read its output back. Apart from the fixes listed above, every record line is the same as in the input.
 Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.3.0.dev0. Zenodo. https://doi.org/10.5281/zenodo.25027971
-For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 20 catalogued defects: VG009. The check of the output file found none of the 20 catalogued defects.
+For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.3.0.dev0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 23 catalogued defects: VG009. The check of the output file found none of the 23 catalogued defects.
 Limits: the fixer repairs only what it can repair without changing a position, an allele or a genotype. The check after the fix looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems.
 ```
 
@@ -119,7 +122,7 @@ The fixer checks its own work. After a fix it reads its output back and compares
 
 The command ends with status 0 when the output has no finding, with 1 when a defect is left and with 2 when it wrote nothing. It writes nothing when the output file exists already. It also writes nothing when a fix is due and the file has a line that is neither a header line nor a record.
 
-For 8 of the 9 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](REPAIRS.md)
+For 10 of the 12 defects that the fixer leaves, the list of repairs holds a command of another tool that was run on the test file and gave back the clean file. [Repairs with other tools](REPAIRS.md)
 
 What the fixer does for each defect:
 
@@ -143,6 +146,9 @@ What the fixer does for each defect:
 - VG018 Insertion with a redundant trailing base: The fixer leaves this defect alone. A repair would change alleles.
 - VG019 Lower-case bases at one site: The fixer writes the bases of REF and ALT in upper case.
 - VG020 No line feed after the last record: The fixer adds a line feed after the last line.
+- VG021 Genotypes written as dates: The fixer leaves this defect alone. A date does not say for certain which genotype it replaced.
+- VG022 Genotype with an allele number that the record does not have: The fixer leaves this defect alone. The file does not say which allele was meant.
+- VG023 INFO field with another number of values than declared: The fixer leaves this defect alone. The file does not say which values are right.
 
 ## Get the corpus
 

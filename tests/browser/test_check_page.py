@@ -78,7 +78,7 @@ def test_corpus_demo_and_network(engine, session, tmp_path):
         for entry in manifest["files"]
         if entry["path"].endswith(".vcf")
     ]
-    assert len(vcfs) == 21
+    assert len(vcfs) == 24
     with session() as site:
         before = site.network()
         for reference in (False, True):

@@ -138,6 +138,8 @@ version_command = ["python", "-c", "import allel; print('scikit-allel', allel.__
 steps = [{ args = ["python", "{tools}/scripts/read_allel.py", "{input}", "{workdir}/report/read.txt"] }]
 output = "none"
 report_glob = "report/*.txt"
+keep_lines = ["Warning: "]
+substitutions = [['^.*/site-packages/', ""], ['\x00', ""]]
 
 [[operation]]
 id = "vcfr-roundtrip"

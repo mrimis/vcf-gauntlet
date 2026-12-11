@@ -32,6 +32,7 @@ CATEGORIES = (
     "genotype",
     "encoding",
     "structure",
+    "values",
 )
 
 

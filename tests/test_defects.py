@@ -32,6 +32,9 @@ SLUGS = {
     "VG018": "indel-padded",
     "VG019": "alleles-lowercase",
     "VG020": "no-final-newline",
+    "VG021": "genotypes-as-dates",
+    "VG022": "genotype-allele-not-listed",
+    "VG023": "info-value-count",
 }
 
 
@@ -399,6 +402,54 @@ def test_vg020_missing_final_lf_is_only_byte_difference(corpus):
     assert truncated + b"\n" == (corpus / "base.vcf").read_bytes()
 
 
+def test_vg021_only_month_day_genotypes_change(corpus, base):
+    dates = Vcf.from_bytes(defect_bytes(corpus, "VG021"))
+    assert dates.header == base.header
+    replacements = {"1/1": "1-Jan", "1/2": "2-Jan", "2/2": "2-Feb"}
+    changes = []
+    for before, after in zip(base.rows, dates.rows, strict=True):
+        assert after[:9] == before[:9]
+        assert after[9:] == [replacements.get(gt, gt) for gt in before[9:]]
+        row_changes = [
+            (before[0], before[1], sample, gt, date)
+            for sample, (gt, date) in enumerate(
+                zip(before[9:], after[9:], strict=True), 1
+            )
+            if gt != date
+        ]
+        assert len(row_changes) <= 1
+        changes.extend(row_changes)
+    if corpus == ROOT / "corpus":
+        assert len(changes) == 40
+        assert sum(change[3:] == ("1/1", "1-Jan") for change in changes) == 38
+        assert [change for change in changes if change[3] != "1/1"] == [
+            ("chr1", "292", 2, "1/2", "2-Jan"),
+            ("chr2", "2103", 2, "2/2", "2-Feb"),
+        ]
+
+
+def test_vg022_only_first_sample_of_first_chr2_snv_changes(corpus, base):
+    invalid = Vcf.from_bytes(defect_bytes(corpus, "VG022"))
+    index = base.first_snv("chr2")
+    base.assert_unchanged_except(invalid, {index})
+    before, after = base.rows[index], invalid.rows[index]
+    assert after == [*before[:9], "0/2", *before[10:]]
+    if corpus == ROOT / "corpus":
+        assert before[9] == "0/1"
+        assert after[:2] == ["chr2", "122"] and after[9:] == ["0/2", "0/0", "0/1"]
+
+
+def test_vg023_only_dp_of_first_multiallelic_record_changes(corpus, base):
+    repeated = Vcf.from_bytes(defect_bytes(corpus, "VG023"))
+    index = next(i for i, row in enumerate(base.rows) if "," in row[4])
+    base.assert_unchanged_except(repeated, {index})
+    before, after = base.rows[index], repeated.rows[index]
+    assert before[7].startswith("DP=") and before[7][3:].isdigit()
+    assert after == [*before[:7], f"{before[7]},{before[7][3:]}", *before[8:]]
+    if corpus == ROOT / "corpus":
+        assert after[:2] == ["chr1", "292"] and after[7] == "DP=48,48"
+
+
 @pytest.mark.parametrize(
     ("defect_id", "prefix"),
     [
@@ -414,6 +465,9 @@ def test_vg020_missing_final_lf_is_only_byte_difference(corpus):
         ("VG018", "4f4e75d8b2277c95"),
         ("VG019", "b299c7cd2a853a6d"),
         ("VG020", "2512c31b1c0e1f7a"),
+        ("VG021", "001bcbf8f404a2e7ec995b0588f29aefbf9eda66f9b35b3b43e0382ab763a43a"),
+        ("VG022", "35cd33bd20fa4a75688ad29a5074bf0b8eb27a91eff0d80d92932b2f74fbc900"),
+        ("VG023", "8e33f2188da258299ca9bc93e506d840d677fdf04bc58e061af2ce745b223f59"),
     ],
 )
 def test_canonical_bytes_match_reviewers_sha256_prefix(defect_id, prefix):

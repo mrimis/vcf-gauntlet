@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added three defects: genotypes written as dates (VG021), a genotype with an allele number that the record does not have (VG022) and an INFO field with another number of values than declared (VG023). The checker looks for all three. The results hold 408 observations.
+- Recorded two more repairs. One turns the dates back into genotypes. One keeps one of two equal DP values.
+- The message index no longer lists the report lines that one of the project's own scripts writes. The page of a file shows them as a script report.
+
 - Added two readers to the table: vcfR with read.vcfR and write.vcf, and scikit-allel with read_vcf. The results hold 357 observations of 17 operations by 11 tools.
 - An operation can name a second tool environment. vcfR runs in an environment of its own, because R cannot be installed next to the other pinned tools.
 - The phone-size overview narrows its cells when more operations are shown. An observation with an output shows the number of records in the input and in the output.

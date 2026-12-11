@@ -254,8 +254,8 @@
       "Reference: reference.fa",
       "Output: fixed.vcf.gz (BGZF, 60 records)",
       "",
-      "BEFORE: 1 of 20 known defects found.",
-      "AFTER: none of the 20 defects that were checked was found in the output.",
+      "BEFORE: 1 of 23 known defects found.",
+      "AFTER: none of the 23 defects that were checked was found in the output.",
       "",
       "FIXED",
       "VG009  CHROM values without the chr prefix, header unchanged",
@@ -264,7 +264,7 @@
       "",
       "Verified: the fixer read its output back. Apart from the fixes listed above, every record line is the same as in the input.",
       "Cite: Mrinal Mishra. vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour. Version 0.1.0. Zenodo. https://doi.org/10.5281/zenodo.25027971",
-      "For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.1.0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 20 catalogued defects: VG009. The check of the output file found none of the 20 catalogued defects.",
+      "For a methods section: The VCF file was passed through the fixer of vcf-gauntlet 0.1.0 (https://doi.org/10.5281/zenodo.25027971). The fixer repaired 1 of the 23 catalogued defects: VG009. The check of the output file found none of the 23 catalogued defects.",
       "Limits: the fixer repairs only what it can repair without changing a position, an allele or a genotype. The check after the fix looks for the defects of the catalogue and for nothing else. A file without a finding can still have other problems."
     ]
   },
