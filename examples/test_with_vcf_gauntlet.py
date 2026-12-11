@@ -30,6 +30,9 @@ DECISIONS = {
     "VG018": "accept",
     "VG019": "accept",
     "VG020": "reject",
+    "VG021": "accept",
+    "VG022": "accept",
+    "VG023": "accept",
 }
 CORPUS = Path(os.environ.get("VCF_GAUNTLET_CORPUS", "corpus"))
 FILES = json.loads((CORPUS / "manifest.json").read_bytes())["files"]

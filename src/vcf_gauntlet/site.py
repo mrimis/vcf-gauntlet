@@ -191,7 +191,7 @@ def _index(
     body = [
         f"""<div class="intro"><h1>{front_page.TITLE}</h1>
 <p>{front_page.LEAD}</p>
-<p class="entry-links"><a href="check.html">Check a VCF in your browser</a> <a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
+<p class="entry-links"><a href="check.html">Check a VCF in your browser</a> <a href="#check">Check your own VCF</a> <a href="#fix">Fix what can be fixed</a> <a href="#more">More commands</a> <a href="#defects">Skip to the results</a> <a href="#words">Words used on this site</a> <a href="{_REPOSITORY}">Source on GitHub</a> <a href="about.html#citation">How to cite</a></p></div>
 <dl id="counts" class="counts">{stats}</dl>""",
         front_page.render_introduction(
             matrix, summary, base_counts, report, fix_report, repair_coverage

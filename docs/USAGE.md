@@ -9,7 +9,7 @@ The checker reads one VCF file and looks for the defects of the catalogue. For e
 The install line names the latest release. It needs Python 3.11 or newer and Git.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0"
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0"
 vcf-gauntlet check my.vcf.gz
 vcf-gauntlet check my.vcf.gz --reference genome.fa
 ```
@@ -84,12 +84,6 @@ The check covers the defects of the catalogue and nothing else. A file without a
 <a id="check-many"></a>
 
 The command check-many checks every VCF file that you name and writes one table. A row is a file, and every defect of the catalogue has a column.
-
-The command check-many is newer than release 0.2.0. Until the next release, install the development version to use it:
-
-```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
-```
 
 ```sh
 vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet
@@ -217,12 +211,6 @@ What the fixer does for each defect:
 
 A tool has stopped on your VCF, and its message says little about the file. The record of this project holds the lines that the tools printed for the test files. The command explain looks your message up in those lines and names the test files that gave the same message.
 
-The command explain is newer than release 0.2.0. Until the next release, install the development version to use it:
-
-```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
-```
-
 ```sh
 vcf-gauntlet explain --file error.log
 vcf-gauntlet explain "Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'"
@@ -266,12 +254,6 @@ The command ends with status 0 when the record has a match for at least one line
 <a id="rerun"></a>
 
 The results of this project were recorded with one version of each tool. Your versions may behave differently. The command rerun runs the recorded commands again with the tools on your computer and compares every run with the record.
-
-The command rerun is newer than release 0.2.0. Until the next release, install the development version to use it:
-
-```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@main"
-```
 
 ```sh
 vcf-gauntlet rerun
@@ -338,7 +320,7 @@ The command ends with status 0 when every run gave the recorded result, with 1 w
 To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0"
+python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0"
 vcf-gauntlet build --out corpus
 vcf-gauntlet verify corpus
 ```
@@ -346,12 +328,12 @@ vcf-gauntlet verify corpus
 To get a checkout with the generated files already in its corpus folder, clone the release tag.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/mrimis/vcf-gauntlet.git
+git clone --branch v0.3.0 --depth 1 https://github.com/mrimis/vcf-gauntlet.git
 cd vcf-gauntlet
 python -m pip install -e .
 ```
 
-[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.2.0.
+[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.3.0.
 
 ## Check what you got
 
@@ -404,6 +386,9 @@ DECISIONS = {
     "VG018": "accept",
     "VG019": "accept",
     "VG020": "reject",
+    "VG021": "accept",
+    "VG022": "accept",
+    "VG023": "accept",
 }
 CORPUS = Path(os.environ.get("VCF_GAUNTLET_CORPUS", "corpus"))
 FILES = json.loads((CORPUS / "manifest.json").read_bytes())["files"]
@@ -543,7 +528,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0" pytest
+      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0" pytest
       - run: vcf-gauntlet build --out vcf-gauntlet-corpus
       - run: vcf-gauntlet verify vcf-gauntlet-corpus
       - run: python -m pytest -q test_with_vcf_gauntlet.py
@@ -664,6 +649,6 @@ The record comparison values are `identical`, `equivalent`, `core` and `differen
 
 ## Pin a release and cite it
 
-Pin v0.2.0 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
+Pin v0.3.0 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
 
 Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)

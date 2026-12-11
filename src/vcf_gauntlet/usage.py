@@ -39,6 +39,15 @@ GET_CORPUS_COMMANDS = (
     f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
     "vcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n"
 )
+# The front page shares these section headings and first command lines.
+COMMAND_EXAMPLES = {
+    "check-many": (
+        "Check many files",
+        "vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet",
+    ),
+    "explain": ("Look up an error message", "vcf-gauntlet explain --file error.log"),
+    "rerun": ("Run the recorded commands with your own tools", "vcf-gauntlet rerun"),
+}
 
 MANIFEST_FIELDS = {
     "generator_version": "Version of the generator that built the corpus.",
@@ -277,14 +286,14 @@ def _render(
         "The check covers the defects of the catalogue and nothing else. A file without a finding can still have other problems. The tool results in a report belong to the test files of the corpus. They are not a forecast for your file. The checker looks at the format of a file. It does not judge variants or samples."
     )
 
-    guide.section("Check many files", anchor="check-many")
+    title, command = COMMAND_EXAMPLES["check-many"]
+    guide.section(title, anchor="check-many")
     guide.paragraph(
         "The command check-many checks every VCF file that you name and writes one table. A row is a file, and every defect of the catalogue has a column."
     )
     guide.development_install("check-many", "0.3.0")
     guide.listing(
-        "vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet\n"
-        "vcf-gauntlet check-many --list files.txt --out gauntlet\n",
+        f"{command}\nvcf-gauntlet check-many --list files.txt --out gauntlet\n",
         "sh",
     )
     guide.paragraph(
@@ -363,13 +372,14 @@ def _render(
         ]
     )
 
-    guide.section("Look up an error message", anchor="explain")
+    title, command = COMMAND_EXAMPLES["explain"]
+    guide.section(title, anchor="explain")
     guide.paragraph(
         "A tool has stopped on your VCF, and its message says little about the file. The record of this project holds the lines that the tools printed for the test files. The command explain looks your message up in those lines and names the test files that gave the same message."
     )
     guide.development_install("explain", "0.3.0")
     guide.listing(
-        "vcf-gauntlet explain --file error.log\n"
+        f"{command}\n"
         f'vcf-gauntlet explain "{EXAMPLE_MESSAGE}"\n'
         "vcf-gauntlet explain --file error.log --json explain.json\n",
         "sh",
@@ -398,13 +408,14 @@ def _render(
         "The command ends with status 0 when the record has a match for at least one line, with 1 when it has none and with 2 when it was given no line with a word. The record keeps only the last three stderr lines and the first three report lines of each run. Most messages of a tool are not in it. The same message can have another cause in your file."
     )
 
-    guide.section("Run the recorded commands with your own tools", anchor="rerun")
+    title, command = COMMAND_EXAMPLES["rerun"]
+    guide.section(title, anchor="rerun")
     guide.paragraph(
         "The results of this project were recorded with one version of each tool. Your versions may behave differently. The command rerun runs the recorded commands again with the tools on your computer and compares every run with the record."
     )
     guide.development_install("rerun", "0.3.0")
     guide.listing(
-        "vcf-gauntlet rerun\n"
+        f"{command}\n"
         "vcf-gauntlet rerun --tool bcftools --tool htslib\n"
         "vcf-gauntlet rerun --json rerun.json\n",
         "sh",

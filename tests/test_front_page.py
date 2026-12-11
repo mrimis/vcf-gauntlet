@@ -59,6 +59,7 @@ def test_section_order_heading_lead_and_problem(site, front, copy, fixer):
     expected_sections = [
         ("check", "Check your own VCF"),
         ("fix", "Fix what can be fixed"),
+        ("more", "More commands"),
         ("problem", "The problem"),
         ("what", "What vcf-gauntlet is"),
         ("examples", "Three examples from the record"),
@@ -87,7 +88,48 @@ def test_section_order_heading_lead_and_problem(site, front, copy, fixer):
         and text(lead) == copy["A3"][0] + " " + fixer["C4"][0].split("with: ", 1)[1]
     )
     assert links.get("class") == "entry-links"
-    assert [text(p) for p in sections[2].findall("p")] == copy["A5"]
+    assert [text(p) for p in front.findall("section[@id='problem']/p")] == copy["A5"]
+
+
+def test_more_commands_match_guide_and_readme(front, site):
+    wording = reviewed_wording("commands")
+    section = front.find("section[@id='more']")
+    heading, opening, cards = section
+    assert heading.tag == "h2" and text(heading) == wording["heading"]
+    assert opening.tag == "p" and text(opening) == wording["opening"]
+    assert cards.get("class") == "use-list"
+
+    guide = page_at(site, "use.html")
+    examples = [
+        "vcf-gauntlet check-many calls/*.vcf.gz --reference genome.fa --out gauntlet",
+        "vcf-gauntlet explain --file error.log",
+        "vcf-gauntlet rerun",
+    ]
+    bullets = []
+    for card, item, example in zip(cards, wording["cards"], examples, strict=True):
+        name, title, sentences = item["name"], item["title"], item["sentences"]
+        assert card.tag == "article"
+        assert [child.tag for child in card] == ["h3", "p", "pre", "a"]
+        guide_section = guide.find(f".//section[@id='{name}']")
+        assert card.findtext("h3") == guide_section.findtext("h2") == title
+        assert text(card.find("p")) == f"The command {name} {sentences}"
+        assert card.findtext("pre/code").splitlines() == [example]
+        assert guide_section.findtext("pre/code").splitlines()[0] == example
+        href = f"use.html#{name}"
+        link = card.find("a")
+        assert (text(link), link.get("href")) == (f"{name} in the guide", href)
+        bullets.append(
+            f"- `{name}` {sentences} [{title}](https://mrimis.github.io/vcf-gauntlet/{href})"
+        )
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    _, body = readme.split(f"\n\n## {wording['heading']}\n\n")
+    body, _ = body.split("\n\n## What it is for\n\n")
+    assert body.split("\n\n") == [
+        wording["opening"],
+        "\n".join(["```sh", *examples, "```"]),
+        "\n".join(bullets),
+    ]
 
 
 def test_what_the_files_contain(front, copy):
@@ -203,7 +245,7 @@ def test_uses_and_program(front, site, copy, checker, fixer):
     assert [child.tag for child in program] == ["h2", "p", "p", "pre", "p"]
     assert [text(p) for p in program.findall("p")] == [
         checker["C4"][13].split(": ", 1)[1],
-        fixer["C4"][11].split("with: ", 1)[1],
+        reviewed_wording("commands")["program"],
         checker["C4"][16].split(": ", 1)[1],
     ]
     commands = program.findtext("pre/code")
@@ -259,7 +301,8 @@ def test_readme_purpose_and_links(copy, checker, fixer):
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     before, rest = readme.split("## Check your own VCF\n\n")
     check, rest = rest.split("## Fix what can be fixed\n\n")
-    fix, section = rest.split("## What it is for\n\n")
+    fix, rest = rest.split("## More commands\n\n")
+    _, section = rest.split("## What it is for\n\n")
     (first_paragraph,) = copy["C1"]
     reviewed = checker["C3"]
     assert (

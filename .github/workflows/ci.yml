@@ -103,7 +103,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.2.0" pytest
+      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0" pytest
       - run: vcf-gauntlet build --out vcf-gauntlet-corpus
       - run: vcf-gauntlet verify vcf-gauntlet-corpus
       - run: python -m pytest -q examples/test_with_vcf_gauntlet.py

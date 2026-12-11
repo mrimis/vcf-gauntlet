@@ -3,7 +3,7 @@
 import re
 
 __version__ = "0.3.0"
-LATEST_RELEASE = "v0.2.0"
+LATEST_RELEASE = "v0.3.0"
 CITED_VERSION = (
     LATEST_RELEASE.removeprefix("v")
     if re.search(r"\.dev[0-9]+\Z", __version__)
