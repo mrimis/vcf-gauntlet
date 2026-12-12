@@ -126,6 +126,24 @@
     "defect_id": "VG020"
   },
   {
+    "path": "defects/VG021-genotypes-as-dates.vcf",
+    "sha256": "001bcbf8f404a2e7ec995b0588f29aefbf9eda66f9b35b3b43e0382ab763a43a",
+    "size": 3104,
+    "defect_id": "VG021"
+  },
+  {
+    "path": "defects/VG022-genotype-allele-not-listed.vcf",
+    "sha256": "35cd33bd20fa4a75688ad29a5074bf0b8eb27a91eff0d80d92932b2f74fbc900",
+    "size": 3024,
+    "defect_id": "VG022"
+  },
+  {
+    "path": "defects/VG023-info-value-count.vcf",
+    "sha256": "8e33f2188da258299ca9bc93e506d840d677fdf04bc58e061af2ce745b223f59",
+    "size": 3027,
+    "defect_id": "VG023"
+  },
+  {
     "path": "reference.dict",
     "sha256": "728e4d3137cef8aba277b2f90d70e27f27b62a279abb53336d6f9de0c91e3e39",
     "size": 291,

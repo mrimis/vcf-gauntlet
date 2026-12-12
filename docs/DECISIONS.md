@@ -175,3 +175,15 @@ The change that follows release 0.3.0 moves the install lines and the pins to th
 ## 2026-12-11 · Show the newer commands in one short section
 
 The README and the front page lead with the checker and the fixer. The commands check-many, explain and rerun follow in one short section, More commands, with one command line each and a link to their section of the guide. The guide stays the one place that describes their options and their reports. The front page no longer says how many things the program does, because that count went out of date with each new command.
+
+## 2026-12-12 · Publish the package on PyPI
+
+The program pip looks at PyPI first. From release 0.3.1 on, a workflow uploads the source archive and the wheel of each release to PyPI. It runs when a release is published, and it builds the files from the tag. PyPI trusts this one workflow of this repository, so the repository stores no password. The install line of the README, the front page and the guide becomes python -m pip install vcf-gauntlet, and the install no longer needs Git. A pinned install names a version only after that version is on PyPI.
+
+## 2026-12-12 · Show the README on PyPI with links to the release
+
+PyPI shows the README of a release as the description of the package. It does not resolve links to files of the repository. So the build rewrites every relative link of the README to the same file at the tag of the release, and the picture to its raw file at that tag. The README in the repository keeps its relative links. Before an upload, a check compares the description in the built files with the README, link by link.
+
+## 2026-12-12 · Name both licences in the package metadata
+
+The wheel holds code and data: the catalogue, the observations and the recorded repairs travel with the program. The code is under MIT and the data is under CC BY 4.0. So the licence expression of the package is MIT AND CC-BY-4.0, and both licence files are in the wheel.

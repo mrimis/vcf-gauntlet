@@ -15,7 +15,7 @@ Try it in the browser, with nothing to install: [Check your VCF](https://mrimis.
 Give the checker a VCF file. It looks for the defects of the catalogue, shows what it saw in your file, and shows what the recorded tools did with the test file that has the same defect.
 
 ```sh
-python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0"
+python -m pip install vcf-gauntlet
 vcf-gauntlet check my.vcf.gz
 vcf-gauntlet check my.vcf.gz --reference genome.fa
 ```
@@ -102,7 +102,7 @@ The samtools/hts-specs repository includes syntax tests for VCF. In December 202
 
 ## How to cite
 
-Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.3.0. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
+Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.3.1. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)
 
 ## Licences
 

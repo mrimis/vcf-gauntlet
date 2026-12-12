@@ -270,7 +270,7 @@
   },
   "install": {
     "C1": [
-      "The install line names the latest release. It needs Python 3.11 or newer and Git."
+      "The install line takes the latest release from PyPI. It needs Python 3.11 or newer."
     ]
   },
   "commands": {
@@ -293,6 +293,6 @@
         "sentences": "runs the recorded commands again with the tools on your computer and compares every run with the record."
       }
     ],
-    "program": "The program checks your own VCF for the defects of the catalogue, one file or many files in one run. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It looks up an error message of a tool in the recorded lines, and it runs the recorded commands again with the tools on your computer. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git."
+    "program": "The program checks your own VCF for the defects of the catalogue, one file or many files in one run. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It looks up an error message of a tool in the recorded lines, and it runs the recorded commands again with the tools on your computer. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer."
   }
 }

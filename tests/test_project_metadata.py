@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import tomllib
@@ -6,9 +7,6 @@ from pathlib import Path
 import pytest
 
 from vcf_gauntlet import CITED_VERSION, LATEST_RELEASE, __version__
-from vcf_gauntlet.catalogue import bundled_catalogue
-from vcf_gauntlet.repair_pages import coverage
-from vcf_gauntlet.repair_results import load_repairs
 from vcf_gauntlet.web_assets import runtime_pin
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,7 +145,8 @@ def test_release_notes_name_their_own_version_and_tag(release_notes):
     repo = "https://github.com/mrimis/vcf-gauntlet"
     lines = release_notes.splitlines()
     assert lines[0] == f"# vcf-gauntlet {__version__}"
-    assert f'python -m pip install "vcf-gauntlet @ git+{repo}@{tag}"' in lines
+    assert f"python -m pip install vcf-gauntlet=={__version__}" in lines
+    assert "git+" not in release_notes
     assert f"git clone --branch {tag} --depth 1 {repo}.git" in lines
     licences = release_notes.split("## Licences\n", 1)[1]
     for name in ("LICENSE", "LICENSE-DATA"):
@@ -155,33 +154,30 @@ def test_release_notes_name_their_own_version_and_tag(release_notes):
     cite = release_notes.split("## How to cite\n\n", 1)[1].splitlines()[0]
     assert f"Dataset, version {__version__}. Zenodo." in cite
     assert set(re.findall(rf"v{RELEASE_VERSION}", release_notes)) == {tag}
-
-
-@requires_release_preparation
-def test_release_notes_match_repair_coverage_and_tool_versions(release_notes):
-    assert (
-        coverage(bundled_catalogue(), load_repairs(ROOT / "results")) in release_notes
-    )
     assert f"runs on Pyodide {runtime_pin().version}," in release_notes
-    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    (multiqc_version,) = re.findall(
-        r'python -m pip install "multiqc==([^"]+)"', workflow
-    )
-    assert (
-        f"reads both with MultiQC {multiqc_version} and compares every cell."
-        in release_notes
-    )
 
 
 @requires_release_preparation
-def test_release_notes_match_added_corpus_files(release_notes):
-    baseline = json.loads((ROOT / "tests/data/corpus-files-0.2.0.json").read_bytes())
-    files = json.loads((ROOT / "corpus/manifest.json").read_bytes())["files"]
-    assert all(entry in files for entry in baseline)
-    added = [entry["defect_id"] for entry in files if entry not in baseline]
-    assert sorted(added) == ["VG021", "VG022", "VG023"]
-    assert set(re.findall(r"VG[0-9]+", release_notes)) == set(added)
+def test_release_notes_match_unchanged_corpus_and_results(release_notes):
+    baseline = json.loads((ROOT / "tests/data/corpus-files-0.3.0.json").read_bytes())
+    assert json.loads((ROOT / "corpus/manifest.json").read_bytes())["files"] == baseline
+    results = ROOT / "results"
     assert (
-        "The release adds three test files. Every corpus file of release 0.2.0 "
-        "is still there, byte for byte." in release_notes
+        hashlib.sha256((results / "observations.jsonl").read_bytes()).hexdigest()
+        == "c20a446f1217d770a1ec31e792bea8c72ada58916acc743dad17fc130153c999"
+    )
+    assert (
+        hashlib.sha256((results / "repairs.jsonl").read_bytes()).hexdigest()
+        == "f8a31b4ac6adf83b6660aa635fe5655caa1bfc2ba388f866939c23fa96012b61"
+    )
+    assert not re.search(r"VG[0-9]+", release_notes)
+    section = release_notes.split("## Get and verify the corpus\n", 1)[1].split(
+        "\n## ", 1
+    )[0]
+    assert (
+        "Every corpus file of release 0.3.0 is still there, byte for byte." in section
+    )
+    assert (
+        "The observations and the recorded repairs are the same rows as in release 0.3.0."
+        in section
     )

@@ -107,13 +107,13 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   libffi                            3.7.0          h81df57d_1               conda-forge
   libfreetype                       2.15.0         ha770c72_0               conda-forge
   libfreetype6                      2.15.0         h5e6c136_0               conda-forge
-  libgcc                            16.2.0         ha9f2e26_7               conda-forge
-  libgcc-ng                         16.2.0         h69a702a_7               conda-forge
+  libgcc                            16.2.0         ha9f2e26_8               conda-forge
+  libgcc-ng                         16.2.0         h69a702a_8               conda-forge
   libgettextpo                      1.0            h0e23cf9_1               conda-forge
-  libgfortran                       16.2.0         h69a702a_7               conda-forge
-  libgfortran5                      16.2.0         h6b99dfc_7               conda-forge
+  libgfortran                       16.2.0         h69a702a_8               conda-forge
+  libgfortran5                      16.2.0         h6b99dfc_8               conda-forge
   libglib                           2.90.2         hb382ddc_0               conda-forge
-  libgomp                           16.2.0         he0feb66_7               conda-forge
+  libgomp                           16.2.0         he0feb66_8               conda-forge
   libgoogle-cloud                   3.12.0         h11de800_2               conda-forge
   libgoogle-cloud-storage           3.12.0         hc022eae_2               conda-forge
   libgrpc                           1.85.4         hcdf7605_1               conda-forge
@@ -134,8 +134,8 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   libre2-11                         2026.12.08     h02ca46f_0               conda-forge
   libsqlite                         3.53.4         h0737f62_102             conda-forge
   libssh2                           1.11.1         h1814cea_3               conda-forge
-  libstdcxx                         16.2.0         h934c35e_7               conda-forge
-  libstdcxx-ng                      16.2.0         hdf11a46_7               conda-forge
+  libstdcxx                         16.2.0         h934c35e_8               conda-forge
+  libstdcxx-ng                      16.2.0         hdf11a46_8               conda-forge
   libsystemd                        262.2          h26e0ef7_2               conda-forge
   libsystemd0                       262.2          h26e0ef7_2               conda-forge
   libthrift                         0.25.0         h06f262d_3               conda-forge
@@ -191,7 +191,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   pyyaml                            6.0.3          py311h364832d_4          conda-forge
   qhull                             2020.2         haf43d43_6               conda-forge
   re2                               2026.12.08     hbf548d4_0               conda-forge
-  readline                          8.3            hd6e31c0_1               conda-forge
+  readline                          8.3            h45f7bd0_2               conda-forge
   s2n                               1.7.7          ha5dc4ae_0               conda-forge
   scikit-allel                      1.3.13         py311hebf75a8_5          conda-forge
   scikit-learn                      1.9.1          np2py311h1e9b377_2       conda-forge
@@ -213,7 +213,7 @@ List of packages in environment: "/home/runner/micromamba/envs/vcf-gauntlet"
   tzdata                            2026e          h5d301ff_0               conda-forge
   unicodedata2                      18.0.0         py311h0d48ccd_2          conda-forge
   uriparser                         0.9.9          hd2095e1_0               conda-forge
-  vcf-gauntlet                      0.3.0          pypi_0                   pypi       
+  vcf-gauntlet                      0.3.1          pypi_0                   pypi       
   vcf-validator                     0.10.2         h7a61d87_0               bioconda   
   vcftools                          0.1.17         pl5321h077b44d_0         bioconda   
   wheel                             0.48.0         pyhd8ed1ab_0             conda-forge

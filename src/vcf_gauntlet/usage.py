@@ -23,8 +23,9 @@ from .results import load_results
 _SITE = "https://mrimis.github.io/vcf-gauntlet/"
 _REPO = "https://github.com/mrimis/vcf-gauntlet"
 
+INSTALL_COMMAND = "python -m pip install vcf-gauntlet"
 CHECK_VCF_COMMANDS = (
-    f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
+    f"{INSTALL_COMMAND}\n"
     "vcf-gauntlet check my.vcf.gz\n"
     "vcf-gauntlet check my.vcf.gz --reference genome.fa\n"
 )
@@ -36,8 +37,7 @@ EXAMPLE_MESSAGE = (
     "Reference allele mismatch at chr17:43044295 .. REF_SEQ:'G' vs VCF:'A'"
 )
 GET_CORPUS_COMMANDS = (
-    f'python -m pip install "vcf-gauntlet @ git+{_REPO}@{LATEST_RELEASE}"\n'
-    "vcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n"
+    f"{INSTALL_COMMAND}\nvcf-gauntlet build --out corpus\nvcf-gauntlet verify corpus\n"
 )
 # The front page shares these section headings and first command lines.
 COMMAND_EXAMPLES = {
@@ -263,7 +263,7 @@ def _render(
         "The checker reads one VCF file and looks for the defects of the catalogue. For each defect that it finds, it shows what it saw in your file and what the recorded commands did with the test file that has the same defect."
     )
     guide.paragraph(
-        "The install line names the latest release. It needs Python 3.11 or newer and Git."
+        "The install line takes the latest release from PyPI. It needs Python 3.11 or newer."
     )
     guide.listing(CHECK_VCF_COMMANDS, "sh")
     guide.paragraph(
@@ -441,7 +441,7 @@ def _render(
 
     guide.section("Get the corpus")
     guide.paragraph(
-        "To build the corpus in your own project, use Python 3.11 or newer. This pip install needs Git on the machine."
+        "To build the corpus in your own project, use Python 3.11 or newer."
     )
     guide.listing(GET_CORPUS_COMMANDS, "sh")
     guide.paragraph(

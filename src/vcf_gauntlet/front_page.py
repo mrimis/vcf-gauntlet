@@ -163,7 +163,7 @@ def render_introduction(
 </div></section>
 <section id="program"><h2>Is this a program?</h2>
 <p>Partly. vcf-gauntlet is a set of files and a record of results, and it comes with one small program.</p>
-<p>The program checks your own VCF for the defects of the catalogue, one file or many files in one run. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It looks up an error message of a tool in the recorded lines, and it runs the recorded commands again with the tools on your computer. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer and Git.</p>
+<p>The program checks your own VCF for the defects of the catalogue, one file or many files in one run. It writes a repaired copy of your VCF where a repair changes no position, allele or genotype. It looks up an error message of a tool in the recorded lines, and it runs the recorded commands again with the tools on your computer. It also rebuilds the test files on your computer and checks that they match the published ones byte for byte. It needs Python 3.11 or newer.</p>
 <pre><code>{escape(GET_CORPUS_COMMANDS)}</code></pre>
 <p>The program looks at the format of a file. It does not judge variants or samples.</p></section>"""
 

@@ -16,4 +16,4 @@ docs/overview.svg text eol=lf
 docs/REPAIRS.md text eol=lf
 src/vcf_gauntlet/** text=auto eol=lf
 catalogue/defects/*.toml text eol=lf
-tests/data/corpus-files-0.2.0.json text eol=lf
+tests/data/corpus-files-0.3.0.json text eol=lf
