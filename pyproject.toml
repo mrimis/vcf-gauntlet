@@ -1,14 +1,13 @@
 [build-system]
-requires = ["hatchling>=1.26"]
+requires = ["hatchling>=1.26", "hatch-fancy-pypi-readme>=25.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "vcf-gauntlet"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "A public corpus of small VCF files with known defects, a table of how real tools react to each one, and a checker and a fixer for your own VCF files"
-readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = "MIT AND CC-BY-4.0"
 license-files = ["LICENSE", "LICENSE-DATA"]
 authors = [{ name = "Mrinal Mishra" }]
 dependencies = []
@@ -23,7 +22,11 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://mrimis.github.io/vcf-gauntlet/"
+Documentation = "https://mrimis.github.io/vcf-gauntlet/use.html"
 Repository = "https://github.com/mrimis/vcf-gauntlet"
+Issues = "https://github.com/mrimis/vcf-gauntlet/issues"
+Changelog = "https://github.com/mrimis/vcf-gauntlet/blob/main/CHANGELOG.md"
+DOI = "https://doi.org/10.5281/zenodo.25027971"
 
 [project.optional-dependencies]
 dev = ["pytest>=9.2,<9.3", "ruff>=0.17,<0.18", "mypy>=2.4,<2.5"]
@@ -33,6 +36,20 @@ vcf-gauntlet = "vcf_gauntlet.cli:main"
 
 [tool.hatch.version]
 path = "src/vcf_gauntlet/__init__.py"
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '!\[([^\]]*)\]\((?!https?://)([^)]+)\)'
+replacement = '![\1](https://raw.githubusercontent.com/mrimis/vcf-gauntlet/v$HFPR_VERSION/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(?<!!)\[([^\]]*)\]\((?!https?://|#)([^)]+)\)'
+replacement = '[\1](https://github.com/mrimis/vcf-gauntlet/blob/v$HFPR_VERSION/\2)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vcf_gauntlet"]

@@ -95,6 +95,25 @@ jobs:
               print(f"Matched all {len(expected)} package files against the wheel.")
           PY
 
+  distribution:
+    name: Distribution files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Build the source archive and the wheel
+        run: |
+          python -m pip install "build==1.6.1" "twine==7.0.0"
+          python -m build
+          python -m twine check --strict dist/*
+          python tests/check_distribution.py dist
+      - name: Compare with the wheel that pip builds from the checkout
+        run: |
+          python -m pip wheel --no-deps . --wheel-dir "$RUNNER_TEMP/wheels"
+          cmp dist/*.whl "$RUNNER_TEMP"/wheels/*.whl
+
   adoption-example:
     name: Adoption example
     runs-on: ubuntu-latest

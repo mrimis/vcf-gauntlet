@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.3.1
+
+The package is on PyPI. The program, the corpus, the catalogue and the results are those of release 0.3.0.
+
+- A workflow publishes the package on PyPI when a release is published. It builds the source archive and the wheel from the tag and uploads them without a stored password.
+- The install line of the README, the front page and the guide is now python -m pip install vcf-gauntlet. The install no longer needs Git.
+- The description of the package on PyPI is the README. Its relative links and its picture point at the tag of the release.
+- The package metadata names both licences, MIT for the code and CC BY 4.0 for the data. It links to the guide, the issue tracker, the changelog and the DOI.
+- A hosted job builds the source archive and the wheel on every change and checks them.
 - The install lines, the example workflow and the hosted job of the adoption example name release 0.3.0. The pytest example covers all 23 defects.
 - The README and the front page describe the commands check-many, explain and rerun in a new section, More commands.
 
