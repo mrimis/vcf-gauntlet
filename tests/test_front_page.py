@@ -8,7 +8,6 @@ import pytest
 from test_site import CORPUS, FIXABLE, ROOT, build, observations, page_at
 from value_wording import VALUE_CHECKS, VALUE_FIXES
 
-from vcf_gauntlet import LATEST_RELEASE
 from vcf_gauntlet.cli import main
 from vcf_gauntlet.usage import CHECK_VCF_COMMANDS
 
@@ -313,7 +312,7 @@ def test_readme_purpose_and_links(copy, checker, fixer):
     first, code, last = check.strip().split("\n\n")
     assert first == reviewed[2]
     install = CHECK_VCF_COMMANDS.splitlines()[0]
-    assert install.endswith(f'@{LATEST_RELEASE}"')
+    assert install == "python -m pip install vcf-gauntlet"
     assert code.splitlines()[1:-1] == [install, *checker["C2"][4:6]]
     assert last == reviewed[4] + " [Usage guide](docs/USAGE.md)"
     first, code, last = fix.strip().split("\n\n")

@@ -2,7 +2,7 @@
 
 import re
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 LATEST_RELEASE = "v0.3.0"
 CITED_VERSION = (
     LATEST_RELEASE.removeprefix("v")
