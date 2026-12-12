@@ -328,12 +328,12 @@ vcf-gauntlet verify corpus
 To get a checkout with the generated files already in its corpus folder, clone the release tag.
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/mrimis/vcf-gauntlet.git
+git clone --branch v0.3.1 --depth 1 https://github.com/mrimis/vcf-gauntlet.git
 cd vcf-gauntlet
 python -m pip install -e .
 ```
 
-[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.3.0.
+[Download the clean VCF](https://mrimis.github.io/vcf-gauntlet/corpus/base.vcf), or [choose a defect](https://mrimis.github.io/vcf-gauntlet/index.html#summary) and use the download link on its page. For the whole checkout, follow the concept DOI to the [release archive on Zenodo](https://doi.org/10.5281/zenodo.25027971) and select version v0.3.1.
 
 ## Check what you got
 
@@ -528,7 +528,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install "vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@v0.3.0" pytest
+      - run: python -m pip install vcf-gauntlet==0.3.1 pytest
       - run: vcf-gauntlet build --out vcf-gauntlet-corpus
       - run: vcf-gauntlet verify vcf-gauntlet-corpus
       - run: python -m pytest -q test_with_vcf_gauntlet.py
@@ -649,6 +649,6 @@ The record comparison values are `identical`, `equivalent`, `core` and `differen
 
 ## Pin a release and cite it
 
-Pin v0.3.0 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
+Pin v0.3.1 in your tests to keep using these files. File contents can change between releases. A defect ID keeps its meaning for good.
 
 Mrinal Mishra. *vcf-gauntlet: a test corpus of VCF files with known defects and observed tool behaviour*. Dataset, version 0.3.1. Zenodo. https://doi.org/10.5281/zenodo.25027971. This DOI stands for all releases and always resolves to the latest one. Each release also has a DOI of its own, listed on that page. [Repository](https://github.com/mrimis/vcf-gauntlet) · [Citation metadata](https://github.com/mrimis/vcf-gauntlet/blob/main/CITATION.cff)

@@ -18,15 +18,39 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "mrimis/vcf-gauntlet"
-LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)")
+ABSOLUTE = ("https://", "http://", "#", "mailto:")
+TARGET = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def targets(markdown: str) -> list[tuple[bool, int, int]]:
+    """Return (is_image, start, end) for the target of every link and picture.
+
+    A picture may stand inside a link. So the opening bracket of a target is
+    found by counting brackets backwards from the bracket that closes its label.
+    """
+    found = []
+    for match in TARGET.finditer(markdown):
+        depth = 0
+        opening = match.start()
+        while opening > 0:
+            opening -= 1
+            if markdown[opening] == "]":
+                depth += 1
+            elif markdown[opening] == "[":
+                if depth == 0:
+                    image = opening > 0 and markdown[opening - 1] == "!"
+                    found.append((image, match.start(1), match.end(1)))
+                    break
+                depth -= 1
+    return found
 
 
 def relative_targets(markdown: str) -> list[tuple[bool, str]]:
     """Return (is_image, target) for every link that is not absolute."""
     return [
-        (bool(image), target)
-        for image, _, target in LINK.findall(markdown)
-        if not target.startswith(("https://", "#"))
+        (image, markdown[start:end])
+        for image, start, end in targets(markdown)
+        if not markdown[start:end].startswith(ABSOLUTE)
     ]
 
 
@@ -34,20 +58,20 @@ def expected_description(readme: str, version: str) -> str:
     """Rewrite the relative links of the README as PyPI must show them."""
     pages = f"https://github.com/{REPOSITORY}/blob/v{version}/"
     files = f"https://raw.githubusercontent.com/{REPOSITORY}/v{version}/"
-
-    def absolute(match: re.Match[str]) -> str:
-        image, label, target = match.groups()
-        if target.startswith(("https://", "#")):
-            return match.group(0)
-        return f"{image}[{label}]({files if image else pages}{target})"
-
-    return LINK.sub(absolute, readme)
+    parts = []
+    position = 0
+    for image, start, end in targets(readme):
+        if not readme[start:end].startswith(ABSOLUTE):
+            parts += [readme[position:start], files if image else pages]
+            position = start
+    return "".join([*parts, readme[position:]])
 
 
 def description_problems(description: str, readme: str, version: str) -> list[str]:
     problems = [
         f"relative link in the description: {target}"
-        for _, target in relative_targets(description)
+        for target in re.findall(r"\]\(([^)]*)\)?", description)
+        if not target.startswith(ABSOLUTE)
     ]
     if description != expected_description(readme, version):
         problems.append("the description is not the README with links at the tag")

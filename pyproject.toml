@@ -48,8 +48,8 @@ pattern = '!\[([^\]]*)\]\((?!https?://)([^)]+)\)'
 replacement = '![\1](https://raw.githubusercontent.com/mrimis/vcf-gauntlet/v$HFPR_VERSION/\2)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = '(?<!!)\[([^\]]*)\]\((?!https?://|#)([^)]+)\)'
-replacement = '[\1](https://github.com/mrimis/vcf-gauntlet/blob/v$HFPR_VERSION/\2)'
+pattern = '\]\((?!https?://|#|mailto:)([^)\s]+)\)'
+replacement = '](https://github.com/mrimis/vcf-gauntlet/blob/v$HFPR_VERSION/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vcf_gauntlet"]
