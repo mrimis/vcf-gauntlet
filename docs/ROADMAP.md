@@ -38,6 +38,7 @@ Version 0.3.1 puts the package on PyPI. The program, the corpus and the results 
 - [x] Publish release 0.1.0 with a DOI.
 - [x] Publish release 0.2.0 with a DOI.
 - [x] Publish release 0.3.0 with a DOI.
+- [x] Publish release 0.3.1 with a DOI and on PyPI.
 - [x] Check a user's own VCF for the catalogued defects.
 - [x] Check and fix a VCF in the browser.
 - [x] Repair a user's own VCF where a repair changes no position, allele or genotype.

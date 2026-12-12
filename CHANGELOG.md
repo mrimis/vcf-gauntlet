@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-## 0.3.1
+- The example workflow and the hosted job of the adoption example install release 0.3.1 from PyPI. The clone line of the guide names the tag v0.3.1.
+- The description for PyPI also gets its links right when a picture stands inside a link.
+
+## 0.3.1 · 2026-12-12
 
 The package is on PyPI. The program, the corpus, the catalogue and the results are those of release 0.3.0.
+Archived at https://doi.org/10.5281/zenodo.25135764. On PyPI at https://pypi.org/project/vcf-gauntlet/0.3.1/.
 
 - A workflow publishes the package on PyPI when a release is published. It builds the source archive and the wheel from the tag and uploads them without a stored password.
 - The install line of the README, the front page and the guide is now python -m pip install vcf-gauntlet. The install no longer needs Git.

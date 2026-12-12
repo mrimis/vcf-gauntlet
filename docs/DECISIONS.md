@@ -187,3 +187,7 @@ PyPI shows the README of a release as the description of the package. It does no
 ## 2026-12-12 · Name both licences in the package metadata
 
 The wheel holds code and data: the catalogue, the observations and the recorded repairs travel with the program. The code is under MIT and the data is under CC BY 4.0. So the licence expression of the package is MIT AND CC-BY-4.0, and both licence files are in the wheel.
+
+## 2026-12-12 · Install the examples from PyPI
+
+The example workflow and the hosted job of the adoption example install the latest release from PyPI, with the version pinned. The install needs no Git, and it takes the same files that a user gets. The clone line of the guide still names the tag, because a clone is the way to the whole checkout. The note for a command that is newer than the latest release still installs from the main branch, because that code is not on PyPI.

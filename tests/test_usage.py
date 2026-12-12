@@ -79,13 +79,12 @@ def test_usage_sections_sources_and_release_tag(guide):
         if path.is_file():
             tags = release_tag.findall(path.read_text(encoding="utf-8"))
             assert all(tag == LATEST_RELEASE for tag in tags), path.name
-    repo_spec = (
-        f"vcf-gauntlet @ git+https://github.com/mrimis/vcf-gauntlet@{LATEST_RELEASE}"
-    )
-    assert repo_spec in (ROOT / "examples/github-actions.yml").read_text(
-        encoding="utf-8"
-    )
-    assert repo_spec in markdown
+    install = f"python -m pip install vcf-gauntlet=={LATEST_RELEASE[1:]} pytest"
+    step = f"      - run: {install}"
+    workflow = (ROOT / "examples/github-actions.yml").read_text(encoding="utf-8")
+    assert step in workflow.splitlines()
+    assert step in markdown.splitlines()
+    assert "git+" not in workflow
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     citation = readme.split("## How to cite\n\n", 1)[1].split("\n\n", 1)[0]
     assert citation in markdown

@@ -20,32 +20,60 @@ README = (ROOT / "README.md").read_text(encoding="utf-8")
 CONFIG = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
 
+def built_description(readme: str, version: str) -> str:
+    """Apply the substitutions of pyproject.toml the way the build does."""
+    hook = CONFIG["tool"]["hatch"]["metadata"]["hooks"]["fancy-pypi-readme"]
+    for substitution in hook["substitutions"]:
+        replacement = substitution["replacement"].replace("$HFPR_VERSION", version)
+        readme = re.sub(substitution["pattern"], replacement, readme)
+    return readme
+
+
 def test_relative_links_and_images_in_description():
+    pages = "https://github.com/mrimis/vcf-gauntlet/blob/v1.2.3/"
+    files = "https://raw.githubusercontent.com/mrimis/vcf-gauntlet/v1.2.3/"
+    badge = "![Badge](https://example.org/badge.svg)"
     source = (
         "[Guide](docs/USAGE.md#check) ![Overview](docs/overview.svg) "
         "[Site](https://example.org/) [Local](#limits) "
-        "[![Badge](https://example.org/badge.svg)](https://example.org/badge)"
+        f"[{badge}](https://example.org/badge) "
+        "[![Overview](docs/overview.svg)](docs/USAGE.md) "
+        f"[{badge}](LICENSE) "
+        "[![Overview](docs/overview.svg)](https://example.org/) "
+        "[Mail](mailto:a@example.org)"
+    )
+    expected = (
+        f"[Guide]({pages}docs/USAGE.md#check) ![Overview]({files}docs/overview.svg) "
+        "[Site](https://example.org/) [Local](#limits) "
+        f"[{badge}](https://example.org/badge) "
+        f"[![Overview]({files}docs/overview.svg)]({pages}docs/USAGE.md) "
+        f"[{badge}]({pages}LICENSE) "
+        f"[![Overview]({files}docs/overview.svg)](https://example.org/) "
+        "[Mail](mailto:a@example.org)"
     )
     assert relative_targets(source) == [
         (False, "docs/USAGE.md#check"),
         (True, "docs/overview.svg"),
+        (True, "docs/overview.svg"),
+        (False, "docs/USAGE.md"),
+        (False, "LICENSE"),
+        (True, "docs/overview.svg"),
     ]
-    assert expected_description(source, "1.2.3") == (
-        "[Guide](https://github.com/mrimis/vcf-gauntlet/blob/v1.2.3/docs/USAGE.md#check) "
-        "![Overview](https://raw.githubusercontent.com/mrimis/vcf-gauntlet/v1.2.3/docs/overview.svg) "
-        "[Site](https://example.org/) [Local](#limits) "
-        "[![Badge](https://example.org/badge.svg)](https://example.org/badge)"
-    )
+    assert expected_description(source, "1.2.3") == expected
+    assert built_description(source, "1.2.3") == expected
+    assert description_problems(expected, source, "1.2.3") == []
+    titled = '[Guide](docs/USAGE.md "The guide")'
+    assert built_description(titled, "1.2.3") == titled
+    assert description_problems(titled, titled, "1.2.3") == [
+        'relative link in the description: docs/USAGE.md "The guide"'
+    ]
 
 
 def test_readme_substitutions_match_expected_description():
     hook = CONFIG["tool"]["hatch"]["metadata"]["hooks"]["fancy-pypi-readme"]
     assert hook["fragments"] == [{"path": "README.md"}]
     assert hook["content-type"] == "text/markdown"
-    description = README
-    for substitution in hook["substitutions"]:
-        replacement = substitution["replacement"].replace("$HFPR_VERSION", __version__)
-        description = re.sub(substitution["pattern"], replacement, description)
+    description = built_description(README, __version__)
     assert description == expected_description(README, __version__)
     assert description_problems(description, README, __version__) == []
     assert "python -m pip install vcf-gauntlet" in description.splitlines()
